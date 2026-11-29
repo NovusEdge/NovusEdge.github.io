@@ -62,10 +62,33 @@ function parseFrontmatter(raw) {
   return { data, order, body: raw.slice(m[0].length) }
 }
 
-// Splits on fenced code blocks so we never send code through translation.
+// Splits on fenced code blocks so we never send code through translation, and the prose between them
+// at `## ` headings so a long post goes out in several requests (see translateBatched).
 function splitChunks(body) {
   const parts = body.split(/(```[\s\S]*?```)/)
-  return parts.map((text, i) => ({ text, isCode: i % 2 === 1 }))
+  return parts.flatMap((text, i) => (i % 2 === 1 ? [{ text, isCode: true }] : text.split(/(?=\n## )/).map((t) => ({ text: t, isCode: false }))))
+}
+
+// fetch gives up when response headers take over five minutes, and a whole 13,000-word post in one
+// request outlasted that. Batches of about this many characters come back well inside it.
+const BATCH_CHARS = 8000
+
+async function translateBatched(locale, strings) {
+  const out = []
+  let batch = []
+  let size = 0
+  const flush = async () => {
+    if (batch.length) out.push(...(await translateStrings(locale, batch)))
+    batch = []
+    size = 0
+  }
+  for (const s of strings) {
+    if (size + s.length > BATCH_CHARS) await flush()
+    batch.push(s)
+    size += s.length
+  }
+  await flush()
+  return out
 }
 
 async function translateStrings(locale, strings) {
@@ -155,7 +178,7 @@ for (const slug of todoSlugs) {
     const outPath = translationPath(slug, locale.code)
     let translated
     try {
-      translated = await translateStrings(locale, proseStrings)
+      translated = await translateBatched(locale, proseStrings)
     } catch (err) {
       console.error(err.message)
       failed = true
