@@ -27,7 +27,7 @@ const CREDITS: { title: string; items: ReactNode[] }[] = [
       <>Ultrahand: Nintendo of America, {link('https://www.youtube.com/watch?v=a6qna-ZCbxA', 'Tears of the Kingdom: Mr. Aonuma Gameplay Demonstration')}, March 2023. © Nintendo.</>,
       <>Ginso Tree escape in Ori and the Blind Forest: footage by 4K no HUD Gameplay, {link('https://www.youtube.com/watch?v=DV96djbLi3M', 'YouTube')}.</>,
       <>Mantis Village fireball skip: footage by Blair5414, {link('https://www.youtube.com/watch?v=a0Cz_yEwroI', 'YouTube')}. Hollow Knight © Team Cherry.</>,
-      <>Stealth level models: Kay Lousberg, {link('https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0', 'KayKit: Dungeon Remastered')} and {link('https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0', 'KayKit: Adventurers')}, CC0.</>,
+      <>Stealth level and platformer models: Kay Lousberg, {link('https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0', 'KayKit: Dungeon Remastered')}, {link('https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0', 'KayKit: Adventurers')} and {link('https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0', 'KayKit: Medieval Hexagon')}, CC0.</>,
       <>Chemistry engine clips and quotes: Hidemaro Fujibayashi, Satoru Takizawa and Takuhiro Dohta, {link('https://www.youtube.com/watch?v=QyMsF31NdNc', 'Breaking Conventions with The Legend of Zelda: Breath of the Wild')}, GDC 2017. © Nintendo.</>,
     ],
   },

@@ -266,7 +266,7 @@ function RunVideo() {
       poster={`${DIR}/slop-platformer-poster.webp`}
       width="960"
       height="540"
-      aria-label="The camera orbits the generated level: a blue capsule player beside a staircase that leads to a landing and four identical square platforms floating above flat green ground, with a yellow goal on the last one."
+      aria-label="The camera orbits the generated level, dressed in low-poly art: a knight at the foot of a stone staircase that leads to a landing and four identical stone platforms floating over a grass field ringed with trees, with a chest on the last one."
     >
       <source src={`${DIR}/slop-platformer.webm`} type="video/webm" />
       <source src={`${DIR}/slop-platformer.mp4`} type="video/mp4" />
@@ -371,7 +371,7 @@ function SlopPlatformer() {
               <FigPause />
               <RunVideo />
             </div>
-            <p className="sp-credit">The level my abstract-actions run built.</p>
+            <p className="sp-credit">The level my abstract-actions run built, same layout, dressed up for this post.</p>
           </div>
           <div>
             <OriClip marks={beat !== 3} />
