@@ -330,7 +330,7 @@ The second one's a stealth level. There's a route through a hall along the strip
 
 The torch's light wipes out the shadow strip, so the guard's sight cone now covers the route, so the guard goes from patrolling to suspicious to alert, and alert is wired to the guard room and the vault, so reinforcements show up two rooms away and the stealth route through the whole level is gone. The change was an art note nowhere near the gameplay, and the screenshot of the hall looks better than it did before.
 
-Nobody really owns the edge between the lighting and the guards either, since lighting usually belongs to art and the guards to design. On the map the light layer says which cells are lit, the guard's perception reads that, and the alarm wiring carries the alert to the next rooms. The engine can answer exactly whether a cell is lit, so the check can ask whether there's still a route from the entrance to the vault where no guard's state machine leaves patrol.
+Usually an artist does the lighting and a designer does the guards, so the torch is one person's call and the guard it breaks is someone else's, and neither of them is really looking at the other's stuff. On the map it's all one chain though: the light layer says which cells are lit, the guard reads that to decide whether it can see you, and the alarm wiring carries the alert to the next rooms. The engine knows exactly which cells are lit, so the check can just ask whether you can still get from the entrance to the vault without a guard noticing you.
 
 **[FIGURE stealth-light: an isometric stealth level where a torch added for readability wipes out the shadow route, the guard's sight cone covers it, the guard's state machine goes to alert, and the alarm reaches the next two rooms]**
 
@@ -368,7 +368,7 @@ A real level gets touched by a lot of hands, so once agents are good enough to e
 
 ### Who owns the edge
 
-The obvious split is by role, the way a studio does it: one agent on layout, one on lighting, one wiring up gameplay. The stealth level from the last chapter shows what's wrong with that, since nobody owns the edge between the lighting and the guards, and agents split the same way inherit the same blind spot. The lighting agent's job is that the hall reads on screen, and nothing in its tools tells it the guard can now see the player.
+The obvious split is by role, the way a studio does it: one agent on layout, one on lighting, one wiring up gameplay. The stealth level from the last chapter shows what's wrong with that. The torch was the lighting person's call and the guard was the designer's, and agents split the same way have the same blind spot. The lighting agent's job is that the hall reads on screen, and nothing in its tools tells it the guard can now see the player.
 
 The map can patch that, since every edge has an owner on each end and an edit that heats up another agent's layer could be held for that agent's checks. Every room has lighting and gameplay in it though, so the edges between roles are everywhere and most edits would end up waiting on someone else's review, which is why I don't think role is the right cut.
 
