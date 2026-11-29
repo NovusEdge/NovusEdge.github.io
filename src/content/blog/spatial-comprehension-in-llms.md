@@ -26,15 +26,17 @@ Pure code is just text, and we've come a long way in working with that in trad s
 
 One of the better ways we've defined testing in code is through _behavior defining_ tests. i.e. you get one agent to blindly write tests based on the _intended_ behavior of the code and then another agent to write the actual code.
 
-Spatial placement doesn't quite have a similar thing. Sure you can do some checks with the world/relative position and states and whatnot, but unlike code, there's more than one modality involved with 2D/3D spaces :)
+Spatial placement isn't quite as simple unless engineered so. Sure you can do some checks with the world/relative position and states and whatnot, but unlike code, there's more than just one modality involved with any scene.
 
 A crate can be wrong because it's halfway into a wall, which shows up in the geometry, or because it floats or drops through the floor once the game's running, which only shows up in the physics. A platform can be fine on both and still be out of the player's reach, which you only find out by checking the jump against the actual controller, and a sofa can pass all of that and still be facing the wall.
 
 A lopsided roof is still a valid transform so there won't be any errors on compile and the scene file looks mostly ok to the model. Of course the agent can take a screenshot of the scene itself and then it'll probably catch its error and try and correct it, but that's reactive development. We want agents to be more proactive and be able to define the intended end state in the most unambiguous and direct way so that checks and corrections are as efficient as possible if not completely deterministic.
 
+Of course, one of y'all may be reading this and thinking, '_Well this just sounds like a skill issue_'. And you're partially correct, but remember that I've been using overly simplistic examples; once you begin scaling these problems to something like a proper complex scene, having the model check everything and loop over every tiny detail becomes both inefficient, ineffective, and fucking costly.
+
 **[FIGURE two-loops: what each side hears back: code gets editor diagnostics and failing tests that name the problem, placement gets a valid save, a clean run and only a screenshot if the agent asks]**
 
-A behavior test for a login can read the status code and the session cookie straight off the response. "The sofa faces the TV" isn't written down anywhere in the scene though. It's an angle between two objects, a distance and whether anything's in the way, it's true for a whole range of spots, and something has to work all of that out from the geometry before there's anything to check.
+With a login, a behavior test can just read the status code and the session cookie off the response and you're done. "The sofa faces the TV" isn't written down anywhere in the scene though, it's an angle between two objects, a distance and whether anything's in the way (and it holds for a whole range of spots), so something has to work all that out from the geometry before there's even anything to test.
 
 ## Problems
 
