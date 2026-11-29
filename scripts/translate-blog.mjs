@@ -62,10 +62,11 @@ function parseFrontmatter(raw) {
   return { data, order, body: raw.slice(m[0].length) }
 }
 
-// Splits on fenced code blocks so we never send code through translation, and the prose between them
-// at `## ` headings so a long post goes out in several requests (see translateBatched).
+// Splits on fenced code blocks and `**[FIGURE id: ...]**` lines so neither goes through translation
+// (Gemini rewrote "FIGURE adapters" as "ABBILDUNG Adapter", and the page looks figures up by that id),
+// and the prose between them at `## ` headings so a long post goes out in several requests.
 function splitChunks(body) {
-  const parts = body.split(/(```[\s\S]*?```)/)
+  const parts = body.split(/(```[\s\S]*?```|^\*\*\[FIGURE [^\n]*\]\*\*$)/m)
   return parts.flatMap((text, i) => (i % 2 === 1 ? [{ text, isCode: true }] : text.split(/(?=\n## )/).map((t) => ({ text: t, isCode: false }))))
 }
 

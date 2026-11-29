@@ -104,6 +104,10 @@
       "title": "Shader-matkat: Osa 2",
       "description": "TODO"
     },
+    "spatial-comprehension-in-llms": {
+      "title": "Kaikki liittyy kaikkeen",
+      "description": "LLM-mallien spatiaalinen hahmotuskyky, ja mitä agentti tarvitsee pelitason muokkaamiseen rikkomatta muuta tasoa."
+    },
     "text-is-not-tone": {
       "title": "Teksti != sävy",
       "description": "Seitsemän sanaa, jotka tarkoittavat seitsemää eri asiaa riippuen siitä, mitä niistä painottaa. Tekoälylle kirjoittaessa tuo osa heitetään menemään, ja sillä on paljon enemmän väliä nyt, kun tekoäly toimii kirjoitustemme pohjalta."
@@ -241,6 +245,10 @@
     "shader-journeys-part-2": {
       "title": "Shader Journeys: Teil 2",
       "description": "TODO"
+    },
+    "spatial-comprehension-in-llms": {
+      "title": "Alles hängt zusammen",
+      "description": "Räumliches Verständnis bei LLMs und was ein Agent braucht, um ein Game-Level zu bearbeiten, ohne den Rest kaputtzumachen."
     },
     "text-is-not-tone": {
       "title": "Text != Tonfall",
@@ -380,6 +388,10 @@
       "title": "Shader Journeys: Part 2",
       "description": "TODO"
     },
+    "spatial-comprehension-in-llms": {
+      "title": "すべては繋がっている",
+      "description": "LLMにおける空間把握能力と、エージェントがゲームレベルの他の部分を壊さずに編集するために必要なもの。"
+    },
     "text-is-not-tone": {
       "title": "テキスト != トーン",
       "description": "どこを強調するかによって7通りの意味になる7つの単語。AIに打ち込むと、そのニュアンスがそぎ落とされてしまう。AIが人間の入力をもとに行動を起こすようになった今、これは以前よりずっと重要な問題になっている。"
@@ -518,6 +530,10 @@
       "title": "Shaderresor: Del 2",
       "description": "TODO"
     },
+    "spatial-comprehension-in-llms": {
+      "title": "Allt hänger ihop",
+      "description": "Rumslig förståelse hos LLM:er, och vad en agent behöver för att redigera en spelnivå utan att sabba resten av den."
+    },
     "text-is-not-tone": {
       "title": "Text != Ton",
       "description": "Sju ord som betyder sju olika saker beroende på vilket du betonar. När du skriver till en AI kastas den delen bort, och det spelar mycket större roll nu när AI agerar på det vi skriver."
@@ -655,6 +671,10 @@
     "shader-journeys-part-2": {
       "title": "Shader 之旅：第 2 部分",
       "description": "待办"
+    },
+    "spatial-comprehension-in-llms": {
+      "title": "一切都是相通的",
+      "description": "LLM 的空间理解能力，以及一个 agent 要在不搞崩游戏关卡其他部分的前提下编辑关卡，到底需要些什么。"
     },
     "text-is-not-tone": {
       "title": "文字 != 语气",

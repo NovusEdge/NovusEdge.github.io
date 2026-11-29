@@ -1,10 +1,9 @@
 ---
-title: Spatial Comprehension in LLMs
-date: 2026-11-25
+title: It's all connected
+date: 2026-11-29
 tags: [ai, llms, game-dev, spatial-reasoning, architecture]
-draft: true
 toc: true
-description: "Getting LLMs to place things in 3D scenes reliably and for less, by keeping the geometry out of the model. Along the way: how an agent finds out it's wrong, dealing with vague people, game feel and slop, what affects what in a level, and where generated assets and world models fit."
+description: "Spatial comprehension in LLMs, and what an agent needs to edit a game level without breaking the rest of it."
 pixel: thinking
 ---
 
