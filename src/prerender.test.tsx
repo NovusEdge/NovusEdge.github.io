@@ -64,7 +64,7 @@ describe('blog prerendering', () => {
 
     expect([...page.head.elements]).toContainEqual({
       type: 'meta',
-      props: { property: 'og:image', content: 'https://khimani.dev/assets/og-default.jpg' },
+      props: { property: 'og:image', content: 'https://khimani.dev/assets/og-topography.jpg' },
     })
   })
 
