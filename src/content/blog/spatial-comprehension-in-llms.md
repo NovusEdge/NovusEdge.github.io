@@ -330,9 +330,9 @@ Every check from chapter 4 passes here, since every jump is still makeable. The 
 
 ### Lighting a stealth level
 
-The second one's a stealth level. There's a route through a long corridor along a strip of shadow, and a guard at the far end who only spots you if you're lit (Thief and Splinter Cell both put a light meter on screen for exactly this). An artist goes through and adds a torch to the corridor because it's too dark to read on screen, which is also a completely reasonable change.
+The second one's a stealth level. There's a route through a hall along the strip of shadow a row of crates throws, and a guard on patrol who only spots you if you're lit (Thief and Splinter Cell both put a light meter on screen for exactly this). An artist goes through and adds a torch to the hall because it's too dark to read on screen, which is also a completely reasonable change.
 
-The torch's light wipes out the shadow strip, so the guard's sight cone now covers the route, so the guard goes from patrolling to suspicious to alert, and alert is wired to the guard room and the vault, so reinforcements show up two rooms away and the stealth route through the whole level is gone. The change was an art note nowhere near the gameplay, and the screenshot of that corridor looks better than it did before, which was the whole point of the edit.
+The torch's light wipes out the shadow strip, so the guard's sight cone now covers the route, so the guard goes from patrolling to suspicious to alert, and alert is wired to the guard room and the vault, so reinforcements show up two rooms away and the stealth route through the whole level is gone. The change was an art note nowhere near the gameplay, and the screenshot of that hall looks better than it did before, which was the whole point of the edit.
 
 Nobody really owns the edge between the lighting and the guards either, since lighting usually belongs to art and the guards to design. On the map it's just an edge: the light layer says which cells are lit, the guard's perception reads that, and the alarm wiring carries the alert to the next rooms. Whether a cell is lit is something the engine can answer exactly, so the check can ask whether there's still a route from the entrance to the vault where no guard's state machine leaves patrol, which is the kind of thing a model squinting at a screenshot won't tell you.
 
@@ -374,7 +374,7 @@ So far it's been one agent in one scene. A real level gets touched by a lot of h
 
 ### Who owns the edge
 
-The obvious split is by role, the way a studio does it: one agent on layout, one on lighting, one wiring up gameplay. The stealth level from the last chapter shows what's wrong with that. Lighting belongs to art and the guards belong to design, so nobody owns the edge between them, and a torch added for readability breaks the route. Split the agents the same way and they inherit the same blind spot. The lighting agent's job is that the corridor reads on screen, and nothing in its tools tells it the guard can now see the player.
+The obvious split is by role, the way a studio does it: one agent on layout, one on lighting, one wiring up gameplay. The stealth level from the last chapter shows what's wrong with that. Lighting belongs to art and the guards belong to design, so nobody owns the edge between them, and a torch added for readability breaks the route. Split the agents the same way and they inherit the same blind spot. The lighting agent's job is that the hall reads on screen, and nothing in its tools tells it the guard can now see the player.
 
 The map can patch that, since every edge has an owner on each end and an edit that heats up another agent's layer could be held for that agent's checks. That's review though, and it means the edges between roles are everywhere, because every room has lighting and gameplay in it. So I don't think role is the right cut.
 

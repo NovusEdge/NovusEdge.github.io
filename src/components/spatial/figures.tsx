@@ -5,7 +5,6 @@ import { FUN_FIGURES } from './fun-figures'
 import { MapStructure } from './map-figure'
 import { RESULTS_FIGURES } from './results-figures'
 import { SCALE_FIGURES } from './scale-figures'
-import { STEALTH_FIGURES } from './stealth-figure'
 import { Fig, pace } from './kit'
 import './problems.css'
 
@@ -537,5 +536,4 @@ export const FIGURES: Record<string, ComponentType> = {
   ...FUN_FIGURES,
   ...SCALE_FIGURES,
   'map-structure': MapStructure,
-  ...STEALTH_FIGURES,
 }
