@@ -36,7 +36,7 @@ Of course, one of y'all may be reading this and thinking, '_Well this just sound
 
 **[FIGURE two-loops: what each side hears back: code gets editor diagnostics and failing tests that name the problem, placement gets a valid save, a clean run and only a screenshot if the agent asks]**
 
-With a login, a behavior test can just read the status code and the session cookie off the response and you're done. "The sofa faces the TV" isn't written down anywhere in the scene though, it's an angle between two objects, a distance and whether anything's in the way (and it holds for a whole range of spots), so something has to work all that out from the geometry before there's even anything to test.
+With a login, a behavior test can just read the status code and the session cookie off the response and you're done. "The player can't get stuck in this room" isn't written down anywhere in the scene though. It depends on every ledge they can reach with the jump they actually have, whether a crate can get shoved into the one corner they need to climb, and whether a door can shut behind them before the lever's in reach. That's a question about the whole room at once, and something has to work it out from the geometry, the physics and the controller before there's even anything to test.
 
 ## Problems
 
@@ -400,13 +400,13 @@ Agents make it worse, since you'd want several running at once and they don't st
 
 ### One source of truth
 
-The nastier failure is two agents undoing each other. The layout agent moves a lamp off a table so the route past it is clear, the set-dressing agent puts it back because the table looks bare, and both are right by their own checks, so nothing stops them going back and forth forever. So every edit should go through the map with who made it and what it was protecting. Then the set-dressing agent sees "moved to keep the route clear" and has to find another way to dress the table, or hand it to whoever owns the level-wide checks, a designer or a lead agent, to decide.
+The nastier failure is two agents undoing each other. The layout agent clears a stack of crates in the guard room so there's a gap the player can sneak through, the set-dressing agent stacks them back because the room looks empty, and both are right by their own checks, so nothing stops them going back and forth forever. So every edit should go through the map with who made it and what it was protecting. Then the set-dressing agent sees "moved to open the sneak route" and has to dress the room some other way, or hand it to whoever owns the level-wide checks, a designer or a lead agent, to decide.
 
 Edits should also land whole or not at all (the half-written import above), and the abstract actions from chapter 3 are already the right unit for that, one action plus the checks it triggers.
 
 ### What the human sees
 
-The relations help on the human side too. Nobody reviews a diff of forty changed transform numbers, but the same edit as relations reads like "the lamp is no longer on the table, the sofa now faces the window", which a designer can actually look over before it goes in. With several agents it's worth grouping that by agent and flagging every edit that touched someone else's stuff, since those are the ones that break things two rooms away.
+The relations help on the human side too. Nobody reviews a diff of forty changed transform numbers, but the same edit as relations reads like "the crates are no longer by the guard room door, and the guard's post now faces the back entrance", which a designer can actually look over before it goes in. With several agents it's worth grouping that by agent and flagging every edit that touched someone else's stuff, since those are the ones that break things two rooms away.
 
 None of this is built, apart from the bit that happened by accident while making this post.
 
