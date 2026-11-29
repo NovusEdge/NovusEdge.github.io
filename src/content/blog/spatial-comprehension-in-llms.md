@@ -36,27 +36,27 @@ Of course, one of y'all may be reading this and thinking, '_Well this just sound
 
 **[FIGURE two-loops: what each side hears back: code gets editor diagnostics and failing tests that name the problem, placement gets a valid save, a clean run and only a screenshot if the agent asks]**
 
-With a login, a behavior test can just read the status code and the session cookie off the response and you're done. "The player can't get stuck in this room" isn't written down anywhere in the scene though. It depends on every ledge they can reach with the jump they actually have, whether a crate can get shoved into the one corner they need to climb, and whether a door can shut behind them before the lever's in reach. That's a question about the whole room at once, and something has to work it out from the geometry, the physics and the controller before there's even anything to test.
+The behavior tests from earlier don't carry over cleanly either. With a login, a test can just read the status code and the session cookie off the response and you're done. "The player can't get stuck in this room" isn't written down anywhere in the scene though. It depends on every ledge they can reach with the jump they actually have, whether a crate can get shoved into the one corner they need to climb, and whether a door can shut behind them before the lever's in reach. That's a question about the whole room at once, and something has to work it out from the geometry, the physics and the controller before there's even anything to test.
 
 ## Problems
 
 For a house or a living room, a good model with enough access to the engine gets there on its own these days (more on that in chapter 4), but those are closer to an engine tutorial than a game. A real level has hundreds of objects that each have _some_ function, and most of what goes wrong comes from how they affect each other.
 
-### Stuffing the Prompt?
+### Stuffing the prompt?
 
-Most vibecoders would probably just hand the model a random mumbo jumbo of basic datapoints like the scene tree, position vectors, object rotation and scale by giving a model freeform access over the entire engine. This can work well if you're offloading the thinking onto the model and just wanna tokenmaxx. But a scene has _way_ more going on: there's meshes, colliders, trigger volumes, physics settings, materials, scripts that decide what happens when two things touch, sometimes sound. And a lot of it only means something relative to other stuff: the roof sits _on_ the walls, the plate opens _that_ door, a whole bunch of _if this then that_ kinda deal.
+Most vibecoders would probably just hand the model a random mumbo jumbo of basic datapoints like the scene tree, position vectors, object rotation and scale, by giving it freeform access over the entire engine. This can work well if you're offloading the thinking onto the model and just wanna tokenmaxx. But a scene has _way_ more going on: there's meshes, colliders, trigger volumes, physics settings, materials, scripts that decide what happens when two things touch, sometimes sound. And a lot of it only means something relative to other stuff: the roof sits _on_ the walls, the plate opens _that_ door, a whole bunch of _if this then that_ kinda deal.
 
 It's also spread all over the place. In Godot a crate is a node in the scene file with a transform, its mesh is a child node, its collision shape is another child node with its own shape and its own offset, and whatever makes it actually do anything lives in a script somewhere else. So every bit of it gets described separately, in a different context, and pure text is a pretty bad way to describe most of it anyway. No matter how smart a model gets, it won't magically comprehend wtf is happening in the physics engine if it doesn't have good access to the scene beyond the screenshots.
 
 **[FIGURE object-facts: where one object's facts live: transform in the scene file, collider in a component, behaviour in a script]**
 
-And sure, an agent with full access to the engine _can_ go open the collision shape and read the plate's script, and in a scene with a dozen nodes that's no big deal. Say you're editing a room in something like Hollow Knight though and there's a wall you can break to get to a secret, enemies that start chasing you once you're within some range, a gate that locks while a boss fight is on, a lever that spawns platforms somewhere else, and camera bounds that decide what the player even sees. Add one platform to that room and it could let the player skip the gate, land them right inside an enemy's aggro range, or open up the secret way earlier than it was meant to be found, and none of that is on the platform, it's in the scripts and progression flags of other objects, sometimes in other rooms.
+And sure, an agent with full access to the engine _can_ go open the collision shape and read the plate's script, and in a scene with a dozen nodes that's no big deal. Say you're editing a room in something like Hollow Knight though and there's a wall you can break to get to a secret, enemies that start chasing you once you're within some range, a gate that locks while a boss fight is on, a lever that spawns platforms somewhere else, and camera bounds that decide what the player even sees. Add one platform to that room and it could let the player skip the gate, land them right inside an enemy's aggro range, or open up the secret way earlier than it was meant to be found. None of that is on the platform, it's in the scripts and progression flags of other objects, sometimes in other rooms.
 
 Even a single object is three shapes (the mesh, the collider and the trigger), and only one of them shows up in a screenshot.
 
 **[FIGURE plate-layers: the crate on the plate, with the mesh, collider and trigger as layers you can toggle]**
 
-And when it does go digging, it has to do it all again on the next edit, opening the nodes, the child shapes and the scripts and working the same facts out from scratch. In a level with a few hundred of these objects that's a lot of tokens spent rediscovering stuff that didn't change (hence the tokenmaxxing).
+And when the agent does go digging, it has to do it all again on the next edit, opening the nodes, the child shapes and the scripts and working the same facts out from scratch. In a level with a few hundred of these objects that's a lot of tokens spent rediscovering stuff that didn't change (hence the tokenmaxxing).
 
 Some of it isn't in any file at all though. If the door stays open for five seconds after the last time something stepped on the plate, two playthroughs with the exact same objects in the exact same places can have the door in different states, and you only see that by running the game and catching it at the right moment. Unity also doesn't fire an exit event when a collider gets destroyed or deactivated while it's inside a trigger (it's right there in [the docs](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Collider.OnTriggerExit.html)), so if the crate gets destroyed on the plate, a plate written the obvious way just stays pressed forever.
 
@@ -82,7 +82,7 @@ You'd think giving the model structured data would sort this out, but it doesn't
 
 Nobody tells a level editor to move a chair 0.35 units along $+x$ lol. They say "a bit to the right", or "next to the window", or "further from the wall".
 
-That doesn't say whose right it is (the camera's, the chair's own, or the world's), though in an editor people almost always mean right on their screen. "A bit" isn't a distance either, for a mug and for a building those are wildly different, so it has to scale with something, like the object's size or the gap to its neighbour. And there's often a target in there too, "a bit to the right" actually means "until it lines up with the window", with the window left unsaid.
+"A bit to the right" doesn't say whose right it is (the camera's, the chair's own, or the world's), though in an editor people almost always mean right on their screen. "A bit" isn't a distance either, for a mug and for a building those are wildly different, so it has to scale with something, like the object's size or the gap to its neighbour. And there's often a target in there too, "a bit to the right" actually means "until it lines up with the window", with the window left unsaid.
 
 **[FIGURE frames: "a bit to the right" drawn in the camera's, the chair's and the world's frame]**
 
@@ -279,13 +279,13 @@ checks:
       keeps rising, shifted sideways
 ```
 
-The UI side worked the same way. Menus, HUDs and inventories were taken apart with Ghidra, Il2CppDumper, Il2CppInspector and a few other tools, and written up as the same kind of importable reference class. They came from Celeste, Hollow Knight, Ori and a few other indie games, everything from bullet hells to platformers to roguelikes. Indie games made the better references because they tend to be more creative with UI, though I'd still like to do AAA games at some point for the fidelity. Like the mechanics, the agent isn't meant to use them as they are, partly because of copyright and partly because the point is to have a foundation the agent can customize and build its own version on top of.
+The UI side worked the same way. Menus, HUDs and inventories were taken apart with Ghidra, Il2CppDumper, Il2CppInspector and a few other tools, and written up as the same kind of importable reference class. They came from Celeste, Hollow Knight, Ori and a few other indie games, everything from bullet hells to platformers to roguelikes. Indie games made the better references because they tend to be more creative with UI, though I'd still like to do AAA games at some point for the fidelity. As with the mechanics, the agent isn't meant to use them as they are, partly because of copyright and partly because the point is to have a foundation the agent can customize and build its own version on top of.
 
 ### What makes a game slop
 
 I think slop is what you get when there's no human touch in a game. The mechanics are simple to the point where they aren't fun, the parts are loosely held together, each fine on its own but not adding up to one thing, and there's no real gameplay loop or taste behind any of it. Most of it comes down to a lack of coherence.
 
-The platformer from chapter 4 is a good example. Every jump in it is makeable and it passed every check the tools had, and it's still a row of identical blocks you hop up, with a shortcut nobody meant to leave in. The Ori climb next to it is the opposite, since the way up is Bashing off the enemy's own shots, so the level only works because of the mechanic.
+The platformer from chapter 4 is a good example. Every jump in it is makeable and it passed every check the tools had, and it's still a row of identical blocks you hop up, with a shortcut nobody meant to leave in. Ori's Ginso Tree climb is the opposite, since the way up is Bashing off the enemy's own shots, so the level only works because of the mechanic.
 
 **[FIGURE slop-platformer: the platformer from my abstract-actions run, a line of identical blocks that passes every per-jump check, next to Ori's Ginso Tree, where the way up is Bashing off the enemy's own shots]**
 
@@ -310,21 +310,21 @@ A scene makes some of this cheaper, since the relations and the pointing from ch
 
 The relations say where things are, but most of what made the Hollow Knight room in chapter 2 hard is about what affects what: the gate that locks while a boss fight is on, the enemies that start chasing you once you're in range, the breakable wall with a secret behind it. None of that is spatial, and a lot of it isn't even near the thing it affects, so the idea is a second map next to the relations, one for every way an object can change another.
 
-Rather than one big graph, it's a stack of layers over the same objects: where things are (the relations from chapter 3), what can push, carry or knock over what, what triggers what, and where the player can actually get to with the real controller. The layers get read together, since something in one layer usually sets off something in another. A Tears of the Kingdom build is a small one of these already: the steering stick switches on the fans glued to it, the fans push the raft, and the raft only holds together where the parts are actually stuck.
+Rather than one big graph, it's a stack of layers over the same objects: where things are (the relations from chapter 3), what can push, carry or knock over what, what triggers what (the logic), and where the player can actually get to with the real controller. The layers get read together, since something in one layer usually sets off something in another. A Tears of the Kingdom build is a small one of these already: the steering stick switches on the fans glued to it, the fans push the raft, and the raft only holds together where the parts are actually stuck.
 
-Most of it is cold. Which signals are wired up, which rooms connect, what the static geometry is, all of that only changes when someone adds an object or rewires a script, so it gets cached and summarised the same way the far-off rooms are in chapter 3. The hot part is live state (a door's open, a guard's on alert, 3 seconds left on a timer, the boss is mid-fight) plus whatever's around the current edit, and that gets read in full. A good chunk of the cold part doesn't need a model to work out either. Godot scene files already list signal connections as `[connection signal=... from=... to=...]` lines, Unity saves UnityEvents into the scene, and which trigger volumes cover what falls straight out of the voxel map.
+Most of it is cold. Which signals are wired up, which rooms connect, what the static geometry is, all of that only changes when someone adds an object or rewires a script, so it gets cached and summarised the same way the far-off rooms are in chapter 3. The hot part is live state (a door's open, a guard's on alert, 3 seconds left on a timer, the boss is mid-fight) plus whatever the current edit reaches, and that gets read in full. A good chunk of the cold part doesn't need a model to work out either. Godot scene files already list signal connections as `[connection signal=... from=... to=...]` lines, Unity saves UnityEvents into the scene, and which trigger volumes cover what falls straight out of the voxel map.
 
-Unlike the render distance in chapter 3, what's hot depends on what's connected, not on how close it is. An edit makes whatever it's wired to hot, however far away that is, and the crate sitting right next to it stays cold if nothing connects them.
+Unlike the render distance in chapter 3, what's hot depends on what's connected, not on how close it is. An edit makes whatever it's connected to hot, however far away that is, and the crate sitting right next to it stays cold if nothing connects them.
 
 ### A sequence break
 
-Say it's a small metroidvania. The double jump sits behind a boss, the upper caves are meant to need the double jump, and an NPC back in town hands you something once the boss's flag is set. A designer nudges one platform in the lower caves half a tile closer to the wall, because the jump there felt fiddly in playtesting.
+For a first example, say it's a small metroidvania. The double jump sits behind a boss, the upper caves are meant to need the double jump, and an NPC back in town hands you something once the boss's flag is set. A designer nudges one platform in the lower caves half a tile closer to the wall, because the jump there felt fiddly in playtesting.
 
 That makes the gap to the ledge of the upper caves makeable with a single jump, so you can get into the upper caves without the double jump and go around the boss, the flag never gets set, and the NPC is waiting on a fight that might never happen. Speedrunners would call that a feature (and in some games it kinda is), but a designer should get to pick that on purpose. Hollow Knight has a well-known one in Mantis Village: cast a spell in mid-air and it stalls your fall and knocks you back, which is just enough to land on a ledge you're not meant to reach yet (the person in the clip says it gets you the Mantis Claw before the Mothwing Cloak).
 
 **[FIGURE hk-skip: Hollow Knight's Mantis Village fireball skip: two spells cast in mid-air carry the knight onto a ledge it isn't meant to reach yet]**
 
-Every check from chapter 4 passes here, since every jump is still makeable. The problem is where the player can get to, which depends on what they've unlocked, so the map keeps a list of reachable spots for each set of abilities, one with the double jump and one without. The nudge puts the upper caves on the list without it, so everything up there that's meant to need the double jump gets checked again, and so do the boss, the flag and the NPC that hang off it. The check that fails is "nothing that needs the double jump is reachable without it", and it comes back with the exact route.
+Every check from chapter 4 passes here, since every jump is still makeable. The problem is where the player can get to, which depends on what they've unlocked, so the map keeps a list of reachable spots for each set of abilities, one with the double jump and one without. The nudge puts the upper caves on the list without the double jump, so everything up there that's meant to need it gets checked again, and so do the boss, the flag and the NPC that hang off it. The check that fails is "nothing that needs the double jump is reachable without it", and it comes back with the exact route.
 
 **[FIGURE seq-break: the same metroidvania room before and after a platform is nudged half a tile: before, the jump to the upper caves falls short; after, a single jump makes it and the player walks past the part that was meant to need the double jump]**
 
@@ -332,7 +332,7 @@ Every check from chapter 4 passes here, since every jump is still makeable. The 
 
 The second one's a stealth level. There's a route through a hall along the strip of shadow a row of crates throws, and a guard on patrol who only spots you if you're lit (Thief and Splinter Cell both put a light meter on screen for exactly this). An artist goes through and adds a torch to the hall because it's too dark to read on screen.
 
-The torch's light wipes out the shadow strip, so the guard's sight cone now covers the route, so the guard goes from patrolling to suspicious to alert, and alert is wired to the guard room and the vault, so reinforcements show up two rooms away and the stealth route through the whole level is gone. The change was an art note nowhere near the gameplay, and the screenshot of the hall looks better than it did before.
+The torch's light wipes out the shadow strip, so the guard's sight cone now covers the route, so the guard goes from patrolling to suspicious to alert. Alert is wired to the guard room and the vault, so reinforcements show up two rooms away and the stealth route through the whole level is gone. The change was an art note nowhere near the gameplay, and the screenshot of the hall looks better than it did before.
 
 Usually an artist does the lighting and a designer does the guards, so the torch is one person's call and the guard it breaks is someone else's, and neither of them is really looking at the other's stuff. On the map it's all one chain though: the light layer says which cells are lit, the guard reads that to decide whether it can see you, and the alarm wiring carries the alert to the next rooms. The engine knows exactly which cells are lit, so the check can just ask whether you can still get from the entrance to the vault without a guard noticing you.
 
@@ -390,7 +390,7 @@ The stitching agent then only has to deal with the connections between features,
 
 ### This post had one
 
-I ran into a small version of it making the stealth figure for this post. I had one agent do the level layout as a grey blockout with named paths and markers (the player's route, the guard's patrol, where the torch goes) and a second one do the look: materials, lighting, rendering. The handoff was a short note on what the second agent wasn't allowed to change. The layout only worked with the moonlight coming from one direction though, and that was a lighting setting, so it belonged to the second agent. With its default the shadow strip shrank to about 1.6 m and the stealth route stopped working, so the note had to spell it out. That's the torch problem again, in a figure about the torch problem.
+I ran into a small version of the role split making the stealth figure for this post. I had one agent do the level layout as a grey blockout with named paths and markers (the player's route, the guard's patrol, where the torch goes) and a second one do the look: materials, lighting, rendering. The handoff was a short note on what the second agent wasn't allowed to change. The layout only worked with the moonlight coming from one direction though, and that was a lighting setting, so it belonged to the second agent. With its default the shadow strip shrank to about 1.6 m and the stealth route stopped working, so the note had to spell it out. That's the torch problem again, in a figure about the torch problem.
 
 Another agent working on a different figure added an import for a file it hadn't written yet, and the whole post went down while I had it open. Nothing was wrong with what it was building, it just landed half an edit in a workspace someone else was using.
 
@@ -414,7 +414,7 @@ None of this is built, apart from the bit that happened by accident while making
 
 ## It runs, but does it scale?
 
-The runtime layer and the checks got real work back then. The rest of this chapter is how I'd go about it, and I haven't run any of it.
+The runtime layer and the checks got real work back then. The rest of this chapter is how I'd go about scaling it, and I haven't run any of it.
 
 ### More than one engine
 
@@ -424,7 +424,7 @@ There's a thin runtime layer under the abstract actions. `attach(roof, walls.top
 
 ### More objects
 
-Most of the pairs from chapter 3 are two things on opposite ends of the map that will never matter to each other, and keeping only each object's nearest neighbours is the difference below.
+Most of the pairs from chapter 3 are two things on opposite ends of the level that will never matter to each other, and keeping only each object's nearest neighbours is the difference below.
 
 **[FIGURE scaling: relations to compute as a scene grows: every pair against nearest neighbours only]**
 
@@ -432,7 +432,7 @@ Per edit, the work should track the size of the change, not the size of the leve
 
 ### Checks that don't need a model
 
-A lot of the cost savings came from moving checks out of models. Left to itself an agent checks its work by reading nodes back or taking a screenshot and looking at it, and that's tokens every time, where a deterministic function doing the same check is basically free and gives the same answer on every run. The spatial checks are all like that, overlap, support and which way the sofa faces are a few lines each against the engine's colliders.
+A lot of the cost savings came from moving checks out of models. Left to itself an agent checks its work by reading nodes back or taking a screenshot and looking at it, and that's tokens every time, where a deterministic function doing the same check is basically free and gives the same answer on every run. The spatial checks are all like that. Overlap, support and which way the sofa faces are a few lines each against the engine's colliders.
 
 Generated C# went through [Roslyn](https://github.com/dotnet/roslyn), the .NET compiler platform, before it got anywhere near Unity. I started out using it for compile checks and later added analyzer rules and API-misuse checks, all without keeping a Unity instance running for them.
 
@@ -456,17 +456,17 @@ Everything I actually ran is still levels you could knock out in an afternoon th
 
 ### The other 2%
 
-My guess is that most of the last 2% comes down to how objects interact once something moves: things that are placed fine but clip as soon as something pushes them, stacks that look stable and fall, a door that swings into a shelf. An agent can press play and watch for some of this, but it has to know what to poke at, and it's paying for a run every time it does.
+My guess is that most of the 2% of placements that still fail comes down to how objects interact once something moves: things that are placed fine but clip as soon as something pushes them, stacks that look stable and fall, a door that swings into a shelf. An agent can press play and watch for some of this, but it has to know what to poke at, and it's paying for a run every time it does.
 
 Part of that is cheap to fix, since the physics engine already knows when colliders overlap and leaning on it more for clipping is mostly a matter of asking it. A collider that doesn't match its mesh is the same kind of cheap, you just compare the two shapes in code (that's how the 18% in chapter 4 got measured).
 
-The relations describe a level well before anything moves, and once things do move the engine can simulate it exactly, stepping the physics headless and reporting what happened. The checker in chapter 4 already does this for jumps, it tries every one with the player's real controller. So the next step I'd take is leaning on simulation more as a check, giving stacks a few seconds of physics and actually swinging the doors, before reaching for a learned model of the same physics.
+The relations are a good description of a level before anything moves, and once things do move the engine can simulate it exactly, stepping the physics headless and reporting what happened. The checker in chapter 4 already does this for jumps, it tries every one with the player's real controller. So the next step I'd take is leaning on simulation more as a check, giving stacks a few seconds of physics and actually swinging the doors, before reaching for a learned model of the same physics.
 
 A world model could still be useful for screening though. When there are too many candidate placements to simulate each one, a learned model could get rid of the obviously bad ones first and the engine checks whatever's left.
 
 **[FIGURE world-model: the engine answers after you pick a setup; a world model predicts before you pick]**
 
-VLAs are the other candidate, for tasks that need a look, act, look again loop. An agent with screenshots already does a slow version of that, and every look costs it a full image and a model turn. VLAs are built for exactly that loop, but they're trained mostly on robot demonstrations, so pointing one at editor actions would be a research project of its own. Either way it's something I'd A/B test against a frontier model on its own, which might just be good enough.
+VLAs (vision-language-action models) are the other candidate, for tasks that need a look, act, look again loop. An agent with screenshots already does a slow version of that, and every look costs it a full image and a model turn. VLAs are built for exactly that loop, but they're trained mostly on robot demonstrations, so pointing one at editor actions would be a research project of its own. Either way it's something I'd A/B test against a frontier model on its own, which might just be good enough.
 
 ### Generating the pieces
 
