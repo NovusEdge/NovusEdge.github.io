@@ -5,6 +5,7 @@ import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import { withSlash } from '../i18n/paths'
+import { CodeBlock, codeLang } from './code-block'
 
 function flattenText(node: ReactNode): string {
   if (node === null || node === undefined || typeof node === 'boolean') return ''
@@ -247,28 +248,6 @@ function markNumbers(children: ReactNode): ReactNode {
   })
 }
 
-function CodeBlock({ lang, children }: { lang?: string; children: ReactNode }) {
-  const pre = useRef<HTMLPreElement>(null)
-  const [copied, setCopied] = useState(false)
-  const copy = () => {
-    void navigator.clipboard.writeText(pre.current?.textContent ?? '').then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    })
-  }
-  return (
-    <div className="pa-code">
-      <div className="pa-code-bar">
-        <span>{lang ?? ''}</span>
-        <button type="button" onClick={copy}>
-          {copied ? 'copied' : 'copy'}
-        </button>
-      </div>
-      <pre ref={pre}>{children}</pre>
-    </div>
-  )
-}
-
 type Options = { figures: Record<string, ReactNode>; numbers: boolean; highlight: boolean }
 
 function buildComponents(cites: Map<string, number>, heads: Map<number, string>, { figures, numbers, highlight }: Options): Components {
@@ -280,12 +259,7 @@ function buildComponents(cites: Map<string, number>, heads: Map<number, string>,
     extra.td = ({ children, node: _node, ...props }) => <td {...props}>{markNumbers(children)}</td>
   }
   if (highlight) {
-    extra.pre = ({ children, node }) => {
-      const code = node?.children[0]
-      const cls = code?.type === 'element' ? code.properties?.className : undefined
-      const lang = Array.isArray(cls) ? cls.map(String).find((c) => c.startsWith('language-'))?.slice(9) : undefined
-      return <CodeBlock lang={lang}>{children}</CodeBlock>
-    }
+    extra.pre = ({ children, node }) => <CodeBlock lang={codeLang(node)}>{children}</CodeBlock>
   }
   return {
     ...extra,
