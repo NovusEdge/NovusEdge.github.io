@@ -306,11 +306,11 @@ A scene makes some of this cheaper, since the relations and the pointing from ch
 
 The relations say where things are, but most of what made the Hollow Knight room in chapter 2 hard is about what affects what: the gate that locks while a boss fight is on, the enemies that start chasing you once you're in range, the breakable wall with a secret behind it. None of that is spatial, and a lot of it isn't even near the thing it affects, so the idea is a second map next to the relations, one for every way an object can change another.
 
-Rather than one big graph, it's a stack of layers over the same objects: where things are (the relations from chapter 3), what can push, carry or knock over what, what triggers what, and where the player can actually get to with the real controller. The layers get read together, since an edge in one is often what fires an edge in another. A Tears of the Kingdom build is a small one of these already: the steering stick switches on the fans glued to it, the fans push the raft, and the raft only holds together where the parts are actually stuck.
+Rather than one big graph, it's a stack of layers over the same objects: where things are (the relations from chapter 3), what can push, carry or knock over what, what triggers what, and where the player can actually get to with the real controller. The layers get read together, since something in one layer usually sets off something in another. A Tears of the Kingdom build is a small one of these already: the steering stick switches on the fans glued to it, the fans push the raft, and the raft only holds together where the parts are actually stuck.
 
 Most of it is cold. Which signals are wired up, which rooms connect, what the static geometry is, all of that only changes when someone adds an object or rewires a script, so it gets cached and summarised the same way the far-off rooms are in chapter 3. The hot part is live state (a door's open, a guard's on alert, 3 seconds left on a timer, the boss is mid-fight) plus whatever's around the current edit, and that gets read in full. A good chunk of the cold part doesn't need a model to work out either. Godot scene files already list signal connections as `[connection signal=... from=... to=...]` lines, Unity saves UnityEvents into the scene, and which trigger volumes cover what falls straight out of the voxel map.
 
-Unlike the render distance in chapter 3, the heat follows the edges instead of the distance, so an edit heats up whatever it's wired to, however far away that is, and the thing sitting right next to it stays cold if nothing connects them.
+Unlike the render distance in chapter 3, what's hot depends on what's connected, not on how close it is. An edit makes whatever it's wired to hot, however far away that is, and the crate sitting right next to it stays cold if nothing connects them.
 
 ### A sequence break
 
@@ -320,7 +320,7 @@ That makes the gap to the ledge of the upper caves makeable with a single jump, 
 
 **[FIGURE hk-skip: Hollow Knight's Mantis Village fireball skip: two spells cast in mid-air carry the knight onto a ledge it isn't meant to reach yet]**
 
-Every check from chapter 4 passes here, since every jump is still makeable. The problem lives in the player layer, where what's reachable depends on what you're carrying, so the map keeps a reachable set for each set of abilities, with and without the double jump, and the nudge changes the first one. That heats up everything tagged as needing the double jump, and from there the logic layer's boss → flag → NPC chain. The check that fails is "nothing tagged double jump is reachable without it", and it comes back with the exact route.
+Every check from chapter 4 passes here, since every jump is still makeable. The problem is where the player can get to, which depends on what they've unlocked, so the map keeps a list of reachable spots for each set of abilities, one with the double jump and one without. The nudge puts the upper caves on the list without it, so everything up there that's meant to need the double jump gets checked again, and so do the boss, the flag and the NPC that hang off it. The check that fails is "nothing that needs the double jump is reachable without it", and it comes back with the exact route.
 
 **[FIGURE seq-break: the same metroidvania room before and after a platform is nudged half a tile: before, the jump to the upper caves falls short; after, a single jump makes it and the player walks past the part that was meant to need the double jump]**
 
@@ -336,9 +336,9 @@ Usually an artist does the lighting and a designer does the guards, so the torch
 
 ### Breath of the Wild's chemistry
 
-In the first two somebody wired the edges, the guard to the alarm and the boss to the flag. Breath of the Wild does a lot of it with rules instead. Nintendo calls it the chemistry engine: fire burns grass and wood, burning grass makes an updraft you can glide on, metal draws lightning, and none of that is scripted for any particular patch of grass. It falls out of rules over elements and materials, applied to whatever happens to be where. In [Nintendo's GDC 2017 talk](https://www.youtube.com/watch?v=QyMsF31NdNc), Takuhiro Dohta put it as a physics engine being a "rule-based movement calculator" and theirs a "rule-based state calculator". It runs on three rules: elements (fire, water and ice, plus wind and electricity in their version) can change the state of materials like trees, rocks and weapons, elements can change each other's states, and "materials can't change another material's state".
+In the first two somebody hooked things up by hand, the guard to the alarm and the boss to the flag. Breath of the Wild does a lot of it with rules instead. Nintendo calls it the chemistry engine: fire burns grass and wood, burning grass makes an updraft you can glide on, metal draws lightning, and none of that is scripted for any particular patch of grass. It falls out of rules over elements and materials, applied to whatever happens to be where. In [Nintendo's GDC 2017 talk](https://www.youtube.com/watch?v=QyMsF31NdNc), Takuhiro Dohta put it as a physics engine being a "rule-based movement calculator" and theirs a "rule-based state calculator". It runs on three rules: elements (fire, water and ice, plus wind and electricity in their version) can change the state of materials like trees, rocks and weapons, elements can change each other's states, and "materials can't change another material's state".
 
-That's the third kind of edge the map needs, ones nobody wired that get derived from rules and positions. Say a designer adds some tall grass near a wooden bridge so the area looks less bare. Now there's an unbroken run of flammable cells from an enemy camp's campfire to the bridge, so a fire arrow at the camp can burn the bridge out and cut off the only way to a shrine. No script mentions the bridge or the camp, and you only find that edge by asking, for every fire source, which flammable stuff it connects to, which is a spatial question the voxel map from chapter 3 already answers once its cells carry a material.
+So the map also needs connections nobody hooked up, ones that come from rules and where things are. Say a designer adds some tall grass near a wooden bridge so the area looks less bare. Now there's an unbroken run of flammable cells from an enemy camp's campfire to the bridge, so a fire arrow at the camp can burn the bridge out and cut off the only way to a shrine. No script mentions the bridge or the camp, and you only find it by asking, for every fire source, which flammable stuff it connects to, which is a spatial question the voxel map from chapter 3 already answers once its cells carry a material.
 
 **[FIGURE botw-chemistry: Breath of the Wild's chemistry in Nintendo's own GDC demo: a torch sets grass and a crate burning, then rain puts it out, with no script tying any of it together]**
 
@@ -358,7 +358,7 @@ Regions are what the cold part gets summarised into, so an area nobody's touchin
 
 **[FIGURE map-structure: the interaction map's structure: objects and regions as nodes, typed edges marked wired, derived or proposed, cold regions folded into summaries, and the platform nudge heating its way to a failed check that returns the route]**
 
-The checks are just rules over the map. Some get written by the designer, and some get proposed by the model and kept once a designer okays them: nothing tagged double jump is reachable without it, there's a route from the entrance to the vault where no guard leaves patrol, no fire source connects to the only bridge to a shrine, plus the state machine ones from above. They run on the hot part after every edit, which is cheap since that's all that could have changed, and when one fails it comes back with the route or the chain of edges that broke it.
+The checks are just rules over the map. Some get written by the designer, and some get proposed by the model and kept once a designer okays them: nothing that needs the double jump is reachable without it, you can get from the entrance to the vault without a guard noticing you, no fire can spread to the only bridge to a shrine, plus the state machine ones from above. They run on the hot part after every edit, which is cheap since that's all that could have changed, and when one fails it comes back with the route or the chain of things that broke it.
 
 Level designers already draw maps like this by hand. Ron Gilbert's [puzzle dependency charts](https://grumpygamer.com/puzzle_dependency_charts) are basically this for adventure games, and [Dormans](https://pcgworkshop.com/archive/dormans2010adventures.pdf) was generating action-adventure levels from mission graphs of locks and keys back in 2010, so the shape of it isn't new. What's different here is that the engine fills most of it in, and the agent reads it after every edit.
 
@@ -366,23 +366,23 @@ Level designers already draw maps like this by hand. Ron Gilbert's [puzzle depen
 
 A real level gets touched by a lot of hands, so once agents are good enough to edit one, the next step is several of them at once. That's faster, and each one gets a smaller context to work with, but it also brings back every problem studios already have with more than one person in a level, plus a few new ones.
 
-### Who owns the edge
+### Splitting by role
 
 The obvious split is by role, the way a studio does it: one agent on layout, one on lighting, one wiring up gameplay. The stealth level from the last chapter shows what's wrong with that. The torch was the lighting person's call and the guard was the designer's, and agents split the same way have the same blind spot. The lighting agent's job is that the hall reads on screen, and nothing in its tools tells it the guard can now see the player.
 
-The map can patch that, since every edge has an owner on each end and an edit that heats up another agent's layer could be held for that agent's checks. Every room has lighting and gameplay in it though, so the edges between roles are everywhere and most edits would end up waiting on someone else's review, which is why I don't think role is the right cut.
+The map can patch that, since it knows whose stuff is whose, so when the lighting agent's torch reaches the guard, the edit could wait until the gameplay agent's checks pass. Every room has lighting and gameplay in it though, so almost every edit would end up waiting on someone else's review, which is why I don't think role is the right cut.
 
 ### Split by feature instead
 
 What I had in mind is closer to how a team splits a big change into pull requests. A stronger model, or just a more expensive run, looks at the whole change first, say "add a stealth wing with a vault, a guard room and a back way in", and breaks it into features that don't touch each other: the vault, the guard patrol and its alarm, the back route. Each feature goes to one agent that does all of it, layout, lighting and logic, so the torch and the guard who sees by it end up with the same owner. Then another agent stitches the features together.
 
-I'm not 100% sure about this one, mostly because two features that look separate in a plan (the back route and the guard room) can still share an edge on the map, a sightline through a doorway or an alarm wire, which a planner working from a description will miss. So I think it has to sit on top of the interaction map. The planner proposes the split and the map checks it: if two features share an edge, they either merge into one or one of them waits for the other. Done that way, the split is basically cutting the map into clusters with as few edges between them as possible, which is an old graph problem, and the planner's job shrinks to naming the clusters and writing a brief for each.
+I'm not 100% sure about this one, mostly because two features that look separate in a plan (the back route and the guard room) can still be connected, by a sightline through a doorway or an alarm wire, which a planner working from a description will miss. So I think it has to sit on top of the interaction map. The planner proposes the split and the map checks it: if two features are connected, they either merge into one or one of them waits for the other. Done that way, the split is basically cutting the map into clusters with as few connections between them as possible, which is an old graph problem, and the planner's job shrinks to naming the clusters and writing a brief for each.
 
-There's a chicken-and-egg bit for a new level, since there's no map until something's built. I'd have the planner sketch one first, all proposed edges like in chapter 6, split on that, and re-check the split as the real edges come in.
+There's a chicken-and-egg bit for a new level, since there's no map until something's built. I'd have the planner sketch one first, all guesses like the proposed edges in chapter 6, split on that, and re-check the split as the real level gets built.
 
 ### Stitching
 
-The stitching agent then only has to deal with the edges between features, which should be the few the split couldn't avoid. Everything inside a feature was already checked by the agent that built it, so the stitcher's checks are the level-wide ones: is the vault still reachable, does the alarm reach both rooms, does any route skip the guard. When one fails, the map says which feature's edge broke it, and it goes back to that feature's agent with the route instead of the stitcher patching it blind.
+The stitching agent then only has to deal with the connections between features, which should be the few the split couldn't avoid. Everything inside a feature was already checked by the agent that built it, so the stitcher's checks are the level-wide ones: is the vault still reachable, does the alarm reach both rooms, does any route skip the guard. When one fails, the map says which feature broke it, and it goes back to that feature's agent with the route instead of the stitcher patching it blind.
 
 ### This post had one
 
@@ -394,17 +394,17 @@ Another agent working on a different figure added an import for a file it hadn't
 
 No split is perfect, so some edits will still land in the same place at the same time. Scene files are already bad at having more than one person in them. A Unity scene is one big YAML file, which is why Unity ships a [merge tool](https://docs.unity3d.com/Manual/SmartMerge.html) just for scenes and prefabs, and a lot of teams lock scene files instead. Unreal went the other way with [One File Per Actor](https://dev.epicgames.com/documentation/en-us/unreal-engine/one-file-per-actor-in-unreal-engine), where every actor gets its own file, so people can work in the same map as long as they aren't touching the same actor.
 
-Agents make it worse, since you'd want several running at once and they don't stop to check who else is in the room. The hot part of the interaction map is a decent answer to who's affected though. If two edits heat up parts of the map that don't overlap, they can run side by side. If they overlap, the second one waits and then re-checks against the first. That's finer than locking a file, and it catches the edit that breaks something two rooms away.
+Agents make it worse, since you'd want several running at once and they don't stop to check who else is in the room. The interaction map is a decent answer to who's affected though. If two edits affect parts of the map that don't overlap, they can run side by side. If they overlap, the second one waits and then re-checks against the first. That's finer than locking a file, and it catches the edit that breaks something two rooms away.
 
 ### One source of truth
 
-The nastier failure is two agents undoing each other. The layout agent moves a lamp off a table so the route past it is clear, the set-dressing agent puts it back because the table looks bare, and both are right by their own checks, so nothing stops them going back and forth forever. So every edit should go through the map with who made it and which relation it was protecting. Then the set-dressing agent sees "moved to keep the route clear" and has to find another way to dress the table, or hand it to whoever owns the level-wide checks, a designer or a lead agent, to decide.
+The nastier failure is two agents undoing each other. The layout agent moves a lamp off a table so the route past it is clear, the set-dressing agent puts it back because the table looks bare, and both are right by their own checks, so nothing stops them going back and forth forever. So every edit should go through the map with who made it and what it was protecting. Then the set-dressing agent sees "moved to keep the route clear" and has to find another way to dress the table, or hand it to whoever owns the level-wide checks, a designer or a lead agent, to decide.
 
 Edits should also land whole or not at all (the half-written import above), and the abstract actions from chapter 3 are already the right unit for that, one action plus the checks it triggers.
 
 ### What the human sees
 
-The relations help on the human side too. Nobody reviews a diff of forty changed transform numbers, but the same edit as relations reads like "the lamp is no longer on the table, the sofa now faces the window", which a designer can actually look over before it goes in. With several agents it's worth grouping that by agent and flagging every edit that crossed into someone else's layer, since those are the ones that break things two rooms away.
+The relations help on the human side too. Nobody reviews a diff of forty changed transform numbers, but the same edit as relations reads like "the lamp is no longer on the table, the sofa now faces the window", which a designer can actually look over before it goes in. With several agents it's worth grouping that by agent and flagging every edit that touched someone else's stuff, since those are the ones that break things two rooms away.
 
 None of this is built, apart from the bit that happened by accident while making this post.
 
@@ -424,7 +424,7 @@ Most of the pairs from chapter 3 are two things on opposite ends of the map that
 
 **[FIGURE scaling: relations to compute as a scene grows: every pair against nearest neighbours only]**
 
-Per edit, the work should track the size of the change, not the size of the level. The local re-check from chapter 3 already does that for the spatial checks, and the interaction map's heat would do it for the logic.
+Per edit, the work should track the size of the change, not the size of the level. The local re-check from chapter 3 already does that for the spatial checks, and following the interaction map's connections would do it for the logic.
 
 ### Checks that don't need a model
 
@@ -440,11 +440,11 @@ A deterministic check still needs the engine to answer it though, and engines ar
 
 A real game is a lot of levels, and an open world is one giant level that never fits in memory at once. Engines already deal with that for loading: Unreal's [World Partition](https://dev.epicgames.com/documentation/en-us/unreal-engine/world-partition-in-unreal-engine) cuts the world into a grid of cells that stream in by distance, and Unity games load scenes additively. I'd have the agent's view follow those same chunks. The chunk being edited is hot and read in full, its neighbours get a summary, and everything else is a line each.
 
-The interaction map is what makes that safe, since a lot of what matters crosses chunks. A key picked up in one level opens a door in another, and a flag set by a boss decides what an NPC says three levels later. Those edges live on the cold summaries (this level sets `boss_done`, that one reads it). So a check like "every door has a key you can reach before it" can run across the whole game without loading any of it.
+The interaction map is what makes that safe, since a lot of what matters crosses chunks. A key picked up in one level opens a door in another, and a flag set by a boss decides what an NPC says three levels later. Those connections get kept in each level's summary (this level sets `boss_done`, that one reads it). So a check like "every door has a key you can reach before it" can run across the whole game without loading any of it.
 
 ### What it costs at that size
 
-Chapter 4's cost per accepted placement is still the number that matters, just summed over thousands of edits instead of a handful. The context per edit should stay roughly flat as the level grows, since the model only ever reads the hot part. But the number of edits grows with the level, and so does the share of edits that touch something with a lot hanging off it. So the cost of a whole level comes down to how many attempts each edit takes and how much of the map each edit heats up, which I haven't measured and is the first thing I'd want a number for.
+Chapter 4's cost per accepted placement is still the number that matters, just summed over thousands of edits instead of a handful. The context per edit should stay roughly flat as the level grows, since the model only ever reads the hot part. But the number of edits grows with the level, and so does the share of edits that touch something with a lot hanging off it. So the cost of a whole level comes down to how many attempts each edit takes and how much of the map each edit drags in, which I haven't measured and is the first thing I'd want a number for.
 
 Everything I actually ran is still levels you could knock out in an afternoon though. How far agents can get on their own with something indie-studio sized, or AAA, is its own question, and that's the next post, _How far can agents take a game?_, which is coming soon.
 
