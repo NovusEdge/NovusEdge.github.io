@@ -445,6 +445,44 @@ const BotwChemistry = () => (
   />
 )
 
+// seq-before/seq-after are rendered from ~/Projects/Personal/godot-seqbreak-figure (render.sh): same room and
+// inputs, only the platform's x differs, 230 against 262 px (half a 64 px tile). Label anchors are px in the
+// 960 × 540 frame, taken from that project's RESULT.md; the dotted arc and its end mark are drawn for the whole
+// clip, so the labels can stay up throughout.
+type Label = { text: ReactNode; x: number; y: number; align?: 'mid' | 'left' }
+const GATE: Label = { text: <>meant to need<br />the double jump</>, x: 636, y: 268 }
+const SEQ: { name: string; alt: string; labels: Label[] }[] = [
+  {
+    name: 'seq-before',
+    alt: 'A small cave room. The player runs, jumps off a bright platform toward a ledge on the right and falls just short, under a dotted arc that ends in a red cross below the ledge. They land by a red boss door. A double-jump mark sits on the ledge and on a pickup behind the boss.',
+    labels: [{ text: 'before', x: 24, y: 30 }, { text: 'falls short', x: 590, y: 262, align: 'left' }, GATE],
+  },
+  {
+    name: 'seq-after',
+    alt: 'The same room with the platform half a tile further right, its old position shown as a dashed outline. The same jump now lands on the ledge, the dotted arc ends in a gold ring, and the player runs off into the upper caves above the boss room.',
+    labels: [{ text: 'after', x: 24, y: 30 }, { text: 'half a tile', x: 247, y: 474, align: 'mid' }, { text: 'makes it', x: 600, y: 196, align: 'left' }, GATE],
+  },
+]
+
+function SeqBreak() {
+  return (
+    <Fig id="seq-break" ownPause caption="Same room, same inputs. The only change is the platform, half a tile closer to the wall.">
+      <div className="sp-panels">
+        {SEQ.map((clip, i) => (
+          <LoopClip key={clip.name} className="sp-media fun-clip" videoClassName="fun-video" name={clip.name} alt={clip.alt}>
+            {i === 0 && <FigPause />}
+            {clip.labels.map((l, n) => (
+              <span key={n} aria-hidden="true" className={`jf-label fun-clip-label${l.align ? ` jf-label--${l.align}` : ''}`} style={{ left: `${l.x / 9.6}%`, top: `${l.y / 5.4}%` }}>
+                {l.text}
+              </span>
+            ))}
+          </LoopClip>
+        ))}
+      </div>
+    </Fig>
+  )
+}
+
 // hk-skip is Blair5414's "Mantis Village Fireball Skip" (a0Cz_yEwroI) from 0.3 s, uncropped.
 function HkSkip() {
   return (
@@ -464,6 +502,7 @@ function HkSkip() {
 
 export const FUN_FIGURES: Record<string, ComponentType> = {
   'hk-skip': HkSkip,
+  'seq-break': SeqBreak,
   'celeste-jump': CelesteJump,
   'slop-platformer': SlopPlatformer,
   'totk-ultrahand': TotkUltrahand,

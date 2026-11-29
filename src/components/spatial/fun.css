@@ -24,6 +24,8 @@
 
 /* Gold with a dark edge, like jump-footage: the footage under the marks does not change with the theme. */
 .fun-ori, .fun-clip { overflow: hidden; border-radius: 6px; }
+.fun-clip-label { position: absolute; z-index: 1; pointer-events: none; }
+.jf-label.fun-clip-label { padding: 0.05rem 0.3rem; font-size: clamp(0.58rem, 1.3vw, 0.72rem); line-height: 1.3; }
 .fun-ori-marks { position: absolute; inset: 0; pointer-events: none; }
 .fun-ori-marks svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fun-ori-marks g, .fun-ori-label { opacity: 0; }
