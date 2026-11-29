@@ -40,7 +40,7 @@ With a login, a behavior test can just read the status code and the session cook
 
 ## Problems
 
-For a house or a living room, a good model with enough access to the engine gets there on its own these days (more on that in chapter 4), but those are closer to an engine tutorial than a game. A real level has hundreds of objects that each do something, and most of what goes wrong comes from how they affect each other.
+For a house or a living room, a good model with enough access to the engine gets there on its own these days (more on that in chapter 4), but those are closer to an engine tutorial than a game. A real level has hundreds of objects that each have _some_ function, and most of what goes wrong comes from how they affect each other.
 
 ### Stuffing the Prompt?
 
@@ -50,7 +50,7 @@ It's also spread all over the place. In Godot a crate is a node in the scene fil
 
 **[FIGURE object-facts: where one object's facts live: transform in the scene file, collider in a component, behaviour in a script]**
 
-And sure, an agent with full access to the engine _can_ go open the collision shape and read the plate's script, and in a scene with a dozen nodes that's no big deal. Say you're editing a room in something like Hollow Knight though. There's a wall you can break to get to a secret, enemies that start chasing you once you're within some range, a gate that locks while a boss fight is on, a lever that spawns platforms somewhere else, and camera bounds that decide what the player even sees. Add one platform to that room and it could let the player skip the gate, land them right inside an enemy's aggro range, or open up the secret way earlier than it was meant to be found, and none of that is on the platform, it's in the scripts and progression flags of other objects, sometimes in other rooms.
+And sure, an agent with full access to the engine _can_ go open the collision shape and read the plate's script, and in a scene with a dozen nodes that's no big deal. Say you're editing a room in something like Hollow Knight though and there's a wall you can break to get to a secret, enemies that start chasing you once you're within some range, a gate that locks while a boss fight is on, a lever that spawns platforms somewhere else, and camera bounds that decide what the player even sees. Add one platform to that room and it could let the player skip the gate, land them right inside an enemy's aggro range, or open up the secret way earlier than it was meant to be found, and none of that is on the platform, it's in the scripts and progression flags of other objects, sometimes in other rooms.
 
 Even a single object is three shapes (the mesh, the collider and the trigger), and only one of them shows up in a screenshot.
 
@@ -60,7 +60,7 @@ And when it does go digging, it has to do it all again on the next edit, opening
 
 Some of it isn't in any file at all though. If the door stays open for five seconds after the last time something stepped on the plate, two playthroughs with the exact same objects in the exact same places can have the door in different states, and you only see that by running the game and catching it at the right moment. Unity also doesn't fire an exit event when a collider gets destroyed or deactivated while it's inside a trigger (it's right there in [the docs](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Collider.OnTriggerExit.html)), so if the crate gets destroyed on the plate, a plate written the obvious way just stays pressed forever.
 
-Screenshots don't really save you here either. Godot can draw collision shapes while the game runs (Debug → Visible Collision Shapes), but the agent has to know to turn that on, and even then a shut door in an image doesn't tell you whether the rule failed, whether the crate isn't the kind of thing the plate counts, or whether the door's just still moving. Each of those lives in a different record (the render, a physics sample, the behaviour trace, sometimes even the audio of the door motor), so to properly describe even one moment of a game you kinda need all of them lined up in time.
+Screenshots don't really save you here either. Godot can draw collision shapes while the game runs (`Debug → Visible Collision Shapes`), but the agent has to know to turn that on, and even then a shut door in an image doesn't tell you whether the rule failed, whether the crate isn't the kind of thing the plate counts, or whether the door's just still moving. Each of those lives in a different record (the render, a physics sample, the behaviour trace, sometimes even the audio of the door motor), so to properly describe even one moment of a game you kinda need all of them lined up in time.
 
 ### Setting up the math
 
