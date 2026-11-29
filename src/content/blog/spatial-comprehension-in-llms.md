@@ -308,9 +308,9 @@ A scene makes some of this cheaper, since the relations and the pointing from ch
 
 ## Interaction maps
 
-The relations say where things are, but most of what made the Hollow Knight room in chapter 2 hard is about what affects what: the gate that locks while a boss fight is on, the enemies that start chasing you once you're in range, the breakable wall with a secret behind it. None of that is spatial, and a lot of it isn't even near the thing it affects, so the idea is a second map next to the relations, one for every way an object can change another.
+The relations say where things are, but most of what made the Hollow Knight room in chapter 2 hard is about what affects what: the gate that locks while a boss fight is on, the enemies that start chasing you once you're in range, the breakable wall with a secret behind it. None of that is spatial, and a lot of it isn't even near the thing it affects, so the idea is a second map next to the relations, one for every way an object can change another. I haven't built any of it, so this chapter is how I'd do it.
 
-Rather than one big graph, it's a stack of layers over the same objects: where things are (the relations from chapter 3), what can push, carry or knock over what, what triggers what (the logic), and where the player can actually get to with the real controller. The layers get read together, since something in one layer usually sets off something in another. A Tears of the Kingdom build is a small one of these already: the steering stick switches on the fans glued to it, the fans push the raft, and the raft only holds together where the parts are actually stuck.
+Rather than one big graph, it's a stack of layers over the same objects: where things are (the relations from chapter 3), what's lit, what can push, carry or knock over what, what triggers what (the logic), and where the player can actually get to with the real controller. The layers get read together, since something in one layer usually sets off something in another. A Tears of the Kingdom build is a small one of these already: the steering stick switches on the fans glued to it, the fans push the raft, and the raft only holds together where the parts are actually stuck.
 
 Most of it is cold. Which signals are wired up, which rooms connect, what the static geometry is, all of that only changes when someone adds an object or rewires a script, so it gets cached and summarised the same way the far-off rooms are in chapter 3. The hot part is live state (a door's open, a guard's on alert, 3 seconds left on a timer, the boss is mid-fight) plus whatever the current edit reaches, and that gets read in full. A good chunk of the cold part doesn't need a model to work out either. Godot scene files already list signal connections as `[connection signal=... from=... to=...]` lines, Unity saves UnityEvents into the scene, and which trigger volumes cover what falls straight out of the voxel map.
 
@@ -354,8 +354,6 @@ It's the kind of thing code can check though. A state machine is a finite table,
 
 ### What the map could look like
 
-I haven't built this part, so this is more how I'd lay it out than something I've tested.
-
 The nodes are the scene's objects plus the regions they sit in, and each one carries what the layers need: its material, its tags (needs double jump, flammable, guard) and its state machine if it has one. The edges are typed by layer, and each one keeps where it came from. Wired edges get read straight out of the scene files, like the signal connections and the alarm wiring. Derived edges get computed from rules and positions: which cells a light covers, which flammable cells touch, which ledges a jump can make with which abilities. Proposed edges are the ones the model suggests, and they stay marked as guesses until a check backs them up.
 
 Regions are what the cold part gets summarised into, so an area nobody's touching costs a few lines instead of every object in it. Here's the sequence break again on that structure, from the nudge to the check that catches it:
@@ -376,6 +374,12 @@ The obvious split is by role, the way a studio does it: one agent on layout, one
 
 The map can patch that, since it knows whose stuff is whose, so when the lighting agent's torch reaches the guard, the edit could wait until the gameplay agent's checks pass. Every room has lighting and gameplay in it though, so almost every edit would end up waiting on someone else's review, which is why I don't think role is the right cut.
 
+### It happened making this post
+
+I ran into a small version of the role split making the stealth figure for this post. I had one agent do the level layout as a grey blockout with named paths and markers (the player's route, the guard's patrol, where the torch goes) and a second one do the look: materials, lighting, rendering. The handoff was a short note on what the second agent wasn't allowed to change. The layout only worked with the moonlight coming from one direction though, and that was a lighting setting, so it belonged to the second agent. With its default the shadow strip shrank to about 1.6 m and the stealth route stopped working, so the note had to spell it out. That's the torch problem again, in a figure about the torch problem.
+
+Another agent working on a different figure added an import for a file it hadn't written yet, and the whole post went down while I had it open. Nothing was wrong with what it was building, it just landed half an edit in a workspace someone else was using.
+
 ### Split by feature instead
 
 What I had in mind is closer to how a team splits a big change into pull requests. A stronger model, or just a more expensive run, looks at the whole change first, say "add a stealth wing with a vault, a guard room and a back way in", and breaks it into features that don't touch each other: the vault, the guard patrol and its alarm, the back route. Each feature goes to one agent that does all of it, layout, lighting and logic, so the torch and the guard who sees by it end up with the same owner. Then another agent stitches the features together.
@@ -388,12 +392,6 @@ There's a chicken-and-egg bit for a new level, since there's no map until someth
 
 The stitching agent then only has to deal with the connections between features, which should be the few the split couldn't avoid. Everything inside a feature was already checked by the agent that built it, so the stitcher's checks are the level-wide ones: is the vault still reachable, does the alarm reach both rooms, does any route skip the guard. When one fails, the map says which feature broke it, and it goes back to that feature's agent with the route instead of the stitcher patching it blind.
 
-### This post had one
-
-I ran into a small version of the role split making the stealth figure for this post. I had one agent do the level layout as a grey blockout with named paths and markers (the player's route, the guard's patrol, where the torch goes) and a second one do the look: materials, lighting, rendering. The handoff was a short note on what the second agent wasn't allowed to change. The layout only worked with the moonlight coming from one direction though, and that was a lighting setting, so it belonged to the second agent. With its default the shadow strip shrank to about 1.6 m and the stealth route stopped working, so the note had to spell it out. That's the torch problem again, in a figure about the torch problem.
-
-Another agent working on a different figure added an import for a file it hadn't written yet, and the whole post went down while I had it open. Nothing was wrong with what it was building, it just landed half an edit in a workspace someone else was using.
-
 ### Running at the same time
 
 No split is perfect, so some edits will still land in the same place at the same time. Scene files are already bad at having more than one person in them. A Unity scene is one big YAML file, which is why Unity ships a [merge tool](https://docs.unity3d.com/Manual/SmartMerge.html) just for scenes and prefabs, and a lot of teams lock scene files instead. Unreal went the other way with [One File Per Actor](https://dev.epicgames.com/documentation/en-us/unreal-engine/one-file-per-actor-in-unreal-engine), where every actor gets its own file, so people can work in the same map as long as they aren't touching the same actor.
@@ -402,7 +400,7 @@ Agents make it worse, since you'd want several running at once and they don't st
 
 ### One source of truth
 
-The nastier failure is two agents undoing each other. The layout agent clears a stack of crates in the guard room so there's a gap the player can sneak through, the set-dressing agent stacks them back because the room looks empty, and both are right by their own checks, so nothing stops them going back and forth forever. So every edit should go through the map with who made it and what it was protecting. Then the set-dressing agent sees "moved to open the sneak route" and has to dress the room some other way, or hand it to whoever owns the level-wide checks, a designer or a lead agent, to decide.
+The nastier failure is two agents undoing each other. The back-route agent clears a stack of crates in the guard room so there's a gap the player can sneak through, the guard-room agent stacks them back because its room looks empty, and both are right by their own checks, so nothing stops them going back and forth forever. So every edit should go through the map with who made it and what it was protecting. Then the guard-room agent sees "moved to open the sneak route" and has to dress the room some other way, or hand it to whoever owns the level-wide checks, a designer or a lead agent, to decide.
 
 Edits should also land whole or not at all (the half-written import above), and the abstract actions from chapter 3 are already the right unit for that, one action plus the checks it triggers.
 
