@@ -62,6 +62,8 @@ Some of it isn't in any file at all though. If the door stays open for five seco
 
 Screenshots don't really save you here either. Godot can draw collision shapes while the game runs (`Debug → Visible Collision Shapes`), but the agent has to know to turn that on, and even then a shut door in an image doesn't tell you whether the rule failed, whether the crate isn't the kind of thing the plate counts, or whether the door's just still moving. Each of those lives in a different record (the render, a physics sample, the behaviour trace, sometimes even the audio of the door motor), so to properly describe even one moment of a game you kinda need all of them lined up in time.
 
+**[FIGURE tps-level: Godot's TPS Demo level in the editor, collision shapes and gizmos drawn over a room built from hundreds of nodes]**
+
 ### Setting up the math
 
 Arithmetic itself is trivial for these models, you just give them a Python runtime and they'll add floats as well as anything else would. The hard part is picking which numbers go into the sum, which means knowing what they _mean_ for a given object, like how big it is, where its edges are or which side is its top.

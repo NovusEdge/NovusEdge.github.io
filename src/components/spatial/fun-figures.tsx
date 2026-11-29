@@ -445,6 +445,27 @@ const BotwChemistry = () => (
   />
 )
 
+// tps-level.webp is the Godot docs' "first look at the editor" screenshot (CC BY 3.0), resized to 1600 wide.
+// The node counts come from the tps-demo repo's level scene files, instanced scenes counted once.
+const TpsLevel = () => (
+  <Fig
+    id="tps-level"
+    ownPause
+    caption="Godot's TPS Demo level in the editor, with collision shapes and light gizmos drawn over it. Its scene files alone define 778 nodes, 642 of them collision shapes, and that's before the meshes inside its imported models."
+  >
+    <div className="sp-media fun-clip">
+      <img
+        src={`${DIR}/tps-level.webp`}
+        alt="The Godot editor with the TPS Demo level open: a reactor room packed with machinery and catwalks, covered in blue collision wireframes and light gizmos, beside a scene tree that runs past the bottom of its panel."
+        width="1600"
+        height="848"
+        loading="lazy"
+      />
+    </div>
+    <p className="sp-credit">Screenshot from the Godot docs, CC BY 3.0. TPS Demo by Juan Linietsky and Fernando Miguel Calabró, CC BY 3.0.</p>
+  </Fig>
+)
+
 // Two Godot clips side by side with labels over them. Label anchors are px in the 960 × 540 frame and stay up
 // for the whole clip, so each one must sit on something that holds still for all of it.
 type Label = { text: ReactNode; x: number; y: number; align?: 'mid' | 'left' }
@@ -538,4 +559,5 @@ export const FUN_FIGURES: Record<string, ComponentType> = {
   'slop-platformer': SlopPlatformer,
   'totk-ultrahand': TotkUltrahand,
   'botw-chemistry': BotwChemistry,
+  'tps-level': TpsLevel,
 }
