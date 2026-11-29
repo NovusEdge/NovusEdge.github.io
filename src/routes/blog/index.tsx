@@ -58,7 +58,7 @@ export default function BlogIndex() {
 
   return (
     <>
-      <Meta title={t('blog.title')} description="Weekly notes, CTF writeups, and Linux journeys." />
+      <Meta title={t('blog.title')} description="Essays by Aliasgar Khimani on AI agents, research, energy, governance and security, plus older CTF writeups and tutorials." />
       <SideFlourish variant={2} /> {/* Kana */}
       {/* revealBlogList parks every other row 52px to the right until it scrolls in, which widened the page on phones.
           Only below lg: from lg up the JP label hangs outside the section and clipping would cut it. */}
