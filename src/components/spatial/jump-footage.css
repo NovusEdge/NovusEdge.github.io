@@ -13,7 +13,6 @@
 .jf-window { border: 2px solid var(--color-gold); background: color-mix(in srgb, var(--color-gold) 55%, transparent); box-shadow: 0 0 0 1px #111; transform-origin: left; }
 
 .sp-fig .jf-beat { margin-top: 0.7rem; }
-
 .jf-label { translate: 0 -50%; padding: 0.1rem 0.4rem; border: 1px solid var(--sp-ink); border-radius: 3px; background: var(--sp-surface); color: var(--sp-ink); font: 600 var(--sp-text)/1.4 var(--font-mono); white-space: nowrap; }
 .jf-label--mid { translate: -50% -50%; }
 .jf-label--left { translate: -100% -50%; }

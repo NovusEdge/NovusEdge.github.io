@@ -1,0 +1,29 @@
+/* stealth-light. The scene is a WebGL canvas (stealth-scene.tsx); its names and the mark over the
+   guard are HTML laid over it, so they stay sharp and take the figure's one label size. */
+.sl { position: relative; }
+.sl-view { position: relative; }
+.sl-canvas { position: absolute; inset: 0; }
+.sl-tag { position: absolute; font: 500 var(--sp-text)/1 var(--font-mono); color: var(--sp-soft); white-space: nowrap; pointer-events: none; transition: color 0.3s; }
+.sl-tag[data-on] { color: var(--sp-ink); font-weight: 700; }
+/* Each name hangs off its 3D point on the side where the drawing falls away from it. */
+.sl-tag[data-at='above'] { translate: 0 -150%; }
+.sl-tag[data-at='below'] { translate: 0 110%; }
+.sl-tag[data-at='right'] { translate: 0.9em 40%; }
+.sl-tag[data-at='beside'] { translate: 1em -50%; }
+/* Beside the guard's head, not over it: on a phone a mark above him would cover the player. */
+.sl-mark { position: absolute; display: grid; place-items: center; width: 1.4em; height: 1.4em; translate: 20% -85%; border: 1.5px solid var(--sp-ink); border-radius: 50%; background: var(--sp-surface); color: var(--sp-ink); font: 700 var(--sp-text)/1 var(--font-mono); pointer-events: none; transition: background-color 0.3s; }
+.sl-mark[data-alert] { background: var(--sp-a); color: var(--color-charcoal); }
+.sl-hop { fill: var(--sp-a); stroke: var(--sp-ink); stroke-width: 1.5; }
+
+/* The state machine is drawn at its own size, 372 units for 24rem, so its type is 12px wherever it sits:
+   under the scene, or from 56rem in the corner the diagonal row of rooms leaves empty. */
+.sl-fsm { max-width: 24rem; margin: 0.75rem auto 0; background: var(--sp-surface); opacity: 0.6; transition: opacity 0.4s; }
+.sl-fsm[data-live] { opacity: 1; }
+.sp-fig .sl-fsm svg { max-height: none; --fit-min: 12px; --fit-line: 12px; --fit-max: 12px; }
+@container (min-width: 56rem) {
+  .sl-fsm { position: absolute; left: 0; bottom: 0; width: 24rem; margin: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-tag, .sl-mark, .sl-fsm { transition: none; }
+}

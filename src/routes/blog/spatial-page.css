@@ -56,6 +56,9 @@
 }
 
 .spp-chapter { scroll-margin-top: 6rem; }
+/* Text keeps a reading measure; figures run a little wider so side-by-side panels have room. */
+.spp-chapter > :not(.sp-fig, .spp-next) { max-width: 60rem; margin-inline: auto; }
+.spp-chapter > .sp-fig { max-width: 64rem; margin-inline: auto; }
 .spp-chapter-head { position: relative; display: grid; gap: 0.9rem; margin: 0 0 3rem; padding-top: 1.5rem; }
 .spp-chapter-head::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: var(--spp-rule); transform-origin: left; }
 .spp-chapter-head .spp-kicker { color: var(--spp-gold-ink); }
@@ -86,6 +89,40 @@
 .spp-body :not(pre) > code::before, .spp-body :not(pre) > code::after { content: none; }
 .spp-body pre { border: 1px solid var(--spp-rule); border-radius: 6px; background: var(--spp-tint); color: var(--spp-ink); font: 500 0.82em/1.7 var(--font-mono); }
 .spp-body pre code { color: inherit; }
+
+/* The reference class: a terminal-style window, dark in both themes like the footage figures, closed on load. */
+.spp-code { --code-ink: #c9d1d9; margin: 1.75rem 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-bone) 14%, transparent); border-radius: 8px; background: var(--color-charcoal); color: var(--code-ink); }
+.spp-code summary { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; cursor: pointer; list-style: none; background: var(--color-charcoal-tint); font: 500 0.85rem/1.4 var(--font-mono); }
+.spp-code summary::-webkit-details-marker { display: none; }
+.spp-code summary:focus-visible { outline: 2px solid var(--spp-gold); outline-offset: -2px; }
+.spp-code-dots { display: flex; flex: none; gap: 0.4rem; }
+.spp-code-dots i { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #ff5f57; }
+.spp-code-dots i:nth-child(2) { background: #febc2e; }
+.spp-code-dots i:nth-child(3) { background: #28c840; }
+.spp-code-meta { margin-left: auto; color: #8b949e; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.spp-code-chev { width: 1rem; height: 1rem; flex: none; color: #8b949e; transition: rotate 0.2s; }
+.spp-code[open] .spp-code-chev { rotate: 90deg; }
+.spp-code .code-block { position: relative; border-top: 1px solid color-mix(in srgb, var(--color-bone) 10%, transparent); }
+/* The summary already names the language, so the bar keeps only the copy button, in the corner. */
+.spp-code .code-block-bar { position: absolute; top: 0.4rem; right: 0.4rem; padding: 0; color: #8b949e; }
+.spp-code .code-block-bar span { display: none; }
+.spp-code .code-block-bar button:hover { color: var(--code-ink); }
+/* The top padding keeps the first line clear of the copy button at phone width. */
+.spp-body .spp-code pre { margin: 0; padding-top: 2.6rem; border: 0; border-radius: 0; background: none; color: var(--code-ink); }
+@media (max-width: 32rem) {
+  .spp-code-lines { display: none; }
+}
+/* Token colours from GitHub Dark (highlight.js styles/github-dark.css, BSD-3-Clause). */
+.spp-code :is(.hljs-keyword, .hljs-type, .hljs-doctag) { color: #ff7b72; }
+.spp-code :is(.hljs-attr, .hljs-attribute, .hljs-literal, .hljs-number, .hljs-meta, .hljs-variable) { color: #79c0ff; }
+.spp-code :is(.hljs-string, .hljs-regexp) { color: #a5d6ff; }
+.spp-code :is(.hljs-title, .hljs-section) { color: #d2a8ff; }
+.spp-code :is(.hljs-built_in, .hljs-symbol) { color: #ffa657; }
+.spp-code .hljs-bullet { color: #f2cc60; }
+.spp-code .hljs-comment { color: #8b949e; }
+@media (prefers-reduced-motion: reduce) {
+  .spp-code-chev { transition: none; }
+}
 
 .spp-tag { display: inline; padding: 0.1em 0.5em; border: 1px solid var(--spp-gold); border-radius: 4px; color: var(--spp-gold-ink); font: 500 0.72em/1.5 var(--font-mono); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
@@ -134,6 +171,12 @@
 .spp-next:focus-visible { outline: 2px solid var(--spp-gold); outline-offset: 6px; }
 
 .spp-end { display: flex; justify-content: center; margin-top: 3rem; }
+.spp-credits { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--spp-rule); font: 400 0.75rem/1.55 var(--font-body); color: var(--spp-soft); }
+.spp-credits summary { width: fit-content; font: 500 0.7rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.spp-credits h3 { margin: 1.25rem 0 0.35rem; font: 600 0.7rem/1.4 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--spp-ink); }
+.spp-credits ul { margin: 0; padding: 0; list-style: none; }
+.spp-credits li + li { margin-top: 0.25rem; }
+.spp-credits a { color: inherit; text-decoration: underline; text-decoration-color: var(--spp-rule); text-underline-offset: 0.15em; }
 
 .spp-pill { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.7rem 1.2rem; border: 1px solid var(--spp-ink); border-radius: 999px; background: var(--spp-ink); color: var(--spp-paper); font: 500 0.75rem/1 var(--font-mono); letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
 .spp-pill svg { width: 1.25em; height: 1.25em; }

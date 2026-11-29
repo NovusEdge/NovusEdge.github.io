@@ -56,6 +56,21 @@ export function useAutoplay(ref: RefObject<HTMLElement | null>, { hoverHold = fa
   }
 }
 
+// For a figure that tweens in JS: plays `runs` (anime.js animations or timelines) only while the figure
+// around `inside` is playing, since data-paused covers the pause button, keyboard focus and being off
+// screen. Returns the cleanup, which cancels them.
+export function playWhileRunning(inside: Element, runs: { play(): unknown; pause(): unknown; cancel(): unknown }[]) {
+  const fig = inside.closest('.sp-fig')!
+  const sync = () => runs.forEach((run) => (fig.hasAttribute('data-paused') ? run.pause() : run.play()))
+  sync()
+  const watch = new MutationObserver(sync)
+  watch.observe(fig, { attributes: true, attributeFilter: ['data-paused'] })
+  return () => {
+    watch.disconnect()
+    runs.forEach((run) => run.cancel())
+  }
+}
+
 // Every option is laid out in the same grid cell and only one is visible, so the cell is always as
 // tall as its tallest option and nothing below it moves when the shown one changes. -1 shows none.
 export function Swap({ options, show }: { options: ReactNode[]; show: number }) {
@@ -117,7 +132,8 @@ export function Fig({
   children,
 }: {
   id: string
-  caption: ReactNode
+  // Optional for figures whose panels each carry their own credit line.
+  caption?: ReactNode
   labels?: string[]
   rest?: number
   still?: number
@@ -173,7 +189,7 @@ export function Fig({
           {!labels && !ownPause && <FigPause />}
         </div>
       </FigContext.Provider>
-      <figcaption>{caption}</figcaption>
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   )
 }

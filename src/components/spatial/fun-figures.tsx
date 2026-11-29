@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react'
 import { prefersReducedMotion } from '../../lib/motion'
 import { Fig, FigPause, pace } from './kit'
 import { JumpFootage } from './jump-footage'
@@ -157,24 +157,25 @@ const CELESTE_LABELS = [
 const CELESTE_BEATS = ['pressed inside the 0.1 s grace window', 'pressed just after the window', 'corner correction']
 
 function CelesteJump() {
-  const [lap, setLap] = useState(0)
-  const [loop] = useState(() => () => setLap((l) => l + 1))
   return (
-    <Fig
-      id="celeste-jump"
-      ownPause
-      caption="A jump from Celeste's launch trailer, slowed to half speed, with the 0.1 s grace window from the game's player code drawn past the end of the plank. The 4 px corner nudge is a drawing, because the trailer has no jump that shows it. Footage: Celeste (Maddy Makes Games), launch trailer from Maddy Thorson's YouTube channel."
-    >
+    <Fig id="celeste-jump" ownPause>
       <div className="sp-panels">
-        <JumpFootage grace={C.JumpGraceTime} run={C.MaxRun} onLoop={loop} />
         <div>
-          <div className="sp-fit fit-celeste">
-            {/* Keyed by the video's lap so the player's one-shot run restarts each time the clip loops. */}
-            <svg key={lap} viewBox="0 0 360 240" role="img" aria-label={CELESTE_LABELS[2]}>
-              <CornerScene />
-            </svg>
-          </div>
-          <p className="sp-beat jf-beat">the corner nudge, drawn to scale</p>
+          <JumpFootage grace={C.JumpGraceTime} run={C.MaxRun} />
+          <p className="sp-credit">
+            Celeste © Maddy Makes Games. The coyote time GIF from Maddy Thorson's{' '}
+            <a href="https://maddymakesgames.com/articles/celeste_and_forgiveness/" target="_blank" rel="noreferrer">
+              Celeste &amp; Forgiveness
+            </a>
+            , with the 0.1 s window from the game's player code drawn over it.
+          </p>
+        </div>
+        <div>
+          <CornerClip />
+          <p className="sp-beat jf-beat">
+            her head clips the girder's corner and she's moved sideways past it, up to {C.UpwardCornerCorrection} px
+          </p>
+          <p className="sp-credit">The corner correction GIF from the same article.</p>
         </div>
       </div>
     </Fig>
@@ -222,6 +223,33 @@ function useFollowFig(ref: RefObject<HTMLVideoElement | null>) {
   return still
 }
 
+// A looping 960 × 540 clip from DIR (name.webm, name.mp4, name.webp poster) that pauses with its figure.
+function LoopClip({ name, alt, className, videoClassName, children }: { name: string; alt: string; className: string; videoClassName?: string; children?: ReactNode }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const still = useFollowFig(ref)
+  return (
+    <div className={className}>
+      {children}
+      <video ref={ref} className={videoClassName} muted playsInline loop controls={still} preload="none" poster={`${DIR}/${name}.webp`} width="960" height="540" aria-label={alt}>
+        <source src={`${DIR}/${name}.webm`} type="video/webm" />
+        <source src={`${DIR}/${name}.mp4`} type="video/mp4" />
+      </video>
+    </div>
+  )
+}
+
+// celeste-corner.webm/.mp4 is the whole corner correction GIF (images/4.gif) from Celeste & Forgiveness,
+// scaled 1.5x with nearest neighbour; the poster is its frame 56, the first after the nudge.
+function CornerClip() {
+  return (
+    <LoopClip
+      className="jf sp-media"
+      name="celeste-corner"
+      alt="Madeline jumps straight up beside a steel girder hanging from the ceiling. Her head catches its bottom corner, the game shifts her a few pixels to the side, and she carries on up past it before dropping back to the snow."
+    />
+  )
+}
+
 function RunVideo() {
   const ref = useRef<HTMLVideoElement>(null)
   const still = useFollowFig(ref)
@@ -246,13 +274,15 @@ function RunVideo() {
   )
 }
 
-// ori-bash.webm/.mp4 is 6.6 s of the Ginso Tree climb in Ori and the Blind Forest, 960 × 540, no HUD.
-// Times are seconds of the clip and positions are px in its frame, read off frames 66 and 170: the
-// pink shot Ori is bashing, and the way the game's own white arrow points. The camera drifts a
-// little while Ori aims, so each mark sits where the shot is at the middle of its window.
+// ori-bash.webm/.mp4 is 3.7 s of the Ginso Tree escape in Ori and the Blind Forest (4K no HUD Gameplay,
+// DV96djbLi3M, from 0:46), a static 2x crop of the 4K frame, 960 × 540. Times are seconds of the clip and
+// positions are px in its frame, read off frames every 0.1 s: the purple shot Ori is bashing, and the way
+// the game's own white arrow points. The camera climbs while Ori aims, so each mark sits where the shot
+// is at the middle of its window.
 const BASHES = [
-  { from: 1.7, to: 2.3, slow: [1.9, 2.4], ring: [237, 232], arrow: [265, 232, 415, 232], label: { x: 290, y: 178, side: 'right' } },
-  { from: 5.3, to: 5.85, slow: [5.45, 5.95], ring: [712, 278], arrow: [716, 252, 742, 120], label: { x: 700, y: 140, side: 'left' } },
+  { from: 0.25, to: 0.55, slow: [0.3, 0.6], ring: [345, 62], arrow: [364, 44, 414, 14], label: { x: 380, y: 78, side: 'right' } },
+  { from: 1.3, to: 1.65, slow: [1.35, 1.7], ring: [634, 112], arrow: [622, 90, 572, 32], label: { x: 612, y: 146, side: 'right' } },
+  { from: 2.55, to: 3.15, slow: [2.6, 3.2], ring: [324, 135], arrow: [332, 111, 360, 30], label: { x: 356, y: 122, side: 'right' } },
 ] as const
 const RING = 24
 
@@ -292,7 +322,7 @@ function OriClip({ marks }: { marks: boolean }) {
         poster={`${DIR}/ori-bash.webp`}
         width="960"
         height="540"
-        aria-label="Ori, a small white spirit, climbs a vertical room in the Ginso Tree. A red flower-like enemy at the top left fires glowing pink shots. Ori aims at the first shot and Bashes off it, launching sideways to the next ledge, then Bashes off a second shot to launch upward and climb another level."
+        aria-label="Ori, a small white spirit, climbs a dark shaft in the Ginso Tree with nothing to stand on. Glowing purple shots fall towards Ori, and three times in a row Ori latches onto one and Bashes off it, launching up and to the right, then up and to the left, then straight up."
       >
         <source src={`${DIR}/ori-bash.webm`} type="video/webm" />
         <source src={`${DIR}/ori-bash.mp4`} type="video/mp4" />
@@ -333,30 +363,109 @@ function SlopPlatformer() {
       labels={SLOP_BEATS}
       ms={pace(SLOP_BEATS, 2800)}
       ownPause
-      caption={
-        <>
-          The level our abstract-actions run built, next to the Ginso Tree in Ori and the Blind Forest, where the way up is the enemy's own projectiles. Footage: Carrot Helper on YouTube. Ori and the Blind Forest © Microsoft Corporation. Used under Microsoft's{' '}
-            <a href="https://www.xbox.com/en-US/developers/rules" target="_blank" rel="noreferrer">
-              Game Content Usage Rules
-            </a>
-            ; not endorsed by or affiliated with Microsoft.
-        </>
-      }
     >
       {(beat) => (
         <div className="sp-panels fun-slop" data-beat={beat}>
-          <div className="sp-media fun-ours">
-            <FigPause />
-            <RunVideo />
+          <div>
+            <div className="sp-media fun-ours">
+              <FigPause />
+              <RunVideo />
+            </div>
+            <p className="sp-credit">The level my abstract-actions run built.</p>
           </div>
-          <OriClip marks={beat !== 3} />
+          <div>
+            <OriClip marks={beat !== 3} />
+            <p className="sp-credit">
+              The Ginso Tree in Ori and the Blind Forest, where the way up is the enemy's own projectiles. © Microsoft
+            </p>
+          </div>
         </div>
       )}
     </Fig>
   )
 }
 
+type Panel = { name: string; alt: string; credit: string }
+
+// Two looping clips side by side; the pause button sits on the first.
+function ClipPair({ id, panels }: { id: string; panels: [Panel, Panel] }) {
+  return (
+    <Fig id={id} ownPause>
+      <div className="sp-panels">
+        {panels.map((p, i) => (
+          <div key={p.name}>
+            <LoopClip className="sp-media fun-clip" videoClassName="fun-video" name={p.name} alt={p.alt}>
+              {i === 0 && <FigPause />}
+            </LoopClip>
+            <p className="sp-credit">{p.credit}</p>
+          </div>
+        ))}
+      </div>
+    </Fig>
+  )
+}
+
+// totk-attach and totk-raft are cut from Nintendo of America's "Mr. Aonuma Gameplay Demonstration"
+// (28 March 2023) at 8:28 and 8:51.5, cropped above the ULTRAHAND banner that sits over every frame.
+const TotkUltrahand = () => (
+  <ClipPair
+    id="totk-ultrahand"
+    panels={[
+      {
+        name: 'totk-attach',
+        alt: 'Link lifts a fan with Ultrahand, its outline glowing green, and holds it against two logs on the shore. The game marks where the fan will join the logs and glues it there.',
+        credit: "Ultrahand: hold a fan against the logs, and the game shows where it'll join and glues it there.",
+      },
+      {
+        name: 'totk-raft',
+        alt: 'The finished raft, two logs with two fans glued to the back, pushes itself across the water with Link standing on it.',
+        credit: 'The finished build drives. © Nintendo',
+      },
+    ]}
+  />
+)
+
+// Both clips are the gameplay demo inside Nintendo's GDC 2017 talk (GDC's upload, QyMsF31NdNc) at 41:52 and 42:03,
+// cropped to the slide area; the red handwriting is Nintendo's own.
+const BotwChemistry = () => (
+  <ClipPair
+    id="botw-chemistry"
+    panels={[
+      {
+        name: 'botw-fire',
+        alt: "Link lights a torch at a campfire and holds it to the grass beside a big wooden crate. The grass and the crate's side catch fire, and red handwriting circles the torch and the flames: Fire Element.",
+        credit: 'Rule 1: a torch lit at the campfire sets the grass and the crate burning.',
+      },
+      {
+        name: 'botw-rain',
+        alt: "Rain starts while the crate is burning, the flames shrink and go out, and red handwriting reads: Rain = Water Element.",
+        credit: "Rule 2: then rain puts the fire out. From Nintendo's GDC 2017 talk, handwriting theirs. © Nintendo",
+      },
+    ]}
+  />
+)
+
+// hk-skip is Blair5414's "Mantis Village Fireball Skip" (a0Cz_yEwroI) from 0.3 s, uncropped.
+function HkSkip() {
+  return (
+    <Fig id="hk-skip" ownPause>
+      <LoopClip
+        className="sp-media fun-clip"
+        videoClassName="fun-video"
+        name="hk-skip"
+        alt="The knight drops down a shaft in Hollow Knight's Mantis Village and casts a white fireball to the right twice in mid-air. Each cast stalls the fall and pushes the knight back to the left, and it lands on a ledge to the left of the shaft."
+      >
+        <FigPause />
+      </LoopClip>
+      <p className="sp-credit">A fireball skip in Mantis Village. © Team Cherry</p>
+    </Fig>
+  )
+}
+
 export const FUN_FIGURES: Record<string, ComponentType> = {
+  'hk-skip': HkSkip,
   'celeste-jump': CelesteJump,
   'slop-platformer': SlopPlatformer,
+  'totk-ultrahand': TotkUltrahand,
+  'botw-chemistry': BotwChemistry,
 }

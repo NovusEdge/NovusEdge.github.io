@@ -1250,24 +1250,18 @@ html:has(.oj-dialog[open]) {
   font-variant-numeric: tabular-nums;
 }
 
-.pa-code {
-  margin: 1.6em 0;
-  border: 1px solid var(--pa-rule);
-  border-left: 2px solid var(--pa-ox-mark);
-}
-.pa-code-bar {
+/* CodeBlock's layout; each page that uses it sets the colours and borders. */
+.code-block-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 0.4rem 0 1.1rem;
-  border-bottom: 1px solid var(--pa-rule);
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--pa-ink) 55%, transparent);
 }
-.pa-code-bar button {
+.code-block-bar button {
   min-height: 36px;
   padding: 0 0.7rem;
   border: 0;
@@ -1278,11 +1272,22 @@ html:has(.oj-dialog[open]) {
   text-transform: inherit;
   cursor: pointer;
 }
-.pa-code-bar button:hover {
+.code-block pre {
+  margin: 0;
+}
+.pa .code-block {
+  margin: 1.6em 0;
+  border: 1px solid var(--pa-rule);
+  border-left: 2px solid var(--pa-ox-mark);
+}
+.pa .code-block-bar {
+  border-bottom: 1px solid var(--pa-rule);
+  color: color-mix(in srgb, var(--pa-ink) 55%, transparent);
+}
+.pa .code-block-bar button:hover {
   color: var(--pa-ox);
 }
-.pa .pa-code pre {
-  margin: 0;
+.pa .code-block pre {
   border-left: 0;
 }
 .pa .hljs-keyword,

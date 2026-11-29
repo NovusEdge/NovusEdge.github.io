@@ -1,0 +1,39 @@
+/* map-structure: the drawing on the left and the key and checks on the right, stacked in a narrow column. */
+.ms { container-type: inline-size; }
+.ms-grid { display: grid; gap: 1rem 1.75rem; }
+.ms-side { display: grid; gap: 0.75rem; align-content: start; font: 500 var(--sp-text)/1.4 var(--font-mono); }
+@container (min-width: 46rem) {
+  .ms-grid { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; }
+}
+/* Label size, as .sp-fit in problems.css: 12px in a 342px phone column, where the drawing is the
+   column's width, down to 8.8 units in the 64rem column, where it is 1.7 times that. */
+.sp-fig .ms-grid > svg { font-size: clamp(8.8px, 14.5px - 0.557cqw, 12.6px); }
+.sp-fig .ms svg text.ms-small { font-size: 0.88em; }
+
+.ms-region { fill: none; stroke: var(--sp-rule); stroke-width: 1.5; transition: fill 0.4s, stroke 0.4s; }
+.ms-region--cold { fill: color-mix(in srgb, var(--sp-b) 14%, var(--sp-surface)); stroke-dasharray: 4 4; stroke: var(--sp-soft); }
+.ms-region--hot { fill: color-mix(in srgb, var(--sp-a) 12%, var(--sp-surface)); stroke: var(--sp-a); stroke-width: 2; }
+.ms-chip { fill: var(--sp-surface); stroke: var(--sp-rule); stroke-width: 1; }
+.ms-file { fill: var(--sp-surface); stroke: var(--sp-ink); stroke-width: 1; stroke-linejoin: round; }
+.ms-band { fill: none; stroke: var(--sp-a); stroke-width: 9; stroke-linecap: round; opacity: 0.45; }
+
+/* One colour per layer. The player's is the accent, drawn heavier: on the light page gold alone is faint. */
+.ms-where .ms-edge { stroke: var(--sp-soft); }
+.ms-carry .ms-edge { stroke: var(--sp-b); stroke-width: 2; }
+.ms-trigger .ms-edge { stroke: var(--sp-ink); }
+.ms-reach .ms-edge { stroke: var(--sp-a); stroke-width: 2.5; }
+/* Where an edge came from. Wired stays solid and carries a file mark; the other two change the line. */
+.ms-derived { stroke-dasharray: 2 4; }
+.ms-proposed { stroke-dasharray: 6 4; }
+
+.ms-key { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; transition: opacity 0.3s; }
+.ms-key li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.6rem; align-items: center; }
+.sp-fig .ms-key svg { width: 1.75rem; }
+.ms-checks { transition: opacity 0.3s; }
+.ms-checks ol { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+.ms-checks li { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 0.5rem; }
+.ms-checks li[data-result='fail'] { font-weight: 700; }
+.ms-route { margin: 0.6rem 0 0; padding: 0.4rem 0.6rem; border-radius: 4px; background: color-mix(in srgb, var(--sp-a) 30%, transparent); font-weight: 600; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  .ms-region, .ms-key, .ms-checks { transition: none; }
+}

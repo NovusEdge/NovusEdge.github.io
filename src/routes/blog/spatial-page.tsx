@@ -3,16 +3,19 @@ import { createPortal } from 'react-dom'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
+import rehypeHighlight from 'rehype-highlight'
 import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, ArrowUp } from 'lucide-react'
+import { ArrowRight, ArrowUp, ChevronRight } from 'lucide-react'
+import { CodeBlock, codeLang, codeText } from '../../components/code-block'
 import { TLink } from '../../components/page-transition'
 import DecryptedText from '../../components/react-bits/DecryptedText'
 import FlowingMenu from '../../components/react-bits/FlowingMenu'
 import HalftoneReveal from '../../components/react-bits/HalftoneReveal'
 import Magnetic from '../../components/react-bits/Magnetic'
 import { PostSignoff } from '../../components/post-signoff'
+import { SpatialCredits } from '../../components/spatial/credits'
 import { FIGURES } from '../../components/spatial/figures'
 import { SpatialHero } from '../../components/spatial/hero'
 import { Meta } from '../../lib/meta'
@@ -63,10 +66,33 @@ const components: Components = {
       </span>
     )
   },
+  // Closed on load: the reference class is 50 lines of YAML in the middle of the argument. Its first
+  // comment line names it, so that is what the summary shows.
+  pre: ({ children, node }) => {
+    const text = codeText(node).trimEnd()
+    return (
+      <details className="spp-code">
+        <summary>
+          <span className="spp-code-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>{/^#\s*(.+)/.exec(text)?.[1] ?? 'Code'}</span>
+          <span className="spp-code-meta">
+            {codeLang(node)}
+            <span className="spp-code-lines"> · {text.split('\n').length} lines</span>
+          </span>
+          <ChevronRight aria-hidden="true" className="spp-code-chev" />
+        </summary>
+        <CodeBlock lang={codeLang(node)}>{children}</CodeBlock>
+      </details>
+    )
+  },
 }
 
 // One render per chapter in public/assets/blog/spatial/menu, named by chapter number.
-const MENU_IMAGES = 8
+const MENU_IMAGES = 10
 
 const CHARACTER_CHAPTER = 'mechanics-ui-and-vibes'
 
@@ -113,7 +139,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
   return blocks.map((b, i) => {
     if (b.kind === 'md')
       return (
-        <ReactMarkdown key={i} remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]} components={components}>
+        <ReactMarkdown key={i} remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeHighlight, rehypeKatex]} components={components}>
           {b.text}
         </ReactMarkdown>
       )
@@ -227,8 +253,7 @@ export function SpatialPage({ post, image }: { post: Post; image?: string | null
   }, [chapters])
 
   return (
-    <div lang={post.contentLocale} className="spp mx-auto max-w-[80rem] px-6 pb-24 pt-10 lg:px-10">
-      <Meta title={post.title} description={post.description || post.title} image={image} />
+    <div lang={post.contentLocale} className="spp mx-auto max-w-[80rem] px-6 pb-24 pt-10 lg:px-10">      <Meta title={post.title} description={post.description || post.title} image={image} />
 
       <nav data-wf-region="masthead" className="mb-12">
         <Magnetic range={25}>
@@ -244,9 +269,9 @@ export function SpatialPage({ post, image }: { post: Post; image?: string | null
       <aside data-wf-region="psa" className="spp-psa">
         <span className="spp-kicker">PSA</span>
         <p>
-          I'm very opinionated about this one. If you think the way to go is just slapping on a better model, or leaning on whatever the model can already do
-          natively, you can kindly fuck off :) Even when a model is already good at something, we should still be trying to make it more efficient, because why
-          the fuck not?
+          I'm pretty opinionated about this one. A better model does get there on a small scene (I measured it in chapter 4), it just takes 3 to 6 times as
+          long and about 3 times the cost, and I'd expect that gap to grow with the level. So “just use a better model” isn't much of an answer for me. The
+          engine already knows where everything is, and paying a model to work all of that out again on every edit is a waste, even when it gets it right :)
         </p>
       </aside>
 
@@ -272,7 +297,6 @@ export function SpatialPage({ post, image }: { post: Post; image?: string | null
             borderColor="var(--spp-rule)"
           />
         </div>
-
         <div data-wf-region="chapter">
           {chapters.map((s, i) => {
             const open = view.chapter === i
@@ -314,7 +338,7 @@ export function SpatialPage({ post, image }: { post: Post; image?: string | null
                         />
                       )}
                     </div>
-                    <figcaption>Link, The Legend of Zelda: Tears of the Kingdom. Artwork © Nintendo</figcaption>
+                    <figcaption>© Nintendo</figcaption>
                   </figure>
                 )}
                 <Blocks blocks={s.blocks} />
@@ -338,6 +362,7 @@ export function SpatialPage({ post, image }: { post: Post; image?: string | null
                         Back to chapters
                       </button>
                     </div>
+                    <SpatialCredits />
                   </div>
                 )}
               </section>

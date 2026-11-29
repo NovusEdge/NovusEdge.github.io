@@ -1,9 +1,11 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import katex from 'katex'
 import { DESIGN_FIGURES } from './design-figures'
 import { FUN_FIGURES } from './fun-figures'
+import { MapStructure } from './map-figure'
 import { RESULTS_FIGURES } from './results-figures'
 import { SCALE_FIGURES } from './scale-figures'
+import { STEALTH_FIGURES } from './stealth-figure'
 import { Fig, pace } from './kit'
 import './problems.css'
 
@@ -22,138 +24,75 @@ const signed = (n: number) => {
   return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}`
 }
 
-const RING = { x: 160, y: 126, r: 84 }
-const onRing = (deg: number) => {
-  const a = (deg * Math.PI) / 180
-  return [+(RING.x + RING.r * Math.cos(a)).toFixed(1), +(RING.y + RING.r * Math.sin(a)).toFixed(1)] as const
-}
-// Degrees run clockwise from 3 o'clock, because SVG's y axis points down.
-const arc = (from: number, to: number) => {
-  const [x0, y0] = onRing(from)
-  const [x1, y1] = onRing(to)
-  return `M${x0},${y0} A${RING.r},${RING.r} 0 ${to - from > 180 ? 1 : 0} 1 ${x1},${y1}`
-}
-const FULL_RING = `${arc(-90, 90)} A${RING.r},${RING.r} 0 0 1 ${onRing(-90).join(',')}`
-
-function Chevron({ deg }: { deg: number }) {
-  const [x, y] = onRing(deg)
-  return <path className="sp-line" d="M-4,-5 L4,0 L-4,5" transform={`translate(${x},${y}) rotate(${deg + 90})`} />
-}
-
-// Both panels step on one clock, one frame per Fig beat. A code lap is the six steps below, so the
-// placement side's first signal lands with SIGNAL / 6 code laps finished; a lap counts once its pass shows.
-const LAP = ['write', 'build', '✗ error', 'fix', 'build', '✓ pass']
-const FRAMES = 30
-const QUIET = 2
-const OPENS = 24
-const SIGNAL = 27
-const LAPS_AT_SIGNAL = Math.floor(SIGNAL / LAP.length)
-const WAITS = [
-  { until: 9, text: '5 min later' },
-  { until: 16, text: '1 h later' },
-  { until: FRAMES, text: 'next day' },
+// Step i of either panel resolves on beat i, so both panels run on one clock and code finishes four
+// beats before placement does.
+const LOOP_BEATS = [
+  'both make an edit with a mistake in it',
+  "the editor flags the code as it's typed",
+  'a test names the exact wrong behavior',
+  'code is fixed; placement has heard nothing',
+  'the agent has to think to take a screenshot',
+  'the image says something is off, not what',
+  'so it guesses, renders and looks again',
+  'right from this angle, a few renders later',
 ]
-const LOOP_LABELS = Array.from({ length: FRAMES }, (_, f) =>
-  f < QUIET
-    ? 'both write'
-    : f < OPENS
-      ? 'code hears back every lap, placement hears nothing'
-      : f < SIGNAL
-        ? 'someone opens the editor'
-        : `placement gets its first signal, ${LAPS_AT_SIGNAL} code laps in`,
-)
-const lit = (on: boolean) => (on ? 'sp-box sp-tint-a sp-heavy' : 'sp-box')
-const shown = (on: boolean) => ({ visibility: on ? 'visible' : 'hidden' }) as const
+type Step = { name: string; result: ReactNode }
+const CODE_STEPS: Step[] = [
+  { name: 'edit', result: 'change the login handler' },
+  { name: 'editor', result: "✗ 'session' is possibly 'undefined' · line 14" },
+  { name: 'tests', result: '✗ wrong password: expected 401, got 200' },
+  { name: 'fix', result: '✓ types · ✓ lint · ✓ all tests pass' },
+]
+const PLACEMENT_STEPS: Step[] = [
+  { name: 'edit', result: "set the roof's transform" },
+  { name: 'save', result: '✓ scene file is valid' },
+  { name: 'run', result: '✓ 0 errors · 0 warnings' },
+  { name: 'wait', result: 'nothing failed, so nothing comes back' },
+  {
+    name: 'screenshot',
+    result: (
+      <>
+        only if the agent thinks to ask
+        <img src="/assets/blog/spatial/menu/0.webp" alt="A render of the house with its roof tilted and slid off the walls." />
+      </>
+    ),
+  },
+  { name: 'look', result: '“the roof looks a bit off”, no node, no number' },
+  { name: 'retry', result: 'nudge the rotation, render, look again' },
+  { name: 'done?', result: '✓ looks right from this angle' },
+]
+
+function Steps({ title, steps, beat }: { title: string; steps: Step[]; beat: number }) {
+  return (
+    <div className="sp-panel">
+      <p className="sp-title">{title}</p>
+      <ol className="lp-steps">
+        {steps.map((step, i) => (
+          <li key={step.name} className="lp-step" data-on={i === beat ? '' : undefined}>
+            <b>{step.name}</b>
+            <span style={{ visibility: i <= beat ? 'visible' : 'hidden' }}>{step.result}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
 
 function TwoLoops() {
   return (
-    <Fig id="two-loops" labels={LOOP_LABELS} rest={FRAMES - 1} ms={420} caption="Code gets an error back on every lap; a placement gets nothing until a person looks.">
-      {(f) => {
-        const step = f % LAP.length
-        const quiet = f >= QUIET && f < OPENS
-        return (
-          <div className="sp-panels">
-            <div className="sp-panel sp-fit fit-loops">
-              <p className="sp-title">Code</p>
-              <svg
-                viewBox="0 0 320 276"
-                role="img"
-                aria-label="A closed loop of six steps: write, build, error, fix, build, tests pass. Each step lights up in turn and a lap counter in the middle ticks up. Every lap returns the error 'roof is not defined' and then a pass."
-              >
-                <path className="sp-line" d={FULL_RING} />
-                {LAP.map((_, i) => (
-                  <Chevron key={i} deg={-60 + i * 60} />
-                ))}
-                <text x={RING.x} y={RING.y - 10} textAnchor="middle" className="sp-soft">
-                  lap
-                </text>
-                <text x={RING.x} y={RING.y + 12} textAnchor="middle" className="sp-mark">
-                  {Math.floor(f / LAP.length) + 1}
-                </text>
-                {LAP.map((label, i) => {
-                  const [x, y] = onRing(-90 + i * 60)
-                  const w = label.length * 7.4 + 18
-                  return (
-                    <g key={i}>
-                      <rect className={lit(i === step)} x={x - w / 2} y={y - 13} width={w} height="26" rx="5" />
-                      <text x={x} y={y + 4} textAnchor="middle" className={i === step ? 'sp-strong' : undefined}>
-                        {label}
-                      </text>
-                    </g>
-                  )
-                })}
-                <text x={RING.x} y="262" textAnchor="middle" className="sp-strong" style={shown(step === 2 || step === 3)}>
-                  ✗ error: roof is not defined
-                </text>
-                <text x={RING.x} y="262" textAnchor="middle" className="sp-strong" style={shown(step === 5)}>
-                  ✓ tests pass
-                </text>
-              </svg>
-            </div>
-            <div className="sp-panel sp-fit fit-loops">
-              <p className="sp-title">Placement</p>
-              <svg
-                viewBox="0 0 320 276"
-                role="img"
-                aria-label={`An open line of steps. Write, then saved: the scene file is valid. Then a long stretch that reports no error while the clock jumps from 5 minutes to an hour to the next day. Then someone opens the editor, with a thumbnail of the broken house, and only then the first signal: roof is lopsided. By then the code loop has finished ${LAPS_AT_SIGNAL} laps.`}
-              >
-                <path className="sp-line" d="M80,27 H105 m-5,-4 l5,4 l-5,4 M160,40 V57 m-4,-5 l4,5 l4,-5 M160,142 V159 m-4,-5 l4,5 l4,-5" />
-                <rect className={lit(f === 0)} x="16" y="14" width="64" height="26" rx="5" />
-                <text x="48" y="31" textAnchor="middle">
-                  write
-                </text>
-                <rect className={lit(f === 1)} x="106" y="14" width="176" height="26" rx="5" />
-                <text x="194" y="31" textAnchor="middle">
-                  saved ✓ file is valid
-                </text>
-                <rect className={quiet ? 'sp-box sp-tint-a sp-dash' : 'sp-box sp-dash'} x="16" y="58" width="288" height="84" rx="5" />
-                <text x="160" y="86" textAnchor="middle" className="sp-soft" style={shown(f >= QUIET)}>
-                  {Array(quiet ? ((f - QUIET) % 3) + 1 : 3)
-                    .fill('no error')
-                    .join(' · ')}
-                </text>
-                <text x="160" y="120" textAnchor="middle" className="sp-mark" style={shown(f >= QUIET)}>
-                  {WAITS.find((wait) => f < wait.until)!.text}
-                </text>
-                <rect className={lit(f >= OPENS && f < SIGNAL)} x="16" y="160" width="190" height="26" rx="5" />
-                <text x="111" y="177" textAnchor="middle">
-                  someone opens the editor
-                </text>
-                <g style={shown(f >= OPENS)}>
-                  <image href="/assets/blog/spatial/menu/1.webp" x="216" y="160" width="88" height="50" preserveAspectRatio="xMidYMid slice" />
-                  <rect className="sp-clear sp-line" x="216" y="160" width="88" height="50" />
-                </g>
-                <text x="16" y="232" className="sp-mark" style={shown(f >= SIGNAL)}>
-                  ✗ roof is lopsided
-                </text>
-                <text x="160" y="262" textAnchor="middle" className="sp-strong" style={shown(f >= SIGNAL)}>
-                  code: {Math.floor((f + 1) / LAP.length)} laps · placement: 1 signal
-                </text>
-              </svg>
-            </div>
-          </div>
-        )
-      }}
+    <Fig
+      id="two-loops"
+      labels={LOOP_BEATS}
+      rest={LOOP_BEATS.length - 1}
+      ms={pace(LOOP_BEATS, 2000)}
+      caption="Code hears back on its own, from checks that say what broke; placement's only signal is a screenshot the agent has to ask for and then read."
+    >
+      {(beat) => (
+        <div className="sp-panels">
+          <Steps title="Code" steps={CODE_STEPS} beat={beat} />
+          <Steps title="Placement" steps={PLACEMENT_STEPS} beat={beat} />
+        </div>
+      )}
     </Fig>
   )
 }
@@ -597,4 +536,6 @@ export const FIGURES: Record<string, ComponentType> = {
   ...RESULTS_FIGURES,
   ...FUN_FIGURES,
   ...SCALE_FIGURES,
+  'map-structure': MapStructure,
+  ...STEALTH_FIGURES,
 }

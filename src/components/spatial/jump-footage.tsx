@@ -6,16 +6,20 @@ import './jump-footage.css'
 
 const DIR = '/assets/blog/spatial/fun'
 
-// celeste-ledge.webm/.mp4 is 1.2 s of Celeste's launch trailer (youtu.be/FqBj2IGg6Uw, 0:24.33 to
-// 0:25.50), cropped and slowed to half speed, with the first frame that shows jump dust repeated
-// for 3 s. The camera does not move in it, so the marks stay where they are put.
+// celeste-coyote.webm/.mp4 is the coyote time GIF from Maddy Thorson's "Celeste & Forgiveness"
+// (maddymakesgames.com/articles/celeste_and_forgiveness/, images/1.gif) from its frame 12, at its
+// own frame timing, with frame 54, the first that shows jump dust, held for 3 s. The GIF itself shows
+// each frame four times over around the ledge. The camera does not move, so the marks stay put.
 // Times are seconds of the clip; positions are px in its 960 × 540 frame, read off the held frame.
-const HOLD = 1.4
-const GROW = [1.9, 3.1]
-// The trailer is 1080p, 6 px per game px, and the crop is scaled by 1.5.
+const HOLD = 1.28
+const GROW = [1.78, 2.98]
+// The GIF is an unscaled crop of 1080p footage, 6 px per game px, and the clip scales it by 1.5.
 const GAME_PX = 9
-const PLANK = { end: 455, top: 463, feet: 408 }
-const ALT = 'Madeline, a small red-haired figure, in mid-jump just above the right-hand end of a thin wooden plank, with a puff of white dust where she left it.'
+// The dust starts out as wide as her 8 px hitbox, so its left end is where her back foot was when
+// she jumped. The bar sits a label's height under the dust: at phone width the labels are close to
+// a third of the frame tall, and nearer than that the timer covers the dust.
+const LEDGE = { end: 318, bar: 362, jump: 351 }
+const ALT = 'Madeline, a small red-haired figure, rising just past the end of a rocky ledge over a pit of spikes, with a puff of white jump dust in the air beyond the edge where she jumped.'
 
 const pct = (x: number, y: number, w?: number, h?: number): CSSProperties => ({
   left: `${x / 9.6}%`,
@@ -28,30 +32,31 @@ const pct = (x: number, y: number, w?: number, h?: number): CSSProperties => ({
 function Marks({ on, grace, reach }: { on: boolean; grace: number; reach: number }) {
   return (
     <div className="jf-scene" data-on={on ? '' : undefined} aria-hidden="true">
-      <i className="jf-rule" style={pct(PLANK.end, 240, undefined, 250)} />
-      <span className="jf-label jf-label--mid" style={pct(PLANK.end, 212)}>
-        plank ends
+      {/* Left of the rule: Madeline rises just to its right in the held frame. */}
+      <i className="jf-rule" style={pct(LEDGE.end, 120, undefined, 310)} />
+      <span className="jf-label jf-label--left" style={pct(LEDGE.end - 10, 150)}>
+        ledge ends
       </span>
-      <i className="jf-window" style={pct(PLANK.end, PLANK.top - 5, reach * GAME_PX, 14)} />
-      <span className="jf-label" style={pct(PLANK.end + reach * GAME_PX + 12, PLANK.top + 2)}>
+      <i className="jf-window" style={pct(LEDGE.end, LEDGE.bar, reach * GAME_PX, 14)} />
+      <span className="jf-label" style={pct(LEDGE.end + reach * GAME_PX + 12, LEDGE.bar + 7)}>
         <b className="jf-timer">+{grace.toFixed(2)} s</b>
       </span>
-      <i className="jf-dot" style={pct(PLANK.feet, PLANK.top)} />
-      <span className="jf-label jf-label--left" style={pct(PLANK.feet - 50, PLANK.top - 8)}>
-        jump starts
+      <i className="jf-dot" style={pct(LEDGE.jump, LEDGE.bar + 7)} />
+      <span className="jf-label" style={pct(LEDGE.jump - 14, LEDGE.bar + 80)}>
+        jumps here
       </span>
     </div>
   )
 }
 
 // `grace` is JumpGraceTime in seconds and `run` is MaxRun in game px per second.
-export function JumpFootage({ grace, run, onLoop }: { grace: number; run: number; onLoop: () => void }) {
+export function JumpFootage({ grace, run }: { grace: number; run: number }) {
   const root = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLVideoElement>(null)
   const [still, setStill] = useState(false)
   const [step, setStep] = useState(0)
   const reach = grace * run
-  const steps = ['Madeline runs along a plank, at half speed', `she jumps near its end; a jump would still count ${grace} s past the end, which is ${reach} px at a run`]
+  const steps = ['Madeline runs off the end of a ledge', `she jumps after she's already left it, inside the ${grace} s window, which is ${reach} px at a run`]
 
   useEffect(() => {
     if (prefersReducedMotion()) return setStill(true)
@@ -72,10 +77,7 @@ export function JumpFootage({ grace, run, onLoop }: { grace: number; run: number
       },
       0,
     )
-    let last = 0
     const show = (t: number) => {
-      if (t < last) onLoop()
-      last = t
       setStep(t >= HOLD ? 1 : 0)
       motion.seek(t * 1000)
       const grown = Math.min(1, Math.max(0, (t - GROW[0]) / (GROW[1] - GROW[0])))
@@ -115,18 +117,17 @@ export function JumpFootage({ grace, run, onLoop }: { grace: number; run: number
       onScreen.disconnect()
       onPause.disconnect()
     }
-    // onLoop is a state setter in the one caller.
-  }, [grace, onLoop])
+  }, [grace])
 
   return (
     <div ref={root}>
       <div className="jf sp-media">
         {still ? (
-          <img src={`${DIR}/celeste-ledge.webp`} alt={ALT} width="960" height="540" loading="lazy" />
+          <img src={`${DIR}/celeste-coyote.webp`} alt={ALT} width="960" height="540" loading="lazy" />
         ) : (
-          <video ref={ref} muted playsInline loop preload="none" poster={`${DIR}/celeste-ledge.webp`} width="960" height="540" aria-label={`A short clip at half speed that pauses on one frame: ${ALT}`}>
-            <source src={`${DIR}/celeste-ledge.webm`} type="video/webm" />
-            <source src={`${DIR}/celeste-ledge.mp4`} type="video/mp4" />
+          <video ref={ref} muted playsInline loop preload="none" poster={`${DIR}/celeste-coyote.webp`} width="960" height="540" aria-label={`A short clip that pauses on one frame: ${ALT}`}>
+            <source src={`${DIR}/celeste-coyote.webm`} type="video/webm" />
+            <source src={`${DIR}/celeste-coyote.mp4`} type="video/mp4" />
           </video>
         )}
         {/* The camera is still, so once the marks are up they stay up while she finishes the jump. */}
