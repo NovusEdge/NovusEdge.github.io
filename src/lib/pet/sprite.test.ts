@@ -45,6 +45,7 @@ describe('sprite data', () => {
       'sit_down',
       'sleep',
       'startle',
+      'trot',
       'wake',
     ])
     expect(Object.keys(s.palettes!).sort()).toEqual(['summer', 'winter'])

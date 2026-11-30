@@ -4,26 +4,25 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OUT)
-import bound, periscope, peek, sit, sit_down, groom, curl, sleep, wake  # noqa: E402
+import bound, trot, periscope, peek, sit, sit_down, groom, curl, sleep, wake  # noqa: E402
 import startle, pounce, chase_tail, confused, happy  # noqa: E402
 from stoat import PALETTES, EFFECTS, W, H, GROUND, BG, render, finish  # noqa: E402
 
-CLIPS = {'bound': bound, 'periscope': periscope, 'peek': peek, 'sit': sit, 'sit_down': sit_down,
+CLIPS = {'bound': bound, 'trot': trot, 'periscope': periscope, 'peek': peek, 'sit': sit, 'sit_down': sit_down,
          'groom': groom, 'curl': curl, 'sleep': sleep, 'wake': wake, 'startle': startle,
          'pounce': pounce, 'chase_tail': chase_tail, 'confused': confused, 'happy': happy}
-LOOP = {'bound': True, 'sit': True, 'groom': True, 'curl': True, 'sleep': True,
-        'chase_tail': True, 'confused': True, 'happy': True}
+# chase_tail, confused and happy are one-shots: the site plays each once and sits again
+LOOP = {'bound': True, 'trot': True, 'sit': True, 'groom': True, 'curl': True, 'sleep': True}
 # Playback speed per clip, as the client asked for it: every frame's ms is divided by
 # the clip's tempo (half rounds up). The slow loops play faster than they were keyed
 # and groom a little slower; sit_down and wake got more drawings
 # instead. Clips not listed play as keyed.
 TEMPO = {'sit': 1.75, 'curl': 1.75, 'sleep': 1.75, 'groom': 0.8}
 
-# The client wants the stoat to cover ground faster without the bound cycling faster:
-# the site moves it travel px per frame, so it goes 1.75 px a frame while the drawing
-# keys its planted paws 1 px apart (bound.TRAVEL, which check_bound holds to). The
-# paws skid forward 0.75 px a frame as a result.
-BOUND_GROUND_SPEED = 1.75
+# The site moves a travelling clip its TRAVEL px per frame, the distance its planted
+# paws are drawn stepping back, so they stay put on the page. bound covers 2 px a
+# frame (about 46 px a second, the speed the client asked for) and trot 1.
+TRAVELLING = {'bound': bound, 'trot': trot}
 
 
 def timings(name, mod):
@@ -42,17 +41,21 @@ def check_frame(px, where):
     assert set(edge) <= set('.O'), (where, 'fill touches canvas edge')
 
 
-def check_bound(fs):
-    """Planted paws (P runs on the ground row) move back TRAVEL px a frame."""
+def planted(fs, frames, pick):
+    """The near paw (a P run on the ground row) of each listed frame; pick takes the
+    fore (-1) or hind (0) one where both pairs are down."""
     def starts(row):
         return [x for x, c in enumerate(row) if c == 'P' and (x == 0 or row[x - 1] != 'P')]
-    ground = [starts(px[GROUND]) for px in fs]
-    fore = [g[-1] for g in ground[0:10]]
-    hind = [g[0] for g in ground[6:15]]
-    assert all(len(g) == 1 for g in ground[0:6] + ground[10:15]), ground
-    assert all(a - b == bound.TRAVEL for a, b in zip(fore, fore[1:])), ground
-    assert all(a - b == bound.TRAVEL for a, b in zip(hind, hind[1:])), ground
-    assert all(not g for g in ground[15:]), ground
+    return [starts(fs[f][GROUND])[pick] for f in frames]
+
+
+def check_travel(name, fs, stances, air=()):
+    """Planted paws step back TRAVEL px a frame; nothing touches down in the air."""
+    step = TRAVELLING[name].TRAVEL
+    for frames, pick in stances:
+        xs = planted(fs, frames, pick)
+        assert all(a - b == step for a, b in zip(xs, xs[1:])), (name, frames, xs)
+    assert all('P' not in fs[f][GROUND] for f in air), (name, 'paw down in the air')
 
 
 def check_rise(name, fs):
@@ -109,10 +112,12 @@ def main():
         rendered[name] = fs
         clip = {'loop': LOOP.get(name, False),
                 'frames': [{'ms': ms, 'px': px} for ms, px in zip(timings(name, mod), fs)]}
-        if name == 'bound':
-            clip['travel'] = bound.TRAVEL * BOUND_GROUND_SPEED
+        if name in TRAVELLING:
+            clip['travel'] = mod.TRAVEL
         anims[name] = clip
-    check_bound(rendered['bound'])
+    check_travel('bound', rendered['bound'], [(bound.FORE_DOWN, -1), (bound.HIND_DOWN, 0)],
+                 air=range(8, 17))
+    check_travel('trot', rendered['trot'], [(range(0, 6), -1), (range(6, 12), 0)])
     check_rise('periscope', rendered['periscope'])
     check_rise('peek', rendered['peek'])
     check_ends(rendered)

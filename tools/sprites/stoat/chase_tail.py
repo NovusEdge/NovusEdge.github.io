@@ -1,6 +1,7 @@
-"""Chase tail: spins on the spot after its own tail tip, three turns per loop, the
-third one nearly catching it. Eight views
-around the turn: profile right with the head craned back at the tail, three-quarter
+"""Chase tail: curled round on itself, it watches its own tail tip flick in front of
+its nose, spins after it twice, the second lap quicker, catches it, tugs, and loses
+it again. Eight views
+around the turn: the curl in profile right, head doubled back over the shoulders, three-quarter
 front, front, three-quarter front facing left, profile left, three-quarter back, back,
 three-quarter back. Every view stands on the same three-row legs with the same
 four-to-five-row body, so the stoat keeps its size as it turns; only the width foreshortens."""
@@ -23,35 +24,6 @@ QUARTER_L = [r[::-1] for r in QUARTER]
 # on five-row legs; view() takes two rows out of the legs. A stoat spinning stays low:
 # at full leg length the end-on views read as a cat.
 VIEWS = {
-    # Profile right, curled into a U: the head comes back over the shoulder facing
-    # the tail, which arches forward off the rump to hang in front of the nose.
-    'side': ((HEAD_L, 15, 6), '''
-15: 13 AA 19 AA
-16: 13 AA 19 AA
-17: 14 AA 19 AA
-18: 14 AA 19 AA
-19: 14 pp 18 pp
-10: 10 LLLLLLLLLLLL
-11: 9 LBBBBBBBBBBBBBBL
-12: 9 BBBBBBBBBBBBBBBB
-13: 9 DBBBBBBBBBBBBBBD
-14: 10 DDBBB 15 WWWWW 20 BBBD
-8: 22 LB
-9: 22 LBB
-10: 22 BBB 25 W
-11: 25 W
-15: 10 BBD 21 BBD
-16: 11 BD 22 BD
-17: 11 BD 22 BD
-18: 11 BD 22 BD
-19: 11 PPP 22 PPP
-11: 7 LL
-10: 6 LB
-9: 6 LB
-8: 7 LLT
-7: 8 TTTS
-6: 9 SS
-'''),
     # Three-quarter front: chest coming round to the viewer, head turned toward the
     # tail, which swings round the far side on the right.
     'q_front': ((QUARTER, 15, 5), '''
@@ -140,12 +112,77 @@ VIEWS = {
 }
 
 
+# The curl, in profile right: the neck doubles back over the shoulders so the head
+# faces left above the back, and the tail comes up off the rump and over toward it,
+# its black tip just ahead of the nose.
+CURL_FAR = '''
+17: 13 AA 18 AA
+18: 13 AA 18 AA
+19: 13 pp 18 pp
+'''
+CURL_BODY = '''
+9: 22 LL
+10: 22 BBL
+11: 22 BBB
+12: 9 LLLL 21 LBBB
+13: 8 LBBBBLLLLLLLLLLL
+14: 8 BBBBBBBBBBBBBBBB
+15: 8 DBBBBBBBBBBBBBBD
+16: 9 DDBBB 14 WWWWWW 20 BBB
+17: 10 BD 21 BD
+18: 10 BD 21 BD
+19: 10 PPP 21 PPP
+'''
+CURL_TAIL = {
+    # Arched over the back, tip two pixels from the nose.
+    'near': '''
+12: 7 LB
+11: 6 LB
+10: 6 LB
+9: 6 LBB 9 TTT
+8: 7 LL 9 SST
+''',
+    # Flicked up and back, out of reach.
+    'away': '''
+12: 7 LB
+11: 6 LB
+10: 5 LB
+9: 5 LB
+8: 4 TT
+7: 4 TTS
+6: 4 TTS
+5: 5 SS
+''',
+    # Caught: the tip in the mouth.
+    'bite': '''
+12: 7 LB
+11: 6 LB
+10: 6 LB
+9: 6 LBBBBB 12 TT
+8: 7 LLLLL 12 ST
+''',
+    # Caught and pulled a pixel as the head tugs.
+    'tug': '''
+12: 7 LB
+11: 6 LB
+10: 6 LB
+9: 6 LBBBBBB 13 TT
+8: 7 LLLLLL 13 ST
+''',
+}
+
+
+def curl(tail='near', mirror=False):
+    hx = 15 if tail == 'tug' else 14
+    g = compose(runs(CURL_FAR), runs(CURL_BODY), runs(CURL_TAIL[tail]), stamp(HEAD_L, hx, 6, 0, 0))
+    return shift([r[::-1] for r in g], 2, 0) if mirror else g
+
+
 def view(name, mirror=False):
+    if name.startswith('curl'):
+        return curl(name[5:] or 'near', mirror)
     (rows, x, y), body = VIEWS[name]
-    # The craned-back head in profile sits behind the neck; elsewhere the head is
-    # in front of the body.
-    g = compose(stamp(rows, x, y, 0, 0), runs(body)) if name in ('side', 'bite') else \
-        compose(runs(body), stamp(rows, x, y, 0, 0))
+    g = compose(runs(body), stamp(rows, x, y, 0, 0))
     # Short stoat legs: drop the two upper leg rows and let everything above sink.
     g = [['.'] * len(g[0]) for _ in range(2)] + g[:15] + g[17:]
     if mirror:
@@ -155,19 +192,23 @@ def view(name, mirror=False):
     return g
 
 
-# The side view with the tail tip swung on into the nose: the third lap's near bite.
-VIEWS['bite'] = (VIEWS['side'][0], VIEWS['side'][1] + '''8: 9 TTTT
-9: 12 TT
-''')
-
-# Three laps of the eight views at 50 ms, a lap every 400 ms like the cat's approved
-# spin; the third lap's side view is the bite.
-LAP = [('side', False), ('q_front', False), ('front', False), ('q_front', True),
-       ('side', True), ('q_back', True), ('back', False), ('q_back', False)]
-SEQ = LAP * 2 + [('bite', False)] + LAP[1:]
-MS = [50] * len(SEQ)
+# (view, mirrored, ms). The watch holds on the tail flicking out of reach; the laps
+# run the eight views round, 55 ms a view and then 45; the catch holds through two
+# tugs before the tail slips free.
+LAP = [('curl', False), ('q_front', False), ('front', False), ('q_front', True),
+       ('curl', True), ('q_back', True), ('back', False), ('q_back', False)]
+SEQ = (
+    [('curl', False, 260), ('curl:away', False, 90), ('curl', False, 90),
+     ('curl:away', False, 90), ('curl', False, 180)]
+    + [(v, m, 55) for v, m in LAP[1:]]
+    + [(v, m, 45) for v, m in LAP]
+    + [('curl:bite', False, 200), ('curl:tug', False, 80), ('curl:bite', False, 80),
+       ('curl:tug', False, 80), ('curl:bite', False, 180), ('curl:away', False, 120)]
+)
+MS = [ms for *_, ms in SEQ]
 FRAMES = SEQ
 
 
 def raw(f):
-    return view(*SEQ[f])
+    v, m, _ = SEQ[f]
+    return view(v, m)

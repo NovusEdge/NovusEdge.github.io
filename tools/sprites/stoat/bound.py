@@ -1,22 +1,27 @@
-"""The bound: the stoat's arched-back lope, facing right, 24 frames, 1 px per frame.
+"""The bound: the stoat's arched-back lope, facing right, 18 frames, 2 px per frame.
 
-Twelve keys with a hand-placed in-between after each. Fore paws are planted on
-frames 0-9 and hind paws on 6-14, stepping back one pixel a frame. While the fore paws hold,
-the shoulders stay put against the ground and the hips catch up, which throws the
-back into the arch; while the hind paws hold, the front shoots forward and the back
-straightens into the stretch. Each pair of legs moves together with the far one two
-pixels behind: the stoat's paired 2x2 bound.
+The fore paws land ahead of the chin and the front squashes down over them; the hips
+swing in under the belly and throw the back into a tall arch with all four paws
+bunched; the hind legs fire and the body unrolls into a long leap that rises three
+pixels and pitches nose-down for the next landing. The tail lags the rump: tip left
+high when the rump drops, left low when it kicks up. Ears lie flat in the air and pop
+up on landing.
+
+Fore paws are planted on frames 17 and 0-3, hind paws on 3-7, each stepping back
+TRAVEL px a frame; 8-16 are airborne. Frame 0 has the fore paws on the sit's pixels,
+which is where sit_down takes over. Each pair of legs moves together with the far one
+two pixels behind: the stoat's paired 2x2 bound.
 
 Every frame is hand placed as pixel runs (stoat.runs); head and tail are shared
 drawings stamped at an anchor. build.py outlines and crops."""
 from stoat import d, stamp, runs, compose
 
-N = 24
-TRAVEL = 1
-# Per key, split between the key and the in-between after it. The arch and the
-# stretch hold a touch longer than the frames between them.
-KEY_MS = [80, 75, 75, 90, 90, 75, 75, 80, 85, 80, 75, 75]
-MS = [h for m in KEY_MS for h in ((m + 1) // 2, m // 2)]
+TRAVEL = 2
+FORE_DOWN = [17, 0, 1, 2, 3]
+HIND_DOWN = [3, 4, 5, 6, 7]
+# The squash, the full arch and the top of the leap hold a touch longer than the
+# frames that carry the body between them.
+MS = [45, 50, 45, 50, 50, 40, 40, 40, 40, 40, 45, 45, 40, 40, 40, 40, 40, 45]
 
 HEAD = d('''
 ..LL.....
@@ -25,11 +30,19 @@ BBBBBKBL.
 BBBBBBBBN
 WWWWWWW..
 ''')
-# Frames give the top-left of a 9x7 box; the head sits on its lower rows.
-HEAD_IN = (0, 1)
+# Ears laid flat along the skull, for the air.
+HEAD_FLAT = d('''
+.LL......
+LLIBLLL..
+BBBBBKBL.
+BBBBBBBBN
+WWWWWWW..
+''')
+HEADS = {'up': HEAD, 'flat': HEAD_FLAT}
 
+# Each tail is stamped by its root: the bottom-right pixel, which tucks into the rump.
 TAIL = {
-    # Carried back and a little up; the root (bottom right) tucks into the rump.
+    # Rising to the tip.
     'level': d('''
 SS......
 TTS.....
@@ -37,586 +50,474 @@ TTTLL...
 .TBBBLL.
 ....BBBB
 '''),
-    # Trailing level off the lowered rump during the arch, tip flicked up.
+    # Straight back, tip flicked up.
     'arch': d('''
 SS......
 TTS.....
 TTTLLLL.
 .TBBBBBB
 '''),
+    # Whipped up steep after the rump drops.
+    'high': d('''
+.SS....
+TTS....
+TTT....
+.TBL...
+..BLL..
+...BBL.
+....BBL
+.....BB
+'''),
+    # Tip left hanging as the rump kicks up.
+    'low': d('''
+....LLLL
+.LLLBBBB
+SSBBB...
+TTT.....
+TTT.....
+'''),
 }
+TAIL_ROOT = {'level': (7, 4), 'arch': (7, 3), 'high': (6, 7), 'low': (7, 1)}
 
-# Per frame: head anchor (top-left of the 9x7 head box), tail (name, anchor), then
-# far legs (A/p), body, near legs (B/D/P) as runs, painted in that order.
-KEYS = [
-    # 0 fore contact: front settles onto both reaching forelegs, rear still high,
-    # hind legs swinging forward under the belly.
-    dict(head=(21, 6), tail=('level', 1, 6), far='''
-14: 7 AA 17 AA
-15: 9 AA 18 AA
-16: 9 AA 19 AA
-17: 10 pp 20 AA
+# Per frame: head (drawing, top-left), tail (name, root pixel), then far legs (A/p),
+# body, near legs (B/D/P) as runs, painted far, tail, body, near, head.
+FRAMES = [
+    # 0 front sinking over the planted fore paws, head dipping; rump still high from
+    # the leap, hind legs swinging forward under the belly.
+    dict(head=('up', 21, 8), tail=('level', 10, 10), far='''
+15: 17 AA
+16: 18 AA 10 AA
+17: 19 AA 11 AAA
 18: 20 AA
 19: 21 pp
 ''', body='''
-8: 18 LLL
-9: 7 LLLLLLLLLLL 18 BBB
-10: 6 BBBBBBBBBBBBBBB
-11: 6 BBBBBBBBBBBBBB 20 W
-12: 7 DBBBBBBBBB 17 WWWWW
-13: 8 DBBB 12 WWWWWWWWWW
+8: 9 LLLL
+9: 8 LBBBBLLL
+10: 8 BBBBBBBBLLL
+11: 8 DBBBBBBBBBBLL
+12: 9 DBBBBBBBBBBB
+13: 10 DBBBBBBBBBB 21 WWW
+14: 11 DDBBBWWWWWW
+15: 14 WWWW
 ''', near='''
-14: 9 BBBD 19 BBD
-15: 11 BBD 20 BBD
-16: 11 BD 21 BBD
-17: 12 PPP 22 BD
+15: 11 BBB 19 BBD
+16: 12 BBD 20 BBD
+17: 14 PPP 21 BBD
 18: 22 BD
 19: 23 PPP
 '''),
-    # 1 fore planted, hips coming up and forward, the arch starting.
-    dict(head=(20, 6), tail=('level', 2, 6), far='''
-14: 8 AA 16 AA
-15: 10 AA 17 AA
-16: 11 AA 17 AA
-17: 11 pp 18 AA
-18: 18 AA
+    # 1 the squash: chest at its lowest over short bent forelegs, hips rolling up.
+    dict(head=('up', 20, 8), tail=('level', 10, 9), far='''
+15: 10 AA
+16: 11 AAA 18 AA
+17: 13 pp 18 AA
+18: 19 AA
 19: 19 pp
 ''', body='''
-8: 10 LLLLL 17 LLL
-9: 8 LL 10 BBBBB 15 LL 17 BBB
-10: 7 BBBBBBBBBBBBBB
-11: 7 BBBBBBBBBBBB 19 W
-12: 8 DBBBBBB 15 WWWWW
-13: 9 DDD 14 WWWWWWW
+6: 10 LLLL
+7: 9 LBBBBLL
+8: 8 LBBBBBBBLL
+9: 8 BBBBBBBBBBLL
+10: 8 BBBBBBBBBBBB
+11: 9 DBBBBBBBBBB
+12: 10 DBBBBBBBBB
+13: 10 DDBBBBBBBB 20 WWW
+14: 12 BBB 15 WWWWWWWW
+15: 17 WWWWW
 ''', near='''
-14: 10 BBBD 18 BBD
-15: 12 BBD 19 BBD
-16: 13 BD 19 BBD
-17: 13 PPP 20 BD
-18: 20 BD
+14: 11 BBBD
+15: 12 BBBD
+16: 14 BBD 20 BBD
+17: 15 PPP 20 BBD
+18: 21 BD
 19: 21 PPP
 '''),
-    # 2 fore planted, back arching, hind paws dropping to land.
-    dict(head=(19, 6), tail=('arch', 1, 7), far='''
-14: 7 AA 14 AA
-15: 9 AA 15 AA
-16: 9 AA 15 AA
-17: 9 AA 16 AA
-18: 10 pp 16 AA
+    # 2 the arch nearly full: hind paws a pixel off the ground behind the fore paws.
+    dict(head=('up', 20, 8), tail=('level', 10, 10), far='''
+14: 16 AA
+15: 9 AA 16 AA
+16: 10 AA 17 AA
+17: 11 AA 17 AA
+18: 11 pp 17 AA
 19: 17 pp
 ''', body='''
-6: 11 LLLL
-7: 9 LL 11 BBBB 15 LL
-8: 8 L 9 BBBBBBBB 17 LL
-9: 7 L 8 BBBBBBBBBBB
-10: 7 BBBB 11 WWWW 15 BBBB
-11: 7 BBBB 15 BWWW
-12: 8 DBD 15 WWWW
-13: 9 DD 15 WWWW
+4: 12 LLLL
+5: 10 LLBBBBLL
+6: 9 LBBBBBBBBL
+7: 9 BBBBBBBBBBL
+8: 8 LBBBBBBBBBBB
+9: 8 BBBBBBBBBBBB
+10: 8 BBBBBBBBBBBB
+11: 8 DBBBBB 14 WW 16 BBBB
+12: 9 DBBBB 14 WWW 17 BBBB
+13: 9 DDBBBW 16 WWBBB 21 WW
 ''', near='''
-14: 9 BBBD 16 BBD
-15: 11 BBD 17 BBD
-16: 11 BD 17 BD
-17: 11 BD 18 BD
-18: 12 PPP 18 BD
+14: 10 BBBBD 18 BBD
+15: 11 BBBD 18 BBD
+16: 12 BBD 19 BD
+17: 13 BD 19 BD
+18: 13 PPP 19 BD
 19: 19 PPP
 '''),
-    # 3 hind contact just behind the fore paws: the full arch.
-    dict(head=(19, 6), tail=('arch', 1, 8), far='''
-14: 7 AA 13 AA
-15: 8 AA 13 AA
-16: 8 AA 13 AA
-17: 9 AA 14 AA
-18: 9 AA 14 AA
-19: 9 pp 15 pp
+    # 3 full gather: all four paws bunched, the back at its tallest, tail whipping up.
+    dict(head=('up', 19, 8), tail=('high', 8, 11), far='''
+14: 16 AA
+15: 8 AA 16 AA
+16: 9 AA 15 AA
+17: 9 AA 15 AA
+18: 9 AA 15 AA
+19: 10 pp 15 pp
 ''', body='''
-5: 11 LLLL
-6: 10 L 11 BBBB 15 L
-7: 9 L 10 BBBBBB 16 LL
-8: 8 L 9 BBBBBBBBBB
-9: 7 L 8 BBB 11 WWWW 15 BBBB
-10: 6 BBBBB 15 BBBW
-11: 6 BBBBB 15 WWWW
-12: 7 BBBD 15 WWWW
-13: 8 DD 15 WWW
+3: 12 LLLL
+4: 10 LLBBBBLL
+5: 9 LBBBBBBBBL
+6: 8 LBBBBBBBBBB
+7: 8 BBBBBBBBBBB
+8: 7 LBBBBBBBBBBB
+9: 7 BBBBBBBBBBBB
+10: 7 BBBBBBBBBBBB
+11: 7 DBBBBB 13 WW 15 BBBB
+12: 8 DBBBB 13 WWWW 17 BBB
+13: 8 DDBBBW 15 WWBBB 20 WW
 ''', near='''
-14: 9 BBBD 15 BBD
-15: 10 BBD 15 BD
-16: 10 BD 15 BD
-17: 10 BD 16 BD
-18: 10 BD 16 BD
-19: 11 PPP 17 PPP
+14: 9 BBBBD 18 BBD
+15: 10 BBBD 18 BBD
+16: 11 BBD 18 BD
+17: 11 BD 17 BD
+18: 11 BD 17 BD
+19: 12 PPP 17 PPP
 '''),
-    # 4 all four down, most gathered; forelegs angled back, about to peel off.
-    dict(head=(18, 5), tail=('arch', 1, 7), far='''
-13: 13 AA
-14: 6 AAA 13 AA
-15: 7 AA 13 AA
+    # 4 coiled on the hind legs; fore paws peel off and fold back, chest lifting.
+    dict(head=('up', 19, 7), tail=('high', 8, 11), far='''
+14: 14 AA
+15: 7 A 13 AA
 16: 7 AA 12 AA
-17: 6 AA 12 AA
-18: 6 AA 12 AA
-19: 7 pp 13 pp
+17: 7 AA 12 pp
+18: 7 AA
+19: 8 pp
 ''', body='''
-5: 10 LLLL
-6: 9 L 10 BBBB 14 LL
-7: 8 L 9 BBBBBBB 16 B
-8: 7 L 8 BBBBBBBBBB
-9: 7 BBBB 11 WWW 14 BBBB
-10: 7 BBBB 14 BBWW
-11: 7 BBBB 14 WWWW
-12: 7 BBBD 14 WWWW
-13: 8 DD
+3: 13 LLLL
+4: 11 LLBBBBLL
+5: 9 LLBBBBBBBB
+6: 8 LBBBBBBBBBB
+7: 8 BBBBBBBBBBB
+8: 7 LBBBBBBBBBBB
+9: 7 BBBBBBBBBBBB
+10: 7 BBBBBBB 14 WW 16 BBB
+11: 7 DBBBBB 13 WWWW 17 BB
+12: 8 DBBBBW 15 WWWWWWW
+13: 8 DDBBB 16 WWW
 ''', near='''
-13: 15 BBD
-14: 8 BBBD 15 BD
-15: 9 BBD 15 BD
-16: 9 BD 14 BD
-17: 8 BD 14 BD
-18: 8 BD 14 BD
-19: 9 PPP 15 PPP
+14: 8 DBBBD 16 BBD
+15: 9 BBBD 15 BBD
+16: 9 BBD 14 BD
+17: 9 BD 13 PP
+18: 9 BD
+19: 10 PPP
 '''),
-    # 5 forelegs peel off and fold back; hind legs push, the front starts to rise.
-    dict(head=(19, 5), tail=('arch', 2, 8), far='''
-13: 14 AA
-14: 6 AA 13 AA
-15: 6 AA 12 AA
-16: 5 AA 11 pp
+    # 5 hind legs start to drive: the arch unrolls up and forward off the low rump,
+    # forelegs tucked.
+    dict(head=('up', 20, 5), tail=('level', 9, 12), far='''
+13: 15 AA
+14: 15 App
+15: 6 AA
+16: 6 AA
+17: 6 AA
+18: 6 AA
+19: 6 pp
+''', body='''
+5: 15 LLLL
+6: 13 LLBBBBLL
+7: 11 LLBBBBBBBB
+8: 10 LBBBBBBBBBB
+9: 9 LBBBBBBBBBBB
+10: 8 LBBBBBBBBB 18 WWWW
+11: 8 BBBBBBBB 16 WWWW
+12: 8 BBBBBBB 15 WWW
+13: 8 DBBBBBW
+14: 8 DDBBB
+''', near='''
+12: 18 BBD
+13: 17 BBD
+14: 18 BPP
+15: 8 BBBD
+16: 8 BBD
+17: 8 BD
+18: 8 BD
+19: 8 PPP
+'''),
+    # 6 pushing: body a long rising diagonal, forelegs starting to reach.
+    dict(head=('up', 21, 4), tail=('arch', 9, 10), far='''
+11: 17 AA
+12: 18 AA
+13: 20 pp
+14: 6 AA
+15: 5 AA
+16: 5 AA
 17: 4 AA
 18: 4 AA
-19: 5 pp
-''', body='''
-6: 11 LLLL
-7: 9 LL 11 BBBB 15 LL 17 LL
-8: 8 L 9 BBBBBBBBBB
-9: 8 BBB 11 BBBBBBBB
-10: 8 BBB 11 WWWW 15 BBBW
-11: 8 BBBB 15 WWWW
-12: 8 BBBD 15 WWWW
-13: 8 DD
-''', near='''
-13: 16 BBD
-14: 8 BBBD 15 BD
-15: 8 BD 14 BD
-16: 7 BD 13 PP
-17: 6 BD
-18: 6 BD
-19: 7 PPP
-'''),
-    # 6 hind legs drive back with the heels lifting; forelegs tucked; back
-    # straightening.
-    dict(head=(20, 4), tail=('level', 2, 7), far='''
-13: 15 AA
-14: 5 AA 15 AA
-15: 4 AA 16 pp
-16: 3 AA
-17: 2 AA
-18: 2 AA
-19: 3 pp
-''', body='''
-7: 18 LL
-8: 13 LLLLL 18 BB
-9: 11 LL 13 BBBBBBB
-10: 9 LL 11 BBBBBBBBB
-11: 8 L 9 BBBBBBBB 17 WWW
-12: 8 BBBBB 13 WWWWWW
-13: 8 DBBD
-''', near='''
-13: 17 BBD
-14: 7 BBD 17 BD
-15: 6 BD 18 PP
-16: 5 BD
-17: 4 BD
-18: 4 BD
-19: 5 PP
-'''),
-    # 7 toe-off: the hind toes leave last, body at full stretch, forelegs reach.
-    dict(head=(21, 4), tail=('level', 1, 6), far='''
-13: 17 AA
-14: 4 AA 19 AA
-15: 3 AA 21 pp
-16: 2 pp
-''', body='''
-7: 19 LL
-8: 12 LLLLLLL 19 BB
-9: 8 LLLL 12 BBBBBBBBB
-10: 7 L 8 BBBBBBBBBBB 19 W
-11: 6 BBBBBBBBBBB 17 WWW
-12: 6 BBBBBD 12 WWWWWWWWW
-13: 7 DBBD
-''', near='''
-13: 19 BBD
-14: 6 BBD 21 BBD
-15: 5 BBD 23 PPP
-16: 5 BD
-17: 4 BD
-18: 3 BD
-19: 3 PP
-'''),
-    # 8 flight, stretched out: forelegs reaching, hind legs trailing.
-    dict(head=(21, 4), tail=('level', 1, 6), far='''
-13: 4 AAA 17 AA
-14: 2 pp 19 AA
-15: 21 pp
-''', body='''
-7: 19 LL
-8: 10 LLLLLLLLL 19 BB
-9: 7 LL 9 BBBBBBBBBBBB
-10: 7 BBBBBBBBBBBB 19 WW
-11: 6 BBBBBBBBBBB 17 WWWW
-12: 7 DBBBD 12 WWWWWWWWW
-''', near='''
-13: 7 BBD 19 BBD
-14: 5 BBD 21 BBD
-15: 3 PP 23 PPP
-'''),
-    # 9 flight: hind legs fold forward under the rump.
-    dict(head=(21, 4), tail=('level', 1, 6), far='''
-13: 5 AA 17 AA
-14: 4 AA 19 AA
-15: 4 pp 22 pp
-''', body='''
-7: 19 LL
-8: 10 LLLLLLLLL 19 BB
-9: 7 LL 9 BBBBBBBBBBBB
-10: 7 BBBBBBBBBBBB 19 WW
-11: 6 BBBBBBBBBBB 17 WWWW
-12: 7 DBBBD 12 WWWWWWWWW
-''', near='''
-13: 7 BBD 19 BBD
-14: 7 BD 21 BBD
-15: 6 PPP 24 PPP
-'''),
-    # 10 coming down: forelegs reach for the ground, hind legs swing forward.
-    dict(head=(21, 5), tail=('level', 1, 7), far='''
-14: 6 AA 18 AA
-15: 7 AA 19 AA
-16: 6 pp 20 AA
-17: 21 pp
-''', body='''
-8: 19 LL
-9: 10 LLLLLLLLL 19 BB
-10: 7 LL 9 BBBBBBBBBBBB
-11: 7 BBBBBBBBBBBB 19 WW
-12: 6 BBBBBBBBBBB 17 WWWW
-13: 7 DBBBD 12 WWWWWWWWW
-''', near='''
-14: 8 BBD 20 BBD
-15: 9 BD 21 BD
-16: 8 PPP 22 BD
-17: 23 PPP
-'''),
-    # 11 forelegs about to touch down; hind legs swing on under the belly.
-    dict(head=(21, 5), tail=('level', 1, 7), far='''
-14: 7 AA 18 AA
-15: 8 AA 19 AA
-16: 8 AA 20 AA
-17: 8 pp 20 AA
-18: 21 pp
-''', body='''
-8: 19 LL
-9: 10 LLLLLLLLL 19 BB
-10: 7 LL 9 BBBBBBBBBBBB
-11: 7 BBBBBBBBBBBB 19 WW
-12: 6 BBBBBBBBBBB 17 WWWW
-13: 7 DBBBD 12 WWWWWWWWW
-''', near='''
-14: 9 BBBD 20 BBD
-15: 10 BD 21 BD
-16: 10 BD 22 BD
-17: 10 PPP 22 BD
-18: 23 PPP
-'''),
-]
-
-
-# In-between i sits after key i. Planted paws sit one pixel behind where they were
-# on the key before (the sprite has moved one pixel); everything else is drawn
-# halfway between the two keys.
-INBETWEENS = [
-    # 0-1: front settling, the back starting to rise.
-    dict(head=(20, 6), tail=('level', 2, 6), far='''
-14: 8 AA 16 AA
-15: 9 AA 17 AA
-16: 10 AA 18 AA
-17: 10 pp 19 AA
-18: 19 AA
-19: 20 pp
-''', body='''
-8: 11 LLL 17 LLL
-9: 7 LLLL 11 BBB 14 LLL 17 BBB
-10: 7 BBBBBBBBBBBBBB
-11: 7 BBBBBBBBBBBB 19 W
-12: 7 DBBBBBBBB 16 WWWW
-13: 8 DDDD 13 WWWWWWWW
-''', near='''
-14: 10 BBBD 18 BBD
-15: 11 BBD 19 BBD
-16: 12 BD 20 BBD
-17: 12 PPP 21 BD
-18: 21 BD
-19: 22 PPP
-'''),
-    # 1-2: arch half up, hind legs reaching down.
-    dict(head=(19, 6), tail=('arch', 1, 7), far='''
-14: 7 AA 15 AA
-15: 9 AA 16 AA
-16: 10 AA 16 AA
-17: 10 pp 17 AA
-18: 17 AA
-19: 18 pp
-''', body='''
-7: 10 LLLLL
-8: 9 L 10 BBBBB 15 LL 17 LL
-9: 8 L 9 BBBBBBBBBB
-10: 7 BBBBBBBBBBBB
-11: 7 BBBB 11 WWWW 15 BBBW
-12: 8 DBBD 15 WWWW
-13: 9 DD 14 WWWWW
-''', near='''
-14: 9 BBBD 17 BBD
-15: 11 BBD 18 BBD
-16: 12 BD 18 BD
-17: 12 PPP 19 BD
-18: 19 BD
-19: 20 PPP
-'''),
-    # 2-3: rump dropping, hind paws a pixel off the ground.
-    dict(head=(19, 6), tail=('arch', 1, 8), far='''
-14: 7 AA 13 AA
-15: 8 AA 14 AA
-16: 9 AA 14 AA
-17: 9 AA 15 AA
-18: 9 pp 15 AA
-19: 16 pp
-''', body='''
-6: 11 LLLL
-7: 9 LL 11 BBBB 15 LL
-8: 8 L 9 BBBBBBBB 17 LL
-9: 7 L 8 BBBBBBBBBBB
-10: 7 BBBB 11 WWWW 15 BBBB
-11: 6 BBBBB 15 BWWW
-12: 7 BBBD 15 WWWW
-13: 8 DD 15 WWWW
-''', near='''
-14: 9 BBBD 15 BBD
-15: 10 BBD 16 BBD
-16: 11 BD 16 BD
-17: 11 BD 17 BD
-18: 11 PPP 17 BD
-19: 18 PPP
-'''),
-    # 3-4: full arch rolling over the planted feet.
-    dict(head=(18, 6), tail=('arch', 1, 8), far='''
-14: 7 AA 13 AA
-15: 7 AA 13 AA
-16: 7 AA 13 AA
-17: 7 AA 13 AA
-18: 7 AA 13 AA
-19: 8 pp 14 pp
-''', body='''
-5: 11 LLLL
-6: 10 L 11 BBBB 15 L
-7: 9 L 10 BBBBBB 16 L
-8: 8 L 9 BBBBBBBBB
-9: 7 L 8 BBB 11 WWWW 15 BBB
-10: 7 BBBB 14 BBBW
-11: 6 BBBBB 14 WWWW
-12: 7 BBBD 14 WWWW
-13: 8 DD 15 WW
-''', near='''
-14: 9 BBBD 15 BBD
-15: 9 BBD 15 BD
-16: 9 BD 15 BD
-17: 9 BD 15 BD
-18: 9 BD 15 BD
-19: 10 PPP 16 PPP
-'''),
-    # 4-5: forelegs rolling onto the toes, heels up; front beginning to lift.
-    dict(head=(18, 5), tail=('arch', 2, 7), far='''
-13: 14 AA
-14: 6 AA 13 AA
-15: 6 AA 13 AA
-16: 6 AA 12 AA
-17: 5 AA 11 AA
-18: 5 AA 11 Ap
-19: 6 pp 12 pp
-''', body='''
-5: 10 LLLL
-6: 9 L 10 BBBB 14 LL
-7: 8 L 9 BBBBBB 15 LLL
-8: 8 BBBBBBBBBB
-9: 7 BBBB 11 WWW 14 BBBB
-10: 7 BBBB 14 BBWW
-11: 7 BBBB 14 WWWW
-12: 7 BBBD 14 WWWW
-13: 8 DD
-''', near='''
-13: 16 BBD
-14: 8 BBBD 15 BD
-15: 8 BBD 15 BD
-16: 8 BD 14 BD
-17: 7 BD 13 BD
-18: 7 BD 13 BP
-19: 8 PPP 14 PP
-'''),
-    # 5-6: forelegs folding under, hind heels starting to lift.
-    dict(head=(19, 4), tail=('level', 2, 7), far='''
-13: 14 AA
-14: 5 AA 14 AA
-15: 5 AA 13 AA
-16: 4 AA 13 pp
-17: 3 AA
-18: 3 AA
 19: 4 pp
 ''', body='''
-7: 12 LLLLL 17 LL
-8: 9 LLL 12 BBBBBBBB
-9: 8 L 9 BBBBBBBBBBB
-10: 8 BBBBBBBBB 17 WWW
-11: 8 BBBBBB 14 WWWWW
-12: 8 BBBD 13 WWWWW
-13: 8 DD
+5: 17 LLLL
+6: 14 LLLBBBB
+7: 11 LLLBBBBBBB
+8: 9 LLBBBBBBBBBB
+9: 8 LBBBBBBBBBB 19 WWWW
+10: 8 BBBBBBBB 16 WWWWW
+11: 8 DBBBB 13 WWWW
+12: 8 DDBBB
 ''', near='''
-13: 16 BBD
-14: 7 BBBD 16 BD
-15: 7 BD 15 BD
-16: 6 BD 15 PP
-17: 5 BD
-18: 5 BD
-19: 6 PP
+11: 19 BBD
+12: 20 BBD
+13: 8 BBBD 22 PPP
+14: 8 BBD
+15: 7 BBD
+16: 7 BD
+17: 6 BD
+18: 6 BD
+19: 6 PPP
 '''),
-    # 6-7: driving off the toes, forelegs swinging forward.
-    dict(head=(20, 4), tail=('level', 1, 7), far='''
-13: 16 AA
-14: 4 AA 17 AA
-15: 3 AA 19 pp
-16: 2 AA
-17: 1 AA
-18: 1 AA
+    # 7 toe-off: hind legs at full stretch behind, the toes leave last.
+    dict(head=('flat', 22, 3), tail=('arch', 9, 9), far='''
+10: 18 AA
+11: 19 AA
+12: 21 AA
+13: 5 AA 22 pp
+14: 5 AA
+15: 4 AA
+16: 4 AA
+17: 3 AA
+18: 2 AA
 19: 2 pp
 ''', body='''
-7: 18 LL
-8: 12 LLLLLL 18 BB
-9: 9 LLL 12 BBBBBBBB
-10: 8 L 9 BBBBBBBBBB 19 W
-11: 7 L 8 BBBBBBBBB 17 WWW
-12: 7 BBBBB 12 WWWWWWWW
-13: 7 DBBD
+4: 18 LLLL
+5: 15 LLLBBBB
+6: 12 LLLBBBBBBB
+7: 10 LLBBBBBBBBBB
+8: 8 LLBBBBBBBBBB 20 WWWW
+9: 8 BBBBBBBBB 17 WWWWW
+10: 8 DBBBBB 14 WWWW
+11: 8 DDBBBB
 ''', near='''
-13: 18 BBD
-14: 6 BBD 19 BBD
-15: 5 BD 21 PP
-16: 5 BD
-17: 4 BD
+10: 20 BBD
+11: 21 BBD
+12: 8 BBBD 23 BD
+13: 7 BBBD 24 PPP
+14: 7 BBD
+15: 6 BBD
+16: 6 BD
+17: 5 BD
 18: 4 BD
 19: 4 PP
 '''),
-    # 7-8: hind feet just off the ground, trailing.
-    dict(head=(21, 4), tail=('level', 1, 6), far='''
-13: 5 AA 17 AA
-14: 3 AA 19 AA
-15: 2 pp 21 pp
+    # 8 off the ground: hind legs trailing, tip of the tail left behind and low.
+    dict(head=('flat', 22, 3), tail=('arch', 9, 8), far='''
+10: 18 AA
+11: 20 AA
+12: 5 AA 22 pp
+13: 4 AA
+14: 3 AA
+15: 2 pp
 ''', body='''
-7: 19 LL
-8: 11 LLLLLLLL 19 BB
-9: 7 LLL 10 BBBBBBBBBBB
-10: 7 BBBBBBBBBBBB 19 WW
-11: 6 BBBBBBBBBBB 17 WWWW
-12: 7 DBBBD 12 WWWWWWWWW
-13: 7 DD
+4: 18 LLLL
+5: 14 LLLLBBBB
+6: 10 LLLLBBBBBBBB
+7: 8 LLBBBBBBBBBBBB
+8: 8 BBBBBBBBBBB 19 WWWWW
+9: 8 DBBBBBB 15 WWWWWW
+10: 9 DDBBBB
 ''', near='''
-13: 19 BBD
-14: 6 BBD 21 BBD
-15: 4 BBD 23 PPP
-16: 3 BD
-17: 2 PP
+10: 20 BBD
+11: 8 BBBD 22 BBD
+12: 7 BBD 24 PPP
+13: 6 BBD
+14: 5 BD
+15: 4 BD
+16: 3 PP
 '''),
-    # 8-9: top of the flight, a pixel higher than the keys either side.
-    dict(head=(21, 3), tail=('level', 1, 5), far='''
-12: 5 AA 17 AA
-13: 3 AA 19 AA
-14: 3 pp 22 pp
+    # 9 rising, levelling out: hind legs streaming straight back, body drawn thin.
+    dict(head=('flat', 22, 2), tail=('arch', 9, 6), far='''
+9: 18 AA
+10: 3 AA 20 AA
+11: 1 pp 22 pp
 ''', body='''
-6: 19 LL
-7: 10 LLLLLLLLL 19 BB
-8: 7 LL 9 BBBBBBBBBBBB
-9: 7 BBBBBBBBBBBB 19 WW
-10: 6 BBBBBBBBBBB 17 WWWW
-11: 7 DBBBD 12 WWWWWWWWW
+4: 15 LLLLLLL
+5: 10 LLLLLBBBBBBB
+6: 8 LLBBBBBBBBBBBB
+7: 8 DBBBBBBBBBBB 20 WWWW
+8: 9 DDBBBB 15 WWWWWWW
 ''', near='''
-12: 7 BBD 19 BBD
-13: 6 BBD 21 BBD
-14: 4 PPP 23 PPP
+9: 7 BBB 20 BBD
+10: 5 BBD 22 BBD
+11: 3 PPB 24 PPP
 '''),
-    # 9-10: front tipping down toward the ground.
-    dict(head=(21, 5), tail=('level', 1, 6), far='''
-13: 6 AA 17 AA
-14: 6 AA 19 AA
-15: 5 pp 20 AA
-16: 21 pp
+    # 10 top of the leap: level, everything at full stretch.
+    dict(head=('flat', 22, 2), tail=('arch', 9, 5), far='''
+8: 19 AA
+9: 3 AA 21 App
+10: 1 pp
 ''', body='''
-8: 10 LLLLLLLLL 19 LL
-9: 7 LL 9 BBBBBBBBBB 19 BB
-10: 7 BBBBBBBBBBBB 19 WW
-11: 6 BBBBBBBBBBB 17 WWWW
-12: 7 DBBBD 12 WWWWWWWWW
-13: 15 WWWWW
+4: 9 LLLLLLLLLLLLL
+5: 8 LBBBBBBBBBBBBB
+6: 8 DBBBBBBBBBB 19 WWWWW
+7: 9 DDBBB 14 WWWWWWWW
 ''', near='''
-13: 8 BBD 19 BBD
-14: 8 BD 21 BBD
-15: 7 PPP 22 BD
-16: 23 PPP
+8: 7 BBBD 21 BBD
+9: 5 BBD 23 BB 25 PPP
+10: 3 PPB
 '''),
-    # 10-11: forelegs straightening for the landing, hind legs coming through.
-    dict(head=(21, 5), tail=('level', 1, 7), far='''
-14: 7 AA 18 AA
-15: 7 AA 19 AA
-16: 7 pp 20 AA
-17: 20 AA
-18: 21 pp
+    # 11 still at the top, tipping forward: rump up a pixel, hind legs folding.
+    dict(head=('flat', 22, 2), tail=('arch', 9, 5), far='''
+8: 18 AA
+9: 5 AA 20 AA
+10: 3 pp 22 pp
 ''', body='''
-8: 19 LL
-9: 10 LLLLLLLLL 19 BB
-10: 7 LL 9 BBBBBBBBBBBB
-11: 7 BBBBBBBBBBBB 19 WW
-12: 6 BBBBBBBBBBB 17 WWWW
-13: 7 DBBBD 12 WWWWWWWWW
+3: 9 LLLLL
+4: 8 LBBBBBLLLLLLLL
+5: 8 BBBBBBBBBBBBBB
+6: 8 DBBBBBBBBBB 19 WWWWW
+7: 9 DDBBBBB 16 WWWWWW
 ''', near='''
-14: 8 BBBD 20 BBD
-15: 9 BD 21 BBD
-16: 9 PPP 22 BD
-17: 22 BD
-18: 23 PPP
+8: 8 BBBD 20 BBD
+9: 7 BBD 22 BBD
+10: 5 PPB 24 PPP
 '''),
-    # 11-0: fore paws a pixel above the spot they land on; front dropping.
-    dict(head=(21, 6), tail=('level', 1, 6), far='''
-14: 7 AA 18 AA
-15: 8 AA 19 AA
-16: 9 AA 20 AA
-17: 9 pp 21 AA
-18: 22 pp
+    # 12 coming down nose first, hind paws hanging under the rump.
+    dict(head=('flat', 22, 3), tail=('level', 9, 6), far='''
+10: 6 AA 19 AA
+11: 5 pp 21 AA
+12: 22 pp
 ''', body='''
-8: 18 LLL
-9: 7 LLLLLLLLLLL 18 BBB
-10: 6 BBBBBBBBBBBBBBB
-11: 6 BBBBBBBBBBBBBB 20 W
-12: 7 DBBBBBBBBB 17 WWWWW
-13: 8 DBBB 12 WWWWWWWWWW
+3: 9 LLLL
+4: 8 LBBBBLLLL
+5: 8 BBBBBBBBBLLLLL
+6: 8 DBBBBBBBBBBBBB
+7: 9 DBBBBBBBBBBBB
+8: 10 DDBBBBB 17 WWWWWWW
+9: 13 WWWWWWW
 ''', near='''
-14: 9 BBBD 20 BBD
-15: 10 BBD 21 BBD
-16: 11 BD 22 BD
-17: 11 PPP 23 BD
-18: 24 PPP
+9: 8 BBBD 20 BBD
+10: 8 BBD 21 BBD
+11: 7 PPP 23 BD
+12: 24 PPP
+'''),
+    # 13
+    dict(head=('flat', 22, 4), tail=('level', 9, 7), far='''
+11: 7 AA 19 AA
+12: 7 pp 21 AA
+13: 22 pp
+''', body='''
+4: 9 LLLL
+5: 8 LBBBBLLLL
+6: 8 BBBBBBBBBLLLLL
+7: 8 DBBBBBBBBBBBBB
+8: 9 DBBBBBBBBBBBB
+9: 10 DDBBBBB 17 WWWWWWW
+10: 13 WWWWWWW
+''', near='''
+10: 9 BBB 20 BBD
+11: 9 BBD 21 BBD
+12: 9 PPP 23 BD
+13: 24 PPP
+'''),
+    # 14 forelegs lengthening toward the ground, hind legs coming through.
+    dict(head=('flat', 22, 5), tail=('level', 9, 8), far='''
+12: 8 AA 19 AA
+13: 8 pp 20 AA
+14: 22 AA
+15: 23 pp
+''', body='''
+5: 9 LLLL
+6: 8 LBBBBLLLL
+7: 8 BBBBBBBBBLLLL
+8: 8 DBBBBBBBBBBBBL
+9: 9 DBBBBBBBBBBBB
+10: 10 DDBBBBB 17 WWWWWWW
+11: 13 WWWWWWW
+''', near='''
+11: 9 BBBD 20 BBD
+12: 10 BBD 21 BBD
+13: 10 PPP 22 BBD
+14: 24 BD
+15: 25 PPP
+'''),
+    # 15
+    dict(head=('up', 22, 6), tail=('level', 9, 9), far='''
+13: 8 AA 19 AA
+14: 9 pp 20 AA
+15: 22 AA
+16: 23 AA
+17: 24 pp
+''', body='''
+6: 9 LLLL
+7: 8 LBBBBLLLL
+8: 8 BBBBBBBBBLLLL
+9: 8 DBBBBBBBBBBBBL
+10: 9 DBBBBBBBBBBBB
+11: 10 DDBBBBB 17 WWWWWWW
+12: 13 WWWWWWW
+''', near='''
+12: 9 BBBD 20 BBD
+13: 10 BBD 21 BBD
+14: 11 PPP 22 BBD
+15: 24 BD
+16: 25 BD
+17: 26 PPP
+'''),
+    # 16 fore paws a pixel above the spot they land on, head lifting to meet it.
+    dict(head=('up', 22, 6), tail=('level', 9, 10), far='''
+14: 8 AA 19 AA
+15: 9 AAA 20 AA
+16: 22 AA
+17: 23 AA
+18: 24 pp
+''', body='''
+7: 9 LLLL
+8: 8 LBBBBLLLL
+9: 8 BBBBBBBBBLLLL
+10: 8 DBBBBBBBBBBBBL
+11: 9 DBBBBBBBBBBBB
+12: 10 DDBBBBB 17 WWWWWWW
+13: 13 WWWWWWW
+''', near='''
+13: 9 BBBD 20 BBD
+14: 10 BBD 21 BBD
+15: 12 PPP 22 BBD
+16: 24 BD
+17: 25 BD
+18: 26 PPP
+'''),
+    # 17 fore contact: both forelegs reach the ground straight, the rear still high.
+    dict(head=('up', 21, 7), tail=('level', 9, 10), far='''
+14: 17 AA
+15: 8 AA 18 AA
+16: 9 AAA 19 AA
+17: 21 AA
+18: 22 AA
+19: 23 pp
+''', body='''
+8: 8 LLLL
+9: 7 LBBBBLLLL
+10: 7 BBBBBBBBBLLLLL
+11: 7 DBBBBBBBBBBBBB
+12: 8 DBBBBBBBBBBBB 21 WWW
+13: 9 DDBBBBBBWWWWWW
+14: 12 WWWWWW
+''', near='''
+14: 9 BBB 19 BBD
+15: 10 BBD 20 BBD
+16: 13 PPP 21 BBD
+17: 23 BD
+18: 24 BD
+19: 25 PPP
 '''),
 ]
-
-FRAMES = [fr for pair in zip(KEYS, INBETWEENS) for fr in pair]
+assert len(FRAMES) == len(MS)
 
 
 def raw(f):
     fr = FRAMES[f]
     name, tx, ty = fr['tail']
-    return compose(runs(fr['far']), stamp(TAIL[name], tx, ty, 0, 0), runs(fr['body']),
-                   runs(fr['near']), stamp(HEAD, fr['head'][0] + HEAD_IN[0],
-                                           fr['head'][1] + HEAD_IN[1], 0, 0))
+    hn, hx, hy = fr['head']
+    return compose(runs(fr['far']), stamp(TAIL[name], tx, ty, *TAIL_ROOT[name]), runs(fr['body']),
+                   runs(fr['near']), stamp(HEADS[hn], hx, hy, 0, 0))

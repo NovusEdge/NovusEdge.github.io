@@ -1,8 +1,9 @@
 """Groom: from the sit, the near forepaw comes up to the mouth, gets licked, wipes up
-over the eye and behind the ear and back down; licked again, a second wipe, then back
-to the ground.
+over the eye and behind the ear and back down; licked again, a second wipe, then the
+paw drops and the head shakes the wash off. The tail tip twitches with each lick.
 Eyes shut while washing. Frame 0 is sit frame 0."""
-from stoat import runs, compose
+from stoat import stamp, runs, compose
+from bound import HEAD_FLAT
 from rest import SIT_FAR, SIT_BODY, SIT_NEAR, tail, head, sit
 
 # The raised near foreleg, elbow at the chest, painted over the head.
@@ -85,23 +86,29 @@ ARM = {
 # lift, chest, chin, mouth; mouth, cheek, eye, brow, ear and back down.
 UP = [('cheek', 4), ('eye', 4), ('brow', 5)]
 DOWN = [('brow', 5), ('eye', 4), ('cheek', 4)]
-LICK = [('mouth', 5, 60), ('mouth', 4, 45)]
+LICK = [('mouth', 5, 60, 'up1'), ('mouth', 4, 45, 'rest')]
 
 
 def wipe():
-    return ([(a, hy, 'shut', 45) for a, hy in UP] + [('ear', 5, 'shut', 80)]
+    return ([(a, hy, 'shut', 45) for a, hy in UP] + [('ear', 5, 'shut', 90)]
             + [(a, hy, 'shut', 45) for a, hy in DOWN])
 
+
+# After the paw is down: the head whips a pixel back and forth, eyes shut, ears
+# following a frame late (the flat-eared head), then settles.
+SHAKE = [(21, 'up'), (22, 'flat'), (21, 'flat'), (22, 'up'), (21, 'up')]
 
 SEQ = (
     [(None, 3, 'open', 160), ('lift', 3, 'open', 45), ('chest', 3, 'open', 45),
      ('chin', 4, 'open', 45), ('mouth', 4, 'open', 50)]
-    + [(a, hy, 'shut', ms) for a, hy, ms in LICK * 2]
+    + [(a, hy, 'shut', ms, tip) for a, hy, ms, tip in LICK * 2]
     + wipe()
-    + [(a, hy, 'shut', ms) for a, hy, ms in LICK]
+    + [(a, hy, 'shut', ms, tip) for a, hy, ms, tip in LICK]
     + wipe()
     + [('mouth', 4, 'open', 45), ('chin', 4, 'open', 45), ('chest', 3, 'open', 45),
-       ('lift', 3, 'open', 45)]
+       ('lift', 3, 'open', 45), (None, 3, 'open', 110)]
+    + [(('shake', hx, ears), 3, 'shut', 45, 'up1') for hx, ears in SHAKE]
+    + [(None, 3, 'shut', 70), (None, 3, 'open', 200)]
 )
 
 
@@ -118,12 +125,21 @@ def over(arm):
 
 
 def raw(f):
-    arm, hy, eye, _ = SEQ[f]
+    arm, hy, eye, _, *tip = SEQ[f]
+    tip = tip[0] if tip else 'rest'
     if arm is None:
-        return sit(eye)
-    return compose(runs(SIT_FAR), tail(), runs(SIT_BODY), head(22, hy, eye),
+        return sit(eye, tip)
+    if isinstance(arm, tuple):
+        _, hx, ears = arm
+        hd = head(hx, hy, eye)
+        if ears == 'flat':
+            hd.update(stamp(HEAD_FLAT[:2], hx, hy, 0, 0))
+            hd.pop((hx + 3, hy), None)
+        return compose(runs(SIT_FAR), tail(tip), runs(SIT_BODY), runs(SIT_NEAR), hd,
+                       runs(f'{hy + 4}: 21 LBB'))
+    return compose(runs(SIT_FAR), tail(tip), runs(SIT_BODY), head(22, hy, eye),
                    runs(f'{hy + 4}: 21 LBB'), over(ARM[arm]))
 
 
 FRAMES = SEQ
-MS = [ms for *_, ms in SEQ]
+MS = [fr[3] for fr in SEQ]

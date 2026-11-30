@@ -16,7 +16,8 @@
   canvas { image-rendering: pixelated; display: block; }
   .strip { border-bottom: 1px solid var(--dim); margin-bottom: 8px; overflow: hidden; }
   .strip canvas { width: 100%; }
-  .note { color: var(--dim); margin: 0 0 28px; }
+  .note { color: var(--dim); margin: 0 0 20px; }
+  #trot-note { margin-bottom: 28px; }
   .grid { display: flex; flex-wrap: wrap; gap: 28px 32px; }
   .clip h2 { font-size: 13px; margin: 0; }
   .clip .meta { color: var(--dim); margin-bottom: 6px; }
@@ -34,6 +35,8 @@
 </div>
 <div class="strip"><canvas id="strip"></canvas></div>
 <p class="note" id="strip-note"></p>
+<div class="strip"><canvas id="trot-strip"></canvas></div>
+<p class="note" id="trot-note"></p>
 <div class="grid" id="grid"></div>
 <script id="sprite" type="application/json">/*SPRITE*/</script>
 <script>
@@ -96,22 +99,27 @@ for (const name of Object.keys(A)) {
 const MODES = {
   'bound across': [['bound', 1]],
   'stop and sit': [['bound', 3], ['sit_down', 1], ['sit', 2], ['groom', 1], ['sit', 1], ['bound', 4]],
+  'trot then bound': [['trot', 5], ['bound', 4]],
+  'pounce': [['sit', 1], ['pounce', 1], ['sit', 1], ['startle', 1]],
   'wake up': [['sleep', 3], ['wake', 1], ['sit', 2]],
 };
 let strip = player(MODES[state.mode]);
-const scv = document.getElementById('strip');
+const trotStrip = player([['trot', 1]]);
+const scv = document.getElementById('strip'), tcv = document.getElementById('trot-strip');
 function sizeStrip() {
-  const w = Math.max(S.w * 2, Math.floor(scv.parentElement.clientWidth / SCALE));
-  scv.width = w * SCALE; scv.height = S.h * SCALE; scv.style.width = scv.width + 'px';
+  for (const cv of [scv, tcv]) {
+    const w = Math.max(S.w * 2, Math.floor(cv.parentElement.clientWidth / SCALE));
+    cv.width = w * SCALE; cv.height = S.h * SCALE; cv.style.width = cv.width + 'px';
+  }
 }
-function drawStrip() {
-  const c = scv.getContext('2d'), w = scv.width / SCALE;
-  c.clearRect(0, 0, scv.width, scv.height);
-  const [name, fr] = current(strip);
-  const still = strip.steps.every(([n]) => !A[n].travel);
-  const x = still ? Math.floor((w - S.w) / 2) : ((strip.x % (w + S.w)) + w + S.w) % (w + S.w) - S.w;
+function drawStrip(cv, p, noteId, label) {
+  const c = cv.getContext('2d'), w = cv.width / SCALE;
+  c.clearRect(0, 0, cv.width, cv.height);
+  const [name, fr] = current(p);
+  const still = p.steps.every(([n]) => !A[n].travel);
+  const x = still ? Math.floor((w - S.w) / 2) : ((p.x % (w + S.w)) + w + S.w) % (w + S.w) - S.w;
   paint(c, fr.px, S.palettes[state.coat], Math.round(x), 0, SCALE);
-  document.getElementById('strip-note').textContent = `${state.mode}: ${name}, frame ${strip.f + 1}/${A[name].frames.length}` + (A[name].travel ? `, travel ${A[name].travel} px/frame` : '');
+  document.getElementById(noteId).textContent = `${label}: ${name}, frame ${p.f + 1}/${A[name].frames.length}` + (A[name].travel ? `, travel ${A[name].travel} px/frame` : '');
 }
 
 let last = performance.now();
@@ -127,7 +135,9 @@ function tick(now) {
     card.label.textContent = `frame ${card.p.f + 1}`;
   }
   advance(strip, dt, false);
-  drawStrip();
+  advance(trotStrip, dt, false);
+  drawStrip(scv, strip, 'strip-note', state.mode);
+  drawStrip(tcv, trotStrip, 'trot-note', 'trot across');
   requestAnimationFrame(tick);
 }
 
