@@ -32,4 +32,13 @@ describe('Markdown', () => {
     expect(html).toMatch(/<tfoot>.*Total.*<\/tfoot>/)
     expect(html).not.toContain('<pre>')
   })
+
+  it('renders an agent-figure fence as the named figure, whole and with a text alternative', () => {
+    const html = render(['```agent-figure', 'guess-vs-idk', '```'].join('\n'))
+    expect(html).toContain('[ expected points at 30% sure ]')
+    expect(html).toMatch(/class="sr-only">Expected points for a model that is 30% sure/)
+    expect(html).toContain('+0.3')
+    expect(html).toContain('−0.4')
+    expect(html).not.toContain('<pre>')
+  })
 })

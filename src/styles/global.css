@@ -136,8 +136,10 @@
   border-radius: 2px;
 }
 
-/* Dashed frame and rules for GraphTable (mdxcn's graph-frame / graph-rule utilities). */
+/* Dashed frame and rules for the graph figures (mdxcn's graph-frame / graph-rule utilities). */
 .graph-frame {
+  --graph-accent: #9a7020;
+  --graph-bad: #b3261e;
   --graph-dash: repeating-linear-gradient(to right, var(--graph-line) 0 2px, transparent 2px 7px);
   --graph-dash-y: repeating-linear-gradient(to bottom, var(--graph-line) 0 2px, transparent 2px 7px);
   --graph-line: rgb(26 26 26 / 0.3);
@@ -148,6 +150,20 @@
 }
 .dark .graph-frame {
   --graph-line: rgb(245 242 235 / 0.25);
+  --graph-accent: var(--color-gold);
+  --graph-bad: #f08a7c;
+}
+/* .prose-blog forces its own face and size on every p and li with !important; a figure sets its own. */
+.prose-blog .graph-frame :is(p, li) {
+  font-family: inherit !important;
+  font-size: inherit !important;
+}
+/* A bar drawn as a run of blocks, the way a row of block glyphs reads, at any width. */
+.graph-bar {
+  width: var(--w);
+  /* Snapped to whole blocks so a bar never ends on a sliver; a browser without round() keeps the line above. */
+  width: calc(round(down, var(--w), 8px) - 2px);
+  background-image: repeating-linear-gradient(to right, currentColor 0 6px, transparent 6px 8px);
 }
 .graph-rule {
   height: 1px;

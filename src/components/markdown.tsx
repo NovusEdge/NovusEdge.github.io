@@ -9,6 +9,7 @@ import { ShaderCanvas } from './shader-canvas'
 import { CodeCompare } from './code-compare'
 import { HueDiagram } from './hue-diagram'
 import { GraphTable } from './graph-table'
+import { AgentFigure } from './agent-figures'
 import { Spoiler } from './spoiler'
 import { withSlash } from '../i18n/paths'
 
@@ -128,6 +129,9 @@ const components: Components = {
     }
     if (lang === 'graph-table') {
       return <GraphTable src={nodeText(code)} />
+    }
+    if (lang === 'agent-figure') {
+      return <AgentFigure name={nodeText(code).trim()} />
     }
     if (lang === 'compare') {
       const src = nodeText(code)
