@@ -189,6 +189,7 @@ function HeroDuotone({ post, image, lang }: HeroProps) {
 const GRAIN_VIDEOS: Record<string, string> = {
   'epistemic-collapse': '/assets/blog/epistemic-hero.mp4',
   'building-vs-creating': '/assets/blog/building-vs-creating.mp4',
+  'your-agents-are-lazy': '/assets/blog/your-agents-are-lazy-thumb.mp4',
 }
 
 function HeroGrain({ post, image, lang }: HeroProps) {

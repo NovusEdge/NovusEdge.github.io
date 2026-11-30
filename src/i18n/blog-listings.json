@@ -143,6 +143,10 @@
     "what-do-i-want": {
       "title": "Mitä minä haluan?",
       "description": "Polveileva pohdinta siitä, miten unohdin miksi hakkeroiminen ja asioiden rakentelu oli ennen hauskaa, ja uravalinnan kyseenalaistamista, kun se tuli valittua enemmänkin kelkasta putoamisen ahdistuksesta kuin aidosta kiinnostuksesta."
+    },
+    "your-agents-are-lazy": {
+      "title": "Agenttisi ovat laiskoja",
+      "description": "Kun agentti sanoo olevansa valmis, kyse on vain agentin omasta arviosta työstään. Avautuminen agenteista, jotka lukevat pelkän abstraktin ja kutsuvat sitä tutkimukseksi, malleista, jotka on opetettu sanomaan aina jotain, sekä ihmisistä, jotka tokenmaxxaavat sellaisten vastausten päälle, joita kukaan ei tarkistanut."
     }
   },
   "de": {
@@ -289,6 +293,10 @@
     "what-do-i-want": {
       "title": "Was will ich?",
       "description": "Eine ausschweifende Reflexion darüber, warum Hacking und das Bauen von Dingen mal Spaß gemacht haben, und das Hinterfragen eines Karrierewegs, der eher aus Angst vor Irrelevanz als aus echtem Interesse gewählt wurde."
+    },
+    "your-agents-are-lazy": {
+      "title": "Deine Agents sind faul",
+      "description": "Wenn ein Agent behauptet, er sei fertig, beschreibt er bloß seine eigene Arbeit. Ein Rant über Agents, die den Abstract lesen und das Recherche nennen, Modelle, die darauf trainiert sind, immer irgendwas zu sagen, und Leute, die auf ungeprüften Antworten Tokenmaxxing betreiben."
     }
   },
   "ja": {
@@ -435,6 +443,10 @@
     "what-do-i-want": {
       "title": "自分は何がしたいのか？",
       "description": "ハッキングやモノづくりの何が楽しかったのかを見失い、純粋な興味からではなく「取り残されるかもしれない」という不安から選んだキャリアパスに疑問を抱く、とりとめのない振り返り。"
+    },
+    "your-agents-are-lazy": {
+      "title": "あなたのアシスタント（エージェント）は怠惰である",
+      "description": "エージェントが「完了しました」と言うとき、それはエージェント自身が自分の仕事をそう表現しているだけにすぎない。アブストラクトを読んだだけで「リサーチ完了」と言い張るエージェントや、何かしら必ず喋るように訓練されたモデル、そして誰も検証していない答えの上にトークンを注ぎ込みまくる（tokenmaxxing）人々についてのぼやき。"
     }
   },
   "sv": {
@@ -581,6 +593,10 @@
     "what-do-i-want": {
       "title": "Vad vill jag?",
       "description": "En osammanhängande reflektion om att tappa bort varför det brukade vara kul att hacka och bygga saker, och att ifrågasätta en karriärväg vald av relevansångest snarare än genuint intresse."
+    },
+    "your-agents-are-lazy": {
+      "title": "Dina agenter är lata",
+      "description": "När en agent säger att den är klar är det agenten själv som beskriver sitt eget arbete. En rant om agenter som läser abstractet och kallar det research, modeller tränade på att alltid säga något, och folk som tokenmaxxar ovanpå svar som ingen har kollat."
     }
   },
   "zh": {
@@ -727,6 +743,10 @@
     "what-do-i-want": {
       "title": "我到底想要什么？",
       "description": "一篇碎碎念式的反思：关于我是如何弄丢了曾经觉得搞黑客技术和造东西很有趣的初衷，以及如何开始反思自己因为“过时焦虑”而非真正兴趣所选择的职业道路。"
+    },
+    "your-agents-are-lazy": {
+      "title": "你的 Agent 在偷懒",
+      "description": "当一个 Agent 说它搞定了，那只是它自己在描述自己的工作。这是一篇吐槽：吐槽那些只看个摘要就号称做完调研的 Agent、那些被训练成无论如何都要胡诌几句的模型，以及在没人核实过的答案上疯狂 tokenmaxxing 的人们。"
     }
   }
 }

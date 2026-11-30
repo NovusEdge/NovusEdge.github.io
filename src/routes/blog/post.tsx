@@ -63,6 +63,7 @@ const POST_HERO: Record<string, number> = {
   'epistemic-collapse': 4,
   'shader-journeys-part-1': 0,
   'building-vs-creating': 6, // raw - natural aspect, no effects
+  'your-agents-are-lazy': 4, // grain, so the thumbnail video plays; the dither shader only takes a still
 }
 
 export default function BlogPost() {
