@@ -5,6 +5,7 @@ import { closePetPanel, openPetPanel, usePetPanelOpen } from '../../lib/pet/pane
 import { deskSide } from '../../lib/pet/corners'
 import { usePersona } from '../../lib/pet/persona'
 import { usePetPrefs } from '../../lib/pet/prefs-store'
+import { isSnowSeason } from '../../lib/pet/season'
 
 export function PetPanel() {
   const { t } = useTranslation()
@@ -54,25 +55,35 @@ export function PetPanel() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <fieldset className="mt-3">
-              <legend className="mb-1.5 font-mono text-xs uppercase tracking-wider text-charcoal/60 dark:text-bone/60">{t('pet.friends')}</legend>
-              <div className="flex gap-1.5">
-                {([true, false] as const).map((on) => (
-                  <button
-                    key={String(on)}
-                    type="button"
-                    aria-pressed={prefs.on === on}
-                    onClick={() => setPrefs({ on })}
-                    className="rounded border border-charcoal/20 px-2.5 py-1 text-sm aria-pressed:border-gold aria-pressed:bg-gold/15 dark:border-bone/20"
-                  >
-                    {t(on ? 'pet.on' : 'pet.off')}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            <OnOff legend={t('pet.friends')} value={prefs.on} onChange={(on) => setPrefs({ ...prefs, on })} />
+            {isSnowSeason(new Date()) && (
+              <OnOff legend={t('pet.snow')} value={prefs.snow} onChange={(snow) => setPrefs({ ...prefs, snow })} />
+            )}
           </div>
         </>
       )}
     </>
+  )
+}
+
+function OnOff({ legend, value, onChange }: { legend: string; value: boolean; onChange: (v: boolean) => void }) {
+  const { t } = useTranslation()
+  return (
+    <fieldset className="mt-3">
+      <legend className="mb-1.5 font-mono text-xs uppercase tracking-wider text-charcoal/60 dark:text-bone/60">{legend}</legend>
+      <div className="flex gap-1.5">
+        {([true, false] as const).map((v) => (
+          <button
+            key={String(v)}
+            type="button"
+            aria-pressed={value === v}
+            onClick={() => onChange(v)}
+            className="rounded border border-charcoal/20 px-2.5 py-1 text-sm aria-pressed:border-gold aria-pressed:bg-gold/15 dark:border-bone/20"
+          >
+            {t(v ? 'pet.on' : 'pet.off')}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   )
 }

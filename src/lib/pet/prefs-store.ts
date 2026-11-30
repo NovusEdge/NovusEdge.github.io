@@ -5,7 +5,7 @@ import { loadPetPrefs, savePetPrefs, type PetPrefs } from './prefs'
 let current: PetPrefs | null = null
 const listeners = new Set<() => void>()
 const get = () => (current ??= loadPetPrefs())
-const SERVER: PetPrefs = { on: false }
+const SERVER: PetPrefs = { on: false, snow: false }
 
 export function usePetPrefs(): [PetPrefs, (next: PetPrefs) => void] {
   const prefs = useSyncExternalStore(

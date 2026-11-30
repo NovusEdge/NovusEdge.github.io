@@ -4,3 +4,6 @@ export const isWinter = (d: Date) => {
 }
 
 export const stoatCoat = (d: Date) => (isWinter(d) ? 'winter' : 'summer')
+
+// Advent to Epiphany: narrower than the stoat's winter so the snow reads as Christmas.
+export const isSnowSeason = (d: Date) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)

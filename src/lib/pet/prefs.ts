@@ -1,4 +1,4 @@
-export type PetPrefs = { on: boolean }
+export type PetPrefs = { on: boolean; snow: boolean }
 
 export const PREFS_KEY = 'pet-prefs'
 
@@ -27,5 +27,5 @@ export function loadPetPrefs(storage: Storage | null = browserStorage()): PetPre
   }
   const o = saved && typeof saved === 'object' ? (saved as Record<string, unknown>) : {}
   // prefs saved before the stoat replaced the cat carry `cat` instead of `on`
-  return { on: o.on !== false && o.cat !== false }
+  return { on: o.on !== false && o.cat !== false, snow: o.snow !== false }
 }

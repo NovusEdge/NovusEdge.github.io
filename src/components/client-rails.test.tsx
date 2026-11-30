@@ -6,6 +6,7 @@ import { SideFlourish, MarginQuote } from './side-flourish'
 import { TableOfContents } from './table-of-contents'
 import { FloatingPill } from './inline-blips'
 import { GridIndex } from './grid-index'
+import { SeasonalSnow } from './seasonal-snow'
 
 const CONTENT = '## One\n\n## Two\n\n## Three\n'
 const HEADS = [{ id: 'one', n: '01', text: 'One', line: 1 }, { id: 'two', n: '02', text: 'Two', line: 3 }]
@@ -17,6 +18,7 @@ const rails: [string, ReactNode][] = [
   ['TableOfContents', <TableOfContents content={CONTENT} />],
   ['FloatingPill', <FloatingPill />],
   ['GridIndex', <GridIndex heads={HEADS} />],
+  ['SeasonalSnow', <SeasonalSnow />],
 ]
 
 const render = (node: ReactNode) => renderToString(<StaticRouter location="/blog/x/">{node}</StaticRouter>)

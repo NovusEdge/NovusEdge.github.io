@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import Editor from 'react-simple-code-editor'
 import { Highlight, themes, type PrismTheme } from 'prism-react-renderer'
+import { useDarkMode } from '../lib/use-dark-mode'
 
 type Props = {
   fragmentShader: string
@@ -14,18 +15,6 @@ void main() {
   gl_Position = vec4(a_position, 0.0, 1.0);
 }
 `
-
-function useDarkMode() {
-  const [dark, setDark] = useState(false)
-  useEffect(() => {
-    const check = () => setDark(document.documentElement.classList.contains('dark'))
-    check()
-    const obs = new MutationObserver(check)
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
 
 // ponytail: debounce shader recompilation to avoid lag while typing
 function useDebounce<T>(value: T, delay: number): T {

@@ -18,6 +18,7 @@ import { SiteFooter } from './components/site-footer'
 import { AccessibilityPanel } from './components/accessibility-panel'
 import { PetPanel } from './components/pet/pet-panel'
 import { StagePet } from './components/pet/stage-pet'
+import { SeasonalSnow } from './components/seasonal-snow'
 import ClickSpark from './components/react-bits/ClickSpark'
 import { DEFAULT_LOCALE, PREFIXED_LOCALES, stripLocale, type Locale } from './i18n/paths'
 import { LocaleContext } from './i18n/context'
@@ -104,6 +105,7 @@ function LocaleTree({ locale }: { locale: Locale }) {
         <Suspense fallback={null}>
           <FriendsLayer />
         </Suspense>
+        <SeasonalSnow />
         <PetPanel />
       </LocaleContext>
     </I18nextProvider>
