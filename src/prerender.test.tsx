@@ -18,6 +18,11 @@ describe('blog prerendering', () => {
     expect(article).toMatchObject({ headline: post!.title, url: canonical, inLanguage: 'en', author: { '@id': PERSON_ID } })
   })
 
+  it('gives the article the share card as its image, not a video thumbnail', async () => {
+    const page = await prerender({ url: '/blog/building-vs-creating/' })
+    expect(graphNode([...page.head.elements], 'BlogPosting')).toMatchObject({ image: 'https://khimani.dev/assets/og/building-vs-creating.jpg' })
+  })
+
   it('uses translated article metadata and canonical URLs', async () => {
     const page = await prerender({ url: '/fi/blog/hello-world/' })
     const elements = [...page.head.elements]

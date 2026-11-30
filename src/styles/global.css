@@ -136,6 +136,28 @@
   border-radius: 2px;
 }
 
+/* Dashed frame and rules for GraphTable (mdxcn's graph-frame / graph-rule utilities). */
+.graph-frame {
+  --graph-dash: repeating-linear-gradient(to right, var(--graph-line) 0 2px, transparent 2px 7px);
+  --graph-dash-y: repeating-linear-gradient(to bottom, var(--graph-line) 0 2px, transparent 2px 7px);
+  --graph-line: rgb(26 26 26 / 0.3);
+  background-image: var(--graph-dash), var(--graph-dash-y), var(--graph-dash), var(--graph-dash-y);
+  background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
+  background-position: 0 0, 100% 0, 0 100%, 0 0;
+  background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+}
+.dark .graph-frame {
+  --graph-line: rgb(245 242 235 / 0.25);
+}
+.graph-rule {
+  height: 1px;
+  background-image: var(--graph-dash);
+}
+.graph-rule-y {
+  width: 1px;
+  background-image: var(--graph-dash-y);
+}
+
 /* Hover underline that draws left to right (spec: 150ms) */
 @utility link-draw {
   background-image: linear-gradient(currentColor, currentColor);

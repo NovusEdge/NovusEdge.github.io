@@ -16,4 +16,20 @@ describe('Markdown', () => {
     expect(render('> “Flew, and danced.”\n>\n> — Alpöge')).toMatch(/<blockquote class="[^"]*border-gold/)
     expect(render('> plain quote')).toContain('<blockquote>')
   })
+
+  it('renders a blockquote opening with a [label](#aside) link as a side note with the label as its kicker', () => {
+    const html = render('> [To be fair](#aside) Sales matter.')
+    expect(html).toMatch(/<aside[^>]*>\s*<p><span[^>]*>To be fair<\/span> Sales matter\.<\/p>\s*<\/aside>/)
+    expect(html).not.toContain('href="#aside"')
+  })
+
+  it('renders a graph-table fence as a framed table with a title, aligned columns and a footer row', () => {
+    const html = render(
+      ['```graph-table', '# usage', '| Month | Cost |', '|---|---:|', '| 2026-09 | $1.00 |', '|---|---:|', '| Total | $1.00 |', '```'].join('\n'),
+    )
+    expect(html).toContain('[ usage ]')
+    expect(html).toMatch(/<th[^>]*text-right[^>]*>.*Cost<\/th>/)
+    expect(html).toMatch(/<tfoot>.*Total.*<\/tfoot>/)
+    expect(html).not.toContain('<pre>')
+  })
 })

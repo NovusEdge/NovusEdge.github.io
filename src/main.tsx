@@ -66,6 +66,9 @@ export async function prerender(data: { url: string }) {
     elements.push({ type: 'link', props: { rel: 'alternate', hreflang: 'x-default', href: `${origin}/blog/${post.slug}/` } })
     elements.push({ type: 'meta', props: { property: 'article:published_time', content: new Date(post.date).toISOString() } })
   }
+  // Cards come from scripts/og-images.mjs; a post without one shares its raw thumbnail, which
+  // can be an mp4 or a multi-MB GIF, so the card also stands in as the JSON-LD article image.
+  const card = post ? shareCards[post.slug] : undefined
   if (headState.pageTitle !== '404') {
     const projectSlug = /^\/portfolio\/([^/]+)$/.exec(stripLocale(pathname))?.[1]
     elements.push({
@@ -78,7 +81,7 @@ export async function prerender(data: { url: string }) {
         title: headState.title,
         pageTitle: headState.pageTitle,
         description: headState.description,
-        image: headState.image,
+        image: card ?? headState.image,
         inLanguage: LOCALES.find((entry) => entry.code === (post?.contentLocale ?? locale.code))?.htmlLang ?? locale.code,
         post,
         project: projectSlug ? getProject(projectSlug) : undefined,
@@ -87,8 +90,6 @@ export async function prerender(data: { url: string }) {
     })
   }
   if (headState.pageTitle !== '404') {
-    // Cards come from scripts/og-images.mjs; a post without one shares its raw thumbnail.
-    const card = post ? shareCards[post.slug] : undefined
     const image = card ?? headState.image ?? DEFAULT_SHARE_IMAGE
     elements.push(
       { type: 'meta', props: { property: 'og:image', content: `${origin}${image}` } },

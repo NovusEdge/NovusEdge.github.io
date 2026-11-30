@@ -8,6 +8,7 @@ import { Redacted } from './redacted'
 import { ShaderCanvas } from './shader-canvas'
 import { CodeCompare } from './code-compare'
 import { HueDiagram } from './hue-diagram'
+import { GraphTable } from './graph-table'
 import { Spoiler } from './spoiler'
 import { withSlash } from '../i18n/paths'
 
@@ -83,6 +84,16 @@ const components: Components = {
         </blockquote>
       )
     }
+    // A blockquote whose first paragraph opens with a [label](#aside) link is the author's side note (the
+    // spatial post's PSA box); `a` below turns the link into the kicker. The translator keeps link targets.
+    const first = (node?.children.find((c) => c.type === 'element') as { children?: { tagName?: string; properties?: { href?: unknown } }[] } | undefined)?.children?.[0]
+    if (first?.tagName === 'a' && first.properties?.href === '#aside') {
+      return (
+        <aside className="my-8 rounded-md border border-charcoal/10 bg-bone-tint/40 px-5 py-4 font-body text-[1rem] leading-relaxed text-charcoal/85 dark:border-bone/10 dark:bg-charcoal-tint/60 dark:text-bone/85 [&_p]:my-0">
+          {children}
+        </aside>
+      )
+    }
     return <blockquote {...props}>{children}</blockquote>
   },
   // `[ REDACTED ]` inline code becomes the scramble-on-rest, reveal-on-hover redaction.
@@ -115,6 +126,9 @@ const components: Components = {
     if (lang === 'hue-diagram') {
       return <HueDiagram />
     }
+    if (lang === 'graph-table') {
+      return <GraphTable src={nodeText(code)} />
+    }
     if (lang === 'compare') {
       const src = nodeText(code)
       const [leftBlock, rightBlock] = src.split(/\n---\n/)
@@ -138,6 +152,9 @@ const components: Components = {
     return <pre>{children}</pre>
   },
   a({ node, href, ...props }) {
+    if (href === '#aside') {
+      return <span className="mr-3 font-mono text-[12px] uppercase tracking-[0.2em] text-[#9a7020] dark:text-gold">{props.children}</span>
+    }
     return <a href={href && withSlash(href)} {...props} />
   },
   // ponytail: YouTube embeds via ![alt](youtube-url) syntax
