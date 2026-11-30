@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clipFor, initPet, NEAR_COOLDOWN, petReducer, stoatSpot, type PetEvent, type PetState } from './pet-brain'
+import { CHASE_TAIL_PER_TICK, clipFor, initPet, NEAR_COOLDOWN, petReducer, stoatSpot, ZOOMIES_PER_TICK, type PetEvent, type PetState } from './pet-brain'
 
 const run = (s: PetState, ...events: PetEvent[]) => events.reduce(petReducer, s)
 const tick = (now: number, roll = 1, width = 500, desk: number | null = null): PetEvent => ({ type: 'tick', now, width, roll, desk })
@@ -55,11 +55,25 @@ describe('reactions', () => {
     expect(run(initPet(0, 100, false), tick(61_000), { type: 'hover', now: 61_500 }).mode).toBe('sleep')
   })
 
-  it('ignores some clicks, pounces or peeks on the rest', () => {
+  it('answers a click with confusion, a pounce, a peek or a happy hop, then settles', () => {
     const s = initPet(0, 100, false)
-    expect(run(s, { type: 'click', now: 1, roll: 0.1 }).mode).toBe('idle')
+    expect(run(s, { type: 'click', now: 1, roll: 0.1 }).mode).toBe('confused')
     expect(run(s, { type: 'click', now: 1, roll: 0.4 }).mode).toBe('pounce')
-    expect(run(s, { type: 'click', now: 1, roll: 0.9 }).mode).toBe('peek')
+    expect(run(s, { type: 'click', now: 1, roll: 0.7 }).mode).toBe('peek')
+    expect(run(s, { type: 'click', now: 1, roll: 0.9 }).mode).toBe('happy')
+    for (const roll of [0.1, 0.9]) {
+      expect(run(s, { type: 'click', now: 1, roll }, { type: 'end', now: 2 }).mode).toBe('idle')
+    }
+  })
+
+  it('sometimes chases its tail while sitting idle, and sits again after', () => {
+    const s = initPet(0, 100, false)
+    const chasing = run(s, tick(1_000, ZOOMIES_PER_TICK + CHASE_TAIL_PER_TICK / 2))
+    expect(chasing.mode).toBe('chase_tail')
+    expect(run(chasing, tick(2_000)).mode).toBe('chase_tail')
+    expect(run(chasing, { type: 'end', now: 3_000 }).mode).toBe('idle')
+    expect(run(s, tick(1_000, ZOOMIES_PER_TICK + CHASE_TAIL_PER_TICK)).mode).toBe('idle')
+    expect(run(s, tick(21_000, ZOOMIES_PER_TICK)).mode).toBe('groom')
   })
 
   it('periscopes toward a near pointer at most once per cooldown', () => {
@@ -136,7 +150,7 @@ describe('clips and placement', () => {
   it('maps modes to stoat clips', () => {
     expect(clipFor('idle')).toBe('sit')
     expect(clipFor('loaf')).toBe('curl')
-    expect(clipFor('walk')).toBe('bound')
+    expect(clipFor('walk')).toBe('trot')
     expect(clipFor('run')).toBe('bound')
     expect(clipFor('zoomies')).toBe('bound')
     expect(clipFor('parked')).toBe('sleep')

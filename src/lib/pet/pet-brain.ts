@@ -1,6 +1,7 @@
 export type Mode =
   | 'idle' | 'groom' | 'loaf' | 'sleep' | 'wake' | 'walk' | 'run' | 'sit_down'
   | 'startle' | 'pounce' | 'peek' | 'periscope' | 'zoomies' | 'parked' | 'desk_nap' | 'gone'
+  | 'chase_tail' | 'happy' | 'confused'
 export type PetState = {
   mode: Mode
   x: number
@@ -34,19 +35,23 @@ export const LOAF_AFTER = 40_000
 export const SLEEP_AFTER = 60_000
 export const RUN_OVER = 24
 export const ZOOMIES_PER_TICK = 0.00002
-export const IGNORE_CLICK = 0.2
+// ticks come once a second and the stoat only sits idle for 20 s after input, so this
+// is roughly one chase in ten idle spells
+export const CHASE_TAIL_PER_TICK = 0.005
+export const CONFUSED_CLICK = 0.2
 export const POUNCE_THRESHOLD = 0.6
+export const HAPPY_THRESHOLD = 0.8
 export const DESK_NAP_CHANCE = 0.4
 export const FOLLOW_CHANCE = 0.5
 export const NEAR_COOLDOWN = 8_000
 
 const RESTING: Mode[] = ['idle', 'groom', 'loaf', 'sleep']
 const AWAKE_RESTING: Mode[] = ['idle', 'groom', 'loaf']
-const ONE_SHOTS: Mode[] = ['wake', 'sit_down', 'startle', 'pounce', 'peek', 'periscope']
+const ONE_SHOTS: Mode[] = ['wake', 'sit_down', 'startle', 'pounce', 'peek', 'periscope', 'chase_tail', 'happy', 'confused']
 const CLIPS: Partial<Record<Mode, string>> = {
   idle: 'sit',
   loaf: 'curl',
-  walk: 'bound',
+  walk: 'trot',
   run: 'bound',
   zoomies: 'bound',
   parked: 'sleep',
@@ -117,6 +122,9 @@ export function petReducer(s: PetState, e: PetEvent): PetState {
       }
       if (!RESTING.includes(next.mode)) return next
       const mode = restingMode(e.now - next.lastInput)
+      if (mode === 'idle' && next.mode === 'idle' && e.roll < ZOOMIES_PER_TICK + CHASE_TAIL_PER_TICK) {
+        return { ...next, mode: 'chase_tail' }
+      }
       if (mode === 'sleep' && next.mode !== 'sleep' && e.desk !== null && e.roll < DESK_NAP_CHANCE) {
         const desk = Math.max(0, Math.min(room, e.desk))
         if (Math.abs(desk - x) < 1) return { ...next, mode: 'desk_nap' }
@@ -137,8 +145,9 @@ export function petReducer(s: PetState, e: PetEvent): PetState {
       return { ...s, mode: 'periscope', dir: e.dir, lastNear: e.now, lastInput: e.now }
     case 'click':
       if (!AWAKE_RESTING.includes(s.mode)) return s
-      if (e.roll < IGNORE_CLICK) return { ...s, mode: 'idle', lastInput: e.now }
-      return { ...s, mode: e.roll < POUNCE_THRESHOLD ? 'pounce' : 'peek', lastInput: e.now }
+      const reaction: Mode =
+        e.roll < CONFUSED_CLICK ? 'confused' : e.roll < POUNCE_THRESHOLD ? 'pounce' : e.roll < HAPPY_THRESHOLD ? 'peek' : 'happy'
+      return { ...s, mode: reaction, lastInput: e.now }
     case 'go': {
       if (s.mode === 'zoomies' || s.mode === 'desk_nap') return s
       const target = Math.max(0, e.target)
