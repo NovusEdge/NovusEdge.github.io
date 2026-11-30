@@ -1,6 +1,6 @@
 ---
 title: Bad code is indeed expensive
-date: 2026-11-30
+date: 2026-11-29
 tags: [startups, engineering, ai, rant]
 description: "Don't optimize early" was advice for people who already write decent code. A rant about startups that scale by buying bigger boxes, burn tokens like they're free, and ship a markdown file as their core IP.
 toc: true

@@ -1,6 +1,6 @@
 ---
 title: "Schlechter Code ist tatsächlich teuer"
-date: 2026-11-30
+date: 2026-11-29
 tags: [startups, engineering, ai, rant]
 description: "„Optimiere nicht zu früh“ war ein Ratschlag für Leute, die bereits ordentlichen Code schreiben. Ein Rant über Startups, die skalieren, indem sie dickere Server mieten, Tokens verbrennen, als wären sie kostenlos, und eine Markdown-Datei als ihr Core-IP shippen."
 toc: true

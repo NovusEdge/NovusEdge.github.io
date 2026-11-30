@@ -1,6 +1,6 @@
 ---
 title: "Huono koodi on todellakin kallista"
-date: 2026-11-30
+date: 2026-11-29
 tags: [startups, engineering, ai, rant]
 description: "”Älä optimoi ennenaikaisesti” oli neuvo ihmisille, jotka kirjoittavat jo kelvollista koodia. Avautuminen startupeista, jotka skaalaavat ostamalla isompaa rautaa, polttavat tokeneita kuin ne olisivat ilmaisia ja julkaisevat markdown-tiedoston ydin-IP:nään."
 toc: true

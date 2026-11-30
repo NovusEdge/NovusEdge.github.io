@@ -1,6 +1,6 @@
 ---
 title: "烂代码确实代价高昂"
-date: 2026-11-30
+date: 2026-11-29
 tags: [startups, engineering, ai, rant]
 description: "“不要过早优化”是给原本就能写出体面代码的人的建议。一篇吐槽贴，献给那些靠买更高配机器来扩容、把 token 乱烧当不要钱、把一个 markdown 文件当核心 IP 交付的初创公司。"
 toc: true

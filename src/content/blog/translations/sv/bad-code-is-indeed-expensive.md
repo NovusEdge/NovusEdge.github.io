@@ -1,6 +1,6 @@
 ---
 title: "Dålig kod är verkligen dyrt"
-date: 2026-11-30
+date: 2026-11-29
 tags: [startups, engineering, ai, rant]
 description: "\"Optimera inte för tidigt\" var ett råd för folk som redan skriver hyfsad kod. En rant om startups som skalar genom att köpa större burkar, bränner tokens som om de vore gratis och skeppar en markdown-fil som sin kärn-IP."
 toc: true
