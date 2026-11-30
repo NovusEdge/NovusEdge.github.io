@@ -8,6 +8,10 @@
       "title": "Tietokonetta ei voi koskaan saattaa vastuuseen",
       "description": "IBM:n kalvo vuodelta 1979 sanoo, ettei tietokone saa koskaan tehdä johdon päätöstä. Vuonna 2026 tietokoneet tekevät niitä joka tapauksessa, ja yhdellä niistä saattaa olla kipuakseli."
     },
+    "bad-code-is-indeed-expensive": {
+      "title": "Huono koodi on todellakin kallista",
+      "description": "”Älä optimoi ennenaikaisesti” oli neuvo ihmisille, jotka kirjoittavat jo kelvollista koodia. Avautuminen startupeista, jotka skaalaavat ostamalla isompaa rautaa, polttavat tokeneita kuin ne olisivat ilmaisia ja julkaisevat markdown-tiedoston ydin-IP:nään."
+    },
     "building-vs-creating": {
       "title": "Rakentaminen vs. luominen",
       "description": "Kunhan pyörittelen yhtä satunnaista ajatusta, joka heräsi hiljattain"
@@ -149,6 +153,10 @@
     "a-computer-can-never-be-held-accountable": {
       "title": "Ein Computer kann niemals zur Rechenschaft gezogen werden",
       "description": "Eine IBM-Folie von 1979 besagt, dass ein Computer niemals eine Managemententscheidung treffen darf. 2026 treffen Computer sie trotzdem, und einer von ihnen hat vielleicht eine Schmerzachse."
+    },
+    "bad-code-is-indeed-expensive": {
+      "title": "Schlechter Code ist tatsächlich teuer",
+      "description": "„Optimiere nicht zu früh“ war ein Ratschlag für Leute, die bereits ordentlichen Code schreiben. Ein Rant über Startups, die skalieren, indem sie dickere Server mieten, Tokens verbrennen, als wären sie kostenlos, und eine Markdown-Datei als ihr Core-IP shippen."
     },
     "building-vs-creating": {
       "title": "Bauen vs. Erschaffen",
@@ -292,6 +300,10 @@
       "title": "コンピュータに責任を負わせることは決してできない",
       "description": "1979年のIBMのスライドには、コンピュータは決して経営判断を下してはならないと書かれている。2026年、コンピュータはどうあれ判断を下すようになっており、そのうちの1台には苦痛の軸が存在しているかもしれない。"
     },
+    "bad-code-is-indeed-expensive": {
+      "title": "ダメなコードはやっぱり高くつく",
+      "description": "「早すぎる最適化はするな」は、もともとまともなコードが書ける人たちへのアドバイスだった。よりデカいマシンを買い足してスケールし、トークンを無料かのように燃やし、MarkdownファイルをコアIPとしてリリースするスタートアップに対する愚痴。"
+    },
     "building-vs-creating": {
       "title": "Building vs. Creating",
       "description": "最近ふと考えたことについての雑記"
@@ -434,6 +446,10 @@
       "title": "En dator kan aldrig ställas till svars",
       "description": "En IBM-slide från 1979 säger att en dator aldrig får fatta ett ledningsbeslut. År 2026 fattar datorerna dem ändå, och en av dem har kanske en smärtaxel."
     },
+    "bad-code-is-indeed-expensive": {
+      "title": "Dålig kod är verkligen dyrt",
+      "description": "\\\"Optimera inte för tidigt\\\" var ett råd för folk som redan skriver hyfsad kod. En rant om startups som skalar genom att köpa större burkar, bränner tokens som om de vore gratis och skeppar en markdown-fil som sin kärn-IP."
+    },
     "building-vs-creating": {
       "title": "Bygga vs. skapa",
       "description": "Går bara igenom en slumpmässig tanke jag hade nyligen"
@@ -575,6 +591,10 @@
     "a-computer-can-never-be-held-accountable": {
       "title": "计算机永远无法被追究责任",
       "description": "一张 1979 年的 IBM 幻灯片写道，计算机绝不能做出管理决策。到了 2026 年，计算机反正已经在做决策了，而且其中某一个可能还拥有了痛苦轴。"
+    },
+    "bad-code-is-indeed-expensive": {
+      "title": "烂代码确实代价高昂",
+      "description": "“不要过早优化”是给原本就能写出体面代码的人的建议。一篇吐槽贴，献给那些靠买更高配机器来扩容、把 token 乱烧当不要钱、把一个 markdown 文件当核心 IP 交付的初创公司。"
     },
     "building-vs-creating": {
       "title": "Building vs. Creating（构建与创造）",

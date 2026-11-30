@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" width="800" height="470" role="img" aria-labelledby="t d">
+  <title id="t">Design stamina</title>
+  <desc id="d">Cumulative features over time. The no-design line rises fast and then flattens; the good-design line starts slower and overtakes it at the design payoff line.</desc>
+  <rect width="800" height="470" rx="14" fill="#1a1a1a"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" fill="#f5f2eb">
+    <line x1="80" y1="370" x2="750" y2="370" stroke="#f5f2eb" stroke-opacity="0.45" stroke-width="2"/>
+    <line x1="80" y1="370" x2="80" y2="50" stroke="#f5f2eb" stroke-opacity="0.45" stroke-width="2"/>
+    <text x="750" y="400" font-size="20" text-anchor="end" fill-opacity="0.7">time</text>
+    <text x="44" y="210" font-size="19" text-anchor="middle" fill-opacity="0.7" transform="rotate(-90 44 210)">features shipped (cumulative)</text>
+
+    <line x1="530" y1="50" x2="530" y2="370" stroke="#f5f2eb" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="7 7"/>
+    <text x="520" y="72" font-size="20" fill-opacity="0.85" text-anchor="end">design payoff line</text>
+
+    <path d="M80,370 C200,235 400,195 740,170" fill="none" stroke="#6b8cae" stroke-width="5" stroke-linecap="round"/>
+    <path d="M80,370 C300,322 500,195 740,78" fill="none" stroke="#d4a03c" stroke-width="5" stroke-linecap="round"/>
+    <text x="746" y="200" font-size="21" font-weight="600" fill="#8fb0d2" text-anchor="end">no design</text>
+    <text x="740" y="60" font-size="21" font-weight="600" fill="#d4a03c" text-anchor="end">good design</text>
+
+    <text x="300" y="440" font-size="20" text-anchor="middle" fill-opacity="0.6">slop ships faster here</text>
+    <text x="640" y="440" font-size="20" text-anchor="middle" fill-opacity="0.6">and slower forever after</text>
+  </g>
+</svg>
