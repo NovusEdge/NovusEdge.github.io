@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { TLink } from './page-transition'
 import { blips } from '../lib/blips'
 import { useLocalePath } from '../i18n/use-locale-path'
+import { useHydrated } from '../lib/use-hydrated'
 
 // The lower bound is inclusive: posts published on consecutive days leave no
 // date strictly between them, so a blip sharing the older post's date would
@@ -71,6 +72,7 @@ export function InlineBlipCount({ count }: { count: number }) {
 // Floating pill — portaled to body, scroll-tied parallax like SideFlourish
 export function FloatingPill() {
   const ref = useRef<HTMLDivElement>(null)
+  const hydrated = useHydrated()
   const lp = useLocalePath()
 
   useEffect(() => {
@@ -100,8 +102,7 @@ export function FloatingPill() {
     }
   }, [])
 
-  if (blips.length === 0) return null
-  if (typeof document === 'undefined') return null
+  if (blips.length === 0 || !hydrated) return null
 
   return createPortal(
     <div ref={ref} className="group fixed right-6 top-1/3 z-50 hidden lg:block xl:right-10" aria-hidden>

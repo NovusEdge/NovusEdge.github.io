@@ -2,14 +2,15 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { animate, stagger, utils } from 'animejs'
 import { prefersReducedMotion } from '../lib/motion'
+import { useHydrated } from '../lib/use-hydrated'
 
 // Ambient decoration for the left margin of the blog pages (lg+ only, subtle).
 // anime.js variants to pick from; dev switcher lives on the page.
 export const SIDE_VARIANTS = ['Waveform', 'Scanline', 'Kana', 'Particles'] as const
 
 // ponytail: portal to body so page-enter transform doesn't break fixed positioning
+// Only rendered once hydrated (see SideFlourish), so document.body exists.
 function Rail({ children }: { children: ReactNode }) {
-  if (typeof document === 'undefined') return null // prerender has no portal target; mounts on the client
   return createPortal(
     <div className="fixed left-6 top-1/2 z-40 hidden -translate-y-1/2 lg:block xl:left-10" aria-hidden>
       {children}
@@ -151,6 +152,9 @@ const VARIANTS = [Waveform, Scanline, Kana, Particles]
 export function SideFlourish({ variant, heroGate }: { variant: number; heroGate?: boolean }) {
   const Flourish = VARIANTS[variant] ?? Waveform
   const gate = useRef<HTMLDivElement>(null)
+  // The flourishes animate their portal content from a mount effect, so they mount
+  // together with the portal after hydration rather than rendering an empty first pass.
+  const hydrated = useHydrated()
 
   useEffect(() => {
     if (!heroGate) return
@@ -164,27 +168,28 @@ export function SideFlourish({ variant, heroGate }: { variant: number; heroGate?
     return () => window.removeEventListener('scroll', onScroll)
   }, [heroGate])
 
-  if (!heroGate) return <Flourish key={variant} />
+  if (!heroGate) return hydrated ? <Flourish key={variant} /> : null
   return (
     <div ref={gate} style={{ opacity: 0 }}>
-      <Flourish key={variant} />
+      {hydrated && <Flourish key={variant} />}
     </div>
   )
 }
 
 // A short quote set vertically down a page margin (default right side), fading/drifting in.
 // Right-side companion to the Kana flourish; used on /research.
-export function MarginQuote({
-  lines,
-  translation,
-  cite,
-  side = 'right',
-}: {
+type MarginQuoteProps = {
   lines: string[]
   translation: string
   cite?: string
   side?: 'left' | 'right'
-}) {
+}
+
+export function MarginQuote(props: MarginQuoteProps) {
+  return useHydrated() ? <MarginQuoteRail {...props} /> : null
+}
+
+function MarginQuoteRail({ lines, translation, cite, side = 'right' }: MarginQuoteProps) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (prefersReducedMotion()) return
@@ -196,7 +201,6 @@ export function MarginQuote({
       ease: 'out(2)',
     })
   }, [])
-  if (typeof document === 'undefined') return null // prerender has no portal target; mounts on the client
   return createPortal(
     <div
       aria-hidden

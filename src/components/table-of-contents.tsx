@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown } from './icons'
+import { useHydrated } from '../lib/use-hydrated'
 
 type Heading = { id: string; text: string; level: number }
 
@@ -28,6 +29,7 @@ export function TableOfContents({ content, lang }: { content: string; lang?: str
   const headings = useMemo(() => extractHeadings(content), [content])
   const [active, setActive] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState(true)
+  const hydrated = useHydrated()
 
   // ponytail: single scroll listener for active heading
   useEffect(() => {
@@ -44,7 +46,7 @@ export function TableOfContents({ content, lang }: { content: string; lang?: str
     return () => window.removeEventListener('scroll', onScroll)
   }, [headings])
 
-  if (headings.length < 3 || typeof document === 'undefined') return null
+  if (headings.length < 3 || !hydrated) return null
 
   // ponytail: portal to body to escape any parent transforms breaking fixed positioning
   return createPortal(
