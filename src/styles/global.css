@@ -102,11 +102,15 @@
   --color-paper: #0066cc;
   --color-paper-deep: #004499;
 }
+/* Delays go to zero too: a staggered entrance with a `backwards` fill otherwise sits
+   hidden for its whole delay and then pops in. */
 .a11y-reduced-motion,
 .a11y-reduced-motion * {
   animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
 }
 /* GSAP writes inline opacity before a reveal tween. A reader who turns motion
    off mid-page would otherwise keep the hidden state forever. */
