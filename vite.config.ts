@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module'
 import { readdirSync, readFileSync } from 'node:fs'
+import { excludeDrafts, publishedSlugs } from './scripts/drafts.mjs'
 import { defineConfig } from 'vite'
 import { configDefaults } from 'vitest/config'
 import react from '@vitejs/plugin-react'
@@ -10,10 +11,8 @@ const require = createRequire(import.meta.url)
 
 const locales = JSON.parse(readFileSync('src/i18n/locales.json', 'utf8'))
 
-// Translations live in blog/translations/<code>/, so every .md here is a post.
-const blogSlugs = readdirSync('src/content/blog')
-  .filter((f) => f.endsWith('.md'))
-  .map((f) => f.replace(/\.md$/, ''))
+// A draft gets no route, so no prerendered page; scripts/drafts.mjs decides.
+const blogSlugs = publishedSlugs()
 
 // One .tsx per project page; types.ts and index.ts are the module's own files.
 const projectSlugs = readdirSync('src/routes/portfolio/content')
@@ -36,6 +35,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    excludeDrafts(),
     react(),
     tailwindcss(),
     vitePrerenderPlugin({

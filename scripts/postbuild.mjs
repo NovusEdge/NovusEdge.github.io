@@ -1,5 +1,6 @@
-import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, existsSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, existsSync, statSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { allSlugs, draftOnlyAssets, publishedSlugs } from './drafts.mjs'
 
 const ORIGIN = 'https://khimani.dev'
 const pageUrl = (route) => `${ORIGIN}${route === '/' ? '/' : `${route.replace(/\/+$/, '')}/`}`
@@ -16,19 +17,17 @@ function fm(raw) {
   return data
 }
 
-// Translations live in blog/translations/<code>/, so every .md here is a post.
-// Drafts drop out here for the same reason src/lib/posts.ts drops them: this
-// list feeds the redirect stubs, the RSS items and the sitemap, and an
-// unfinished post has no business in any of the three.
-const allPosts = readdirSync('src/content/blog')
-  .filter((f) => f.endsWith('.md'))
-  .map((f) => ({ slug: f.replace(/\.md$/, ''), ...fm(readFileSync(`src/content/blog/${f}`, 'utf8')) }))
-
-const draftPaths = new Set(allPosts.filter((p) => p.draft === 'true').map((p) => `/blog/${p.slug}`))
-
-const posts = allPosts
-  .filter((p) => !draftPaths.has(`/blog/${p.slug}`))
+// Drafts drop out here for the same reason the build leaves them out of the
+// bundle: this list feeds the redirect stubs, the RSS items and the sitemap.
+const posts = publishedSlugs()
+  .map((slug) => ({ slug, ...fm(readFileSync(`src/content/blog/${slug}.md`, 'utf8')) }))
   .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+
+const draftPaths = new Set(allSlugs().filter((s) => !posts.some((p) => p.slug === s)).map((s) => `/blog/${s}`))
+
+// public/ is copied whole, so a file only a draft refers to (its thumbnail, a
+// data file) has to be removed from dist.
+for (const asset of draftOnlyAssets()) rmSync(join(dist, asset), { force: true })
 
 // 1) 404.html for GitHub Pages
 cpSync(`${dist}/404/index.html`, `${dist}/404.html`)
@@ -104,9 +103,8 @@ function split(route) {
   return { locale: locales.find((l) => l.default), bare: route }
 }
 
-// vite.config builds the route list from the blog directory, so a draft still
-// gets prerendered and still serves the not-found page. Listing those URLs in
-// the sitemap would advertise pages that answer with nothing.
+// vite.config prerenders no draft route, so draftPaths only guards the sitemap
+// against a stale dist/ from an earlier build.
 const shippedRoutes = findPageDirs(dist)
   .filter((r) => !r.startsWith('/posts/') && !r.endsWith('/404'))
   .filter((r) => !draftPaths.has(split(r).bare))

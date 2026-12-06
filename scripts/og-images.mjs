@@ -3,7 +3,8 @@
 // Needs ffmpeg/ffprobe on PATH, which the CI runner lacks, so the cards are
 // committed. Rerun after adding a post or changing a thumbnail:
 //   node scripts/og-images.mjs
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { publishedSlugs } from './drafts.mjs'
 import { execFileSync } from 'node:child_process'
 
 const W = 1200
@@ -18,13 +19,7 @@ const MANIFEST = 'src/content/og-images.json'
 const thumbnails = JSON.parse(readFileSync('src/content/thumbnails.json', 'utf8'))
 const ANIMATED = /\.(mp4|webm|mov|gif)$/i
 
-const published = readdirSync('src/content/blog')
-  .filter((f) => f.endsWith('.md'))
-  .map((f) => f.slice(0, -3))
-  .filter((slug) => {
-    const head = readFileSync(`src/content/blog/${slug}.md`, 'utf8').split(/^---$/m)[1] ?? ''
-    return !/^draft:\s*true\s*$/m.test(head)
-  })
+const published = publishedSlugs()
 
 function probe(path) {
   const out = execFileSync('ffprobe', [

@@ -40,10 +40,11 @@ function parsePost(slug: string, raw: string, contentLocale = 'en'): Post {
   }
 }
 
-// Drafts list and open normally under `vite dev` and drop out of the build.
-// vite.config builds the route list from the directory either way, so a draft
-// still gets a prerendered URL, and getPost reads this filtered list, so that
-// URL serves the not-found page in production.
+// Drafts list and open normally under `vite dev`. In a build, the excludeDrafts
+// plugin (scripts/drafts.mjs) rewrites the two globs above so no draft file is
+// bundled, which is why the glob strings must stay literal. The filter below
+// is a safety net in production; getPost reads this list, so a draft's URL
+// serves the not-found page.
 export const posts: Post[] = Object.entries(files)
   .map(([path, raw]) => parsePost(path.split('/').pop()!.replace(/\.md$/, ''), raw))
   .filter((p) => !p.draft || import.meta.env.DEV)
