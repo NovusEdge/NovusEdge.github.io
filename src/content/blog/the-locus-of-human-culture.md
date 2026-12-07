@@ -1,5 +1,5 @@
 ---
-title: Can We Map Human Culture?
+title: The Locus of Human Culture
 date: 2026-12-07
 tags: [culture, history, essay]
 description: Placeholder. Culture keeps evolving out of itself, almost recursively, and a lot of it is lost along the way.
