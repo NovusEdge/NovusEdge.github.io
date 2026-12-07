@@ -15,7 +15,7 @@ const PHASE_STYLE: Record<Project['phase'], { label: string; class: string }> = 
   contributor: { label: 'contributor', class: 'border-violet-500/50 text-violet-600 dark:text-violet-400' },
 }
 
-function SiIcon({ path, className = '', style }: { path: string; className?: string; style?: CSSProperties }) {
+export function SiIcon({ path, className = '', style }: { path: string; className?: string; style?: CSSProperties }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={`fill-current ${className}`} style={style}>
       <path d={path} />

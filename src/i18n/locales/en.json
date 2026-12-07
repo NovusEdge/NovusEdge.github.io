@@ -155,6 +155,7 @@
   "portfolio.title": "Portfolio",
   "portfolio.sectionLabel": "portfolio",
   "portfolio.readMore": "read more",
+  "portfolio.builtWith": "built with",
   "portfolio.shelf.label": "{{count}} projects, one open at a time",
   "portfolio.shelf.pauseTour": "pause the tour",
   "portfolio.shelf.resumeTour": "resume the tour",
