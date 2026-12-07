@@ -7,7 +7,7 @@ export type Project = {
   stars?: number
   group: 'now' | 'shipped' | 'ice' | 'chaos' | 'oss'
   phase: 'building' | 'shipped' | 'on-ice' | 'chaos-era' | 'contributor'
-  kind: 'systems' | 'ai' | 'offsec' | 'contrib' | 'toys'
+  kind: 'agent infra' | 'claude code tools' | 'systems' | 'offsec' | 'contrib' | 'toys'
   featured?: boolean
   description: string
   tech: string[]
@@ -48,7 +48,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'now',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'agent infra',
     featured: true,
     description: 'Decision tracking for complex agent reasoning. Keep settled choices, rejected paths, and open questions available to later steps.',
     tech: ['Python', 'Agent tooling'],
@@ -81,7 +81,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'agent infra',
     featured: true,
     description:
       'Structured memory for AI agents, with evidence attached to claims and a graph that records how those claims change.',
@@ -117,7 +117,7 @@ export const projects: Project[] = [
     lang: 'TypeScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'agent infra',
     featured: true,
     description: 'A coding agent built on Pi, with local memory, scored context eviction, and records of failed attempts.',
     tech: ['TypeScript', 'Go', 'Pixi', 'npm', 'Docker'],
@@ -135,7 +135,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'agent infra',
     description:
       "The schema library behind Engrammic: the types and rules that turn an agent's observations into claims, facts, and beliefs.",
     tech: ['Python', 'pip'],
@@ -171,7 +171,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'ice',
     phase: 'on-ice',
-    kind: 'ai',
+    kind: 'agent infra',
     description:
       'An experimental network of earning agents that shared a fixed budget, where spawning a peer transferred part of an existing allocation. On ice.',
     tech: ['Python', 'Cedar', 'LiteLLM', 'Pydantic AI', 'SQLite', 'Stripe', 'MCP'],
@@ -186,7 +186,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'ice',
     phase: 'on-ice',
-    kind: 'ai',
+    kind: 'agent infra',
     description:
       'Closed-loop agency: measure what an agent’s action actually changed in the world and feed that back before the agent moves on. Paused, but an idea I want to come back to.',
     tech: ['Python', 'Agent tooling'],
@@ -201,7 +201,7 @@ export const projects: Project[] = [
     lang: 'TypeScript',
     group: 'now',
     phase: 'building',
-    kind: 'ai',
+    kind: 'agent infra',
     description:
       'An on-call COO for founders. You talk to it, and it briefs you, follows up, reschedules, replies and puts your calls through.',
     tech: ['TypeScript', 'Expo', 'Cloudflare Workers', 'Agent tooling'],
@@ -216,7 +216,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'now',
     phase: 'building',
-    kind: 'ai',
+    kind: 'agent infra',
     description:
       'Research on giving LLM agents a sense of time: when they are, how long their own work takes, and how much time passed between events.',
     tech: ['Python', 'PyTorch', 'LoRA', 'Qwen3.5'],
@@ -235,7 +235,7 @@ export const projects: Project[] = [
     lang: 'TypeScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'claude code tools',
     featured: true,
     description:
       'A mod for Claude Code: a side pane for changed files, subagents and context use, JSON theme packs, and a pixel pet named Clawd who acts out what Claude is doing.',
@@ -254,7 +254,7 @@ export const projects: Project[] = [
     lang: 'JavaScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'claude code tools',
     description:
       'Editing guidance for Claude Code plus a heuristic prose linter. Targeted edits that keep the meaning and the author’s voice.',
     tech: ['Claude Code', 'JavaScript', 'Python'],
@@ -269,7 +269,7 @@ export const projects: Project[] = [
     lang: 'TypeScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'claude code tools',
     description:
       'An A2A client for Claude Code. Claude hands tasks to non-Claude agents (ADK, AG2, LangGraph), keeps working, and picks up the results.',
     tech: ['TypeScript', 'Claude Code', 'A2A'],
@@ -287,7 +287,7 @@ export const projects: Project[] = [
     lang: 'JavaScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'claude code tools',
     description:
       'A Claude Code plugin that gives Claude-built artifacts one design language, with IBM Carbon and Apple looks, a page lint and a pre-publish checklist.',
     tech: ['Claude Code', 'JavaScript'],
@@ -302,7 +302,7 @@ export const projects: Project[] = [
     lang: 'JavaScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'claude code tools',
     description:
       'A sourced architecture and resilience reference for Claude Code, with a command that reviews a repo’s design docs and decision ledger.',
     tech: ['Claude Code', 'JavaScript'],
@@ -317,7 +317,7 @@ export const projects: Project[] = [
     lang: 'GDScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'toys',
     description:
       'A desktop pet cat that lives on your screen - wanders, naps, chases your cursor, and comments on what your machine is doing via LLM. Bring your own spritesheet.',
     tech: ['Godot', 'Python', 'Go', 'LLM'],
@@ -332,7 +332,7 @@ export const projects: Project[] = [
     lang: 'JavaScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'claude code tools',
     description:
       'Keeps coding agents from adding duplicated code. Warns when a turn copies code that already exists, and sweeps for functions that reinvent the standard library.',
     tech: ['Claude Code', 'Codex', 'JavaScript', 'jscpd'],
@@ -347,7 +347,7 @@ export const projects: Project[] = [
     lang: 'Go',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'ai',
+    kind: 'claude code tools',
     description:
       'Runs Claude Code sessions on Linear issues. Label an issue, assign it to yourself, and a host picks it up, works in its own worktree and opens a draft PR.',
     tech: ['Go', 'Python', 'Claude Code', 'Linear', 'Tailscale'],
