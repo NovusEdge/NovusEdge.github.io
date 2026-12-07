@@ -8,6 +8,9 @@ import { prefersReducedMotion } from '../../lib/motion'
 import type { Project } from '../../content/projects'
 import { PROJECT_PAGES } from './content'
 import { Flock } from './flocc-flock'
+import { PixelSprite } from '../../components/pet/pixel-sprite'
+import type { Sprite } from '../../lib/pet/sprite'
+import clawdJson from './clawd.json'
 import SundialDial from './sundial-dial'
 import './sundial.css'
 import './folo.css'
@@ -200,16 +203,9 @@ const PACKS = [
 const PACK_SECONDS = 3.8
 const TABS = ['Changes', 'Diff', 'Agents', 'Plan & context', 'Music']
 
-function Clawd() {
-  return (
-    <svg viewBox="0 0 15 12" shapeRendering="crispEdges" role="img" aria-label="Clawd">
-      <path fill="#d77757" d="M0 1h15v1H0zM2 2h11v6H2zM3 9h1v2H3zM5 9h1v2H5zM9 9h1v2H9zM11 9h1v2h-1z" />
-      <path fill="#f0a383" d="M0 0h2v1H0zM13 0h2v1h-2zM3 0h9v1H3z" />
-      <path fill="#b0573c" d="M12 2h1v6h-1zM3 8h9v1H3z" />
-      <path fill="#1a1a1a" d="M4 2h1v2H4zM10 2h1v2h-1z" />
-    </svg>
-  )
-}
+// glowup's own Clawd clips, copied from hooks/sprites/clawd.ts in the glowup repo; one clip per status step.
+const clawd = clawdJson as Sprite
+const CLAWD_CLIPS = ['working', 'fail', 'done']
 
 function GlowupScene({ playing }: SceneProps) {
   const root = useRef<HTMLDivElement>(null)
@@ -249,7 +245,7 @@ function GlowupScene({ playing }: SceneProps) {
         </div>
         <div className="pf-gl-pet">
           <em>{step === 1 ? 'ouch, 1 failed' : ''}</em>
-          <Clawd />
+          <PixelSprite sprite={clawd} clip={CLAWD_CLIPS[step]} scale={8} playing={playing && !prefersReducedMotion()} />
         </div>
       </div>
       <p className="pf-gl-pack">pack <b>{look.name}</b> · {look.note}</p>
