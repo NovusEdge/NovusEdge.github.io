@@ -7,6 +7,7 @@ import { prefersReducedMotion } from '../../lib/motion'
 import { useLocalePath } from '../../i18n/use-locale-path'
 import StackEditorial from './editorial'
 import StackGraph from './graph'
+import { ArrowRight } from '../../components/icons'
 
 // two views of the same stack; click the page edge to slide between them
 const VIEWS = ['editorial', 'graph'] as const
@@ -115,6 +116,18 @@ function EdgeZone({ side, label, onClick }: { side: 'left' | 'right'; label: Vie
         }}
       />
       <canvas ref={canvasRef} className="pointer-events-none relative h-full w-full" />
+      {/* The fireflies alone read as decoration, so a tab names where the edge goes. */}
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute top-1/2 flex -translate-y-1/2 flex-col items-center gap-3 border border-gold/45 bg-charcoal/80 px-2.5 py-4 text-gold shadow-[0_0_24px_rgba(212,160,60,0.18)] backdrop-blur transition-all duration-300 group-hover:border-gold group-hover:bg-gold group-hover:text-charcoal group-hover:shadow-[0_0_36px_rgba(212,160,60,0.45)] group-focus-visible:border-gold ${
+          left ? 'left-4 group-hover:left-5' : 'right-4 group-hover:right-5'
+        }`}
+      >
+        <ArrowRight className={`h-4 w-4 transition-transform duration-300 ${left ? 'rotate-180 group-hover:-translate-x-0.5' : 'group-hover:translate-x-0.5'}`} />
+        <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.3em] [writing-mode:vertical-rl]">
+          {t(VIEW_LABEL_KEY[label])}
+        </span>
+      </span>
     </button>
   )
 }
