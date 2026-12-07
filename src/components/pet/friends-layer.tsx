@@ -20,19 +20,20 @@ import { StoatRoamer } from './stoat-roamer'
 // both JSON files infer tuples (stoatSlot, standAt) as number[]
 const ME = meJson as unknown as Sprite
 const STOAT = stoatJson as unknown as Sprite
-export const STOAT_SCALE = 2
 const NARROW = '(max-width: 639px)'
 const NEAR_RADIUS = 200
 const SCROLL_SETTLE = 600
 const SCROLL_GO_EVERY = 8000
 
-const stoatRoom = () => Math.max(0, Math.floor(viewportWidth() / STOAT_SCALE) - STOAT.w)
+// desk, persona corner and roaming stoat share one pixel scale, so the stoat shrinks with them on phones
+const pixelScale = () => (window.matchMedia(NARROW).matches ? 1 : 2)
+const stoatRoom = () => Math.max(0, Math.floor(viewportWidth() / pixelScale()) - STOAT.w)
 
 function useDeskScale() {
-  const [scale, setScale] = useState(() => (window.matchMedia(NARROW).matches ? 1 : 2))
+  const [scale, setScale] = useState(pixelScale)
   useEffect(() => {
     const mq = window.matchMedia(NARROW)
-    const on = () => setScale(mq.matches ? 1 : 2)
+    const on = () => setScale(pixelScale())
     mq.addEventListener('change', on)
     return () => mq.removeEventListener('change', on)
   }, [])
@@ -61,7 +62,7 @@ function Friends({ reduced }: { reduced: boolean }) {
     const { side, desked, deskScale } = latest.current
     if (!desked) return null
     const [sx, , sw] = ME.animations.desk.stoatSlot!
-    return Math.floor(deskX(side, sx, sw, deskScale, viewportWidth()) / STOAT_SCALE)
+    return Math.floor(deskX(side, sx, sw, deskScale, viewportWidth()) / deskScale)
   }
   const meRoom = () => Math.floor((viewportWidth() - DESK_LEFT) / latest.current.deskScale) - ME.w
 
@@ -73,9 +74,9 @@ function Friends({ reduced }: { reduced: boolean }) {
     const input = () => petNow({ type: 'input' })
     const move = (e: PointerEvent) => {
       input()
-      const p = latest.current.pet
-      const cx = (p.x + STOAT.w / 2) * STOAT_SCALE
-      const cy = window.innerHeight - (STOAT.h / 2) * STOAT_SCALE
+      const { pet: p, deskScale: s } = latest.current
+      const cx = (p.x + STOAT.w / 2) * s
+      const cy = window.innerHeight - (STOAT.h / 2) * s
       if (Math.hypot(e.clientX - cx, e.clientY - cy) < NEAR_RADIUS) petNow({ type: 'near', dir: e.clientX < cx ? -1 : 1 })
     }
     let settle: ReturnType<typeof setTimeout> | undefined
@@ -118,7 +119,7 @@ function Friends({ reduced }: { reduced: boolean }) {
   useEffect(() => {
     if (me.mode === 'sitting') petNow({ type: 'unfollow' })
     if (me.mode !== 'walking' || me.target === null) return
-    petNow({ type: 'follow', target: Math.floor(deskX(side, me.target, ME.w, deskScale, viewportWidth()) / STOAT_SCALE), roll: Math.random() })
+    petNow({ type: 'follow', target: Math.floor(deskX(side, me.target, ME.w, deskScale, viewportWidth()) / deskScale), roll: Math.random() })
   }, [me.mode])
 
   const spot = stoatSpot(pet.mode, claimed)
@@ -131,7 +132,7 @@ function Friends({ reduced }: { reduced: boolean }) {
           <PersonaCorner key={persona} me={ME} {...PERSONA_CLIPS[persona as keyof typeof PERSONA_CLIPS]} scale={deskScale} reduced={reduced} onOpen={openPetPanel} />
         )}
       </div>
-      {spot === 'floor' && <StoatRoamer sprite={STOAT} state={pet} send={petNow} coat={coat} scale={STOAT_SCALE} />}
+      {spot === 'floor' && <StoatRoamer sprite={STOAT} state={pet} send={petNow} coat={coat} scale={deskScale} />}
     </>
   )
 }
