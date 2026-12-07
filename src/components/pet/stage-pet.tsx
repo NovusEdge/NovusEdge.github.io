@@ -9,7 +9,7 @@ import { PixelSprite } from './pixel-sprite'
 // start the fetch with the entry chunk so the sprite is usually there by first paint
 if (typeof window !== 'undefined') void loadStoat()
 
-export function StagePet({ clip, scale = 3, className }: { clip: string; scale?: number; className?: string }) {
+export function StagePet({ clip, scale = 3, className, flip, onEnd }: { clip: string; scale?: number; className?: string; flip?: boolean; onEnd?: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
@@ -32,7 +32,7 @@ export function StagePet({ clip, scale = 3, className }: { clip: string; scale?:
   if (mounted && !prefs.on) return null
   return (
     <div ref={ref} className={className} style={{ width: STOAT_SIZE.w * scale, height: STOAT_SIZE.h * scale }}>
-      {show && sprite && <PixelSprite sprite={sprite} clip={clip} variant={stoatCoat(new Date())} scale={scale} playing={!prefersReducedMotion()} />}
+      {show && sprite && <PixelSprite sprite={sprite} clip={clip} variant={stoatCoat(new Date())} scale={scale} flip={flip} playing={!prefersReducedMotion()} onEnd={onEnd} />}
     </div>
   )
 }

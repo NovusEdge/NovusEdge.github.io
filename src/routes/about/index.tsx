@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Meta } from '../../lib/meta'
 import { Rule, SectionNumber, JPLabel, RegMarks } from '../../components/motifs'
@@ -8,6 +8,7 @@ import DecryptedText from '../../components/react-bits/DecryptedText'
 import { projects, type Project } from '../../content/projects'
 import { revealCards } from '../../lib/reveals'
 import { useLocalePath } from '../../i18n/use-locale-path'
+import { StagePet } from '../../components/pet/stage-pet'
 
 const building = projects.filter((p) => p.phase === 'building')
 
@@ -31,7 +32,66 @@ const PRINCIPLE_KEYS = [
   'about.principles.5',
 ]
 
-const NOW_UPDATED = '2026-11'
+// Asleep in the corner. The pointer wakes it (the wake clip is the transition) and it sits up while you stay.
+// Stroking it back and forth, clicking or pressing Enter is petting: it plays its happy clip and hearts float up.
+// When you leave it curls round for a moment before going back to sleep.
+const STROKE_PX = 90
+
+function NappingStoat() {
+  const { t } = useTranslation()
+  const [clip, setClip] = useState('sleep')
+  const [hearts, setHearts] = useState<{ id: number; x: number }[]>([])
+  const settle = useRef<number | undefined>(undefined)
+  const stroke = useRef({ lastX: 0, travelled: 0 })
+  const nextHeart = useRef(0)
+  useEffect(() => () => window.clearTimeout(settle.current), [])
+
+  const wake = (e: PointerEvent<HTMLButtonElement>) => {
+    window.clearTimeout(settle.current)
+    stroke.current = { lastX: e.clientX, travelled: 0 }
+    setClip((c) => (c === 'sleep' || c === 'curl' ? 'wake' : c))
+  }
+  const doze = () => {
+    window.clearTimeout(settle.current)
+    setClip('curl')
+    settle.current = window.setTimeout(() => setClip('sleep'), 1400)
+  }
+  const pet = () => {
+    setClip('happy')
+    const id = nextHeart.current++
+    setHearts((h) => [...h, { id, x: 25 + Math.random() * 50 }])
+    window.setTimeout(() => setHearts((h) => h.filter((heart) => heart.id !== id)), 1300)
+  }
+  const strokeMove = (e: PointerEvent<HTMLButtonElement>) => {
+    const s = stroke.current
+    s.travelled += Math.abs(e.clientX - s.lastX)
+    s.lastX = e.clientX
+    if (s.travelled < STROKE_PX) return
+    s.travelled = 0
+    pet()
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label={t('about.petStoat')}
+      className="relative mt-auto self-end rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold max-md:hidden"
+      onPointerEnter={wake}
+      onPointerMove={strokeMove}
+      onPointerLeave={doze}
+      onClick={pet}
+    >
+      <StagePet clip={clip} scale={9} flip onEnd={() => setClip((c) => (c === 'wake' || c === 'happy' ? 'sit' : c))} />
+      {hearts.map((h) => (
+        <svg key={h.id} viewBox="0 0 7 6" shapeRendering="crispEdges" aria-hidden className="about-heart" style={{ left: `${h.x}%` }}>
+          <path fill="#e2566f" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" />
+        </svg>
+      ))}
+    </button>
+  )
+}
+
+const BIO_LINK = 'text-charcoal underline decoration-gold/50 underline-offset-4 transition-colors hover:text-gold dark:text-bone'
 
 const OSS = [
   { org: 'Microsoft', project: 'DeepSpeed', whatI18n: 'about.oss.deepspeed', prs: 'https://github.com/deepspeedai/DeepSpeed/pulls?q=author%3ANovusEdge' },
@@ -146,7 +206,7 @@ export default function AboutPage() {
   return (
     <>
       <Meta title={`${t('about.title')} · NovusEdge`} description="Aliasgar Khimani (NovusEdge), a founding-style engineer in Finland who takes agent systems from research idea to shipped product: docket, folo, sundial, and open-source Claude Code tools." />
-      <section ref={scope} className="relative mx-auto max-w-4xl px-6 pb-24 pt-36">
+      <section ref={scope} className="relative mx-auto max-w-6xl px-6 pb-24 pt-36 lg:px-10">
 
         {/* 00 - Header */}
         <div className="flex flex-col gap-6">
@@ -172,20 +232,44 @@ export default function AboutPage() {
             <p>
               <Trans i18nKey="about.bio.intro" components={{ strong: <strong className="text-charcoal dark:text-bone" /> }} />
             </p>
-            <p>{t('about.bio.building')}</p>
-            <p>{t('about.bio.shipping')}</p>
+            <p>{t('about.bio.projects')}</p>
+            <p>
+              <Trans i18nKey="about.bio.fork" components={{ thm: <a href="https://tryhackme.com/p/NovusEdge" className={BIO_LINK} /> }} />
+            </p>
+            <p>{t('about.bio.finland')}</p>
+            <p>
+              <Trans
+                i18nKey="about.bio.building"
+                components={{
+                  docket: <TLink to={lp('/portfolio/docket')} className={BIO_LINK} />,
+                  folo: <TLink to={lp('/portfolio/folo')} className={BIO_LINK} />,
+                  sundial: <TLink to={lp('/portfolio/sundial')} className={BIO_LINK} />,
+                }}
+              />
+            </p>
+            <p>
+              <Trans
+                i18nKey="about.bio.shipping"
+                components={{
+                  glowup: <a href="https://glowup.khimani.dev/" className={BIO_LINK} />,
+                  drygate: <a href="https://github.com/NovusEdge/drygate" className={BIO_LINK} />,
+                  curt: <a href="https://github.com/NovusEdge/curt" className={BIO_LINK} />,
+                }}
+              />
+            </p>
             <p>
               <Trans
                 i18nKey="about.bio.research"
                 components={{ papers: <TLink to={lp('/research')} className="italic text-charcoal hover:text-gold dark:text-bone" /> }}
               />
             </p>
-            <p>{t('about.bio.engrammic')}</p>
-            <p>{t('about.bio.background')}</p>
           </div>
 
           {/* Photo carousel */}
-          <PhotoCarousel />
+          <div className="flex flex-col">
+            <PhotoCarousel />
+            <NappingStoat />
+          </div>
         </div>
 
         {/* Dossier strip */}
@@ -212,13 +296,6 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
-        </div>
-
-        {/* Now status */}
-        <div data-card className="mt-6 flex items-baseline gap-3 font-mono text-sm">
-          <span className="rounded bg-gold/10 px-2 py-1 text-gold">{t('about.now')}</span>
-          <span className="text-charcoal/70 dark:text-bone/70">{t('about.nowText')}</span>
-          <span className="text-charcoal/30 dark:text-bone/30">({NOW_UPDATED})</span>
         </div>
 
         {/* 03 - Building Now */}
@@ -291,22 +368,21 @@ export default function AboutPage() {
         </div>
 
         {/* 05 - CTA */}
-        <div data-card className="mt-20 rounded border border-gold/30 bg-gold/5 p-6">
-          <p className="text-lg text-charcoal/80 dark:text-bone/80">
-            {t('about.cta')}
-          </p>
-          <a
-            href="#footer"
-            onClick={(e) => {
-              e.preventDefault()
-              document.querySelector('footer')?.scrollIntoView({ behavior: 'smooth' })
-            }}
-            className="mt-4 inline-flex items-center gap-2 font-mono text-sm text-gold transition-colors hover:text-gold/80"
-          >
+        <a
+          data-card
+          href="#footer"
+          onClick={(e) => {
+            e.preventDefault()
+            document.querySelector('footer')?.scrollIntoView({ behavior: 'smooth' })
+          }}
+          className="group mt-20 flex items-center justify-between gap-6 rounded border border-gold/30 bg-gold/5 p-6 transition-colors hover:border-gold/70 hover:bg-gold/10"
+        >
+          <span className="text-lg text-charcoal/80 dark:text-bone/80">{t('about.cta')}</span>
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-gold/50 px-4 py-2 font-mono text-sm text-gold transition-colors group-hover:bg-gold group-hover:text-charcoal">
             @
-            <ArrowRight className="h-4 w-4" />
-          </a>
-        </div>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </a>
       </section>
     </>
   )
