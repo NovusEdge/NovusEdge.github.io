@@ -349,13 +349,9 @@
 .pf-gl-hearts { display: block; margin-top: 10px; font-size: 18px; letter-spacing: .2em; color: var(--acc); }
 .pf-gl-pet { display: grid; justify-items: center; gap: 10px; }
 .pf-gl-pet em { min-height: 1.4em; font-style: normal; color: var(--ink); }
-.pf-gl-pet svg { width: clamp(132px, 30cqh, 180px); height: auto; }
-[data-step='1'] .pf-gl-pet svg { animation: pf-shake .4s ease 2; }
-[data-step='2'] .pf-gl-pet svg { animation: pf-hop .5s cubic-bezier(.3, 0, .4, 1) 2; }
+.pf-gl-pet canvas { width: clamp(192px, 42cqh, 264px) !important; height: auto !important; image-rendering: pixelated; }
 .pf-gl-pack { font-size: 13px; color: var(--mut); }
 .pf-gl-pack b { color: var(--ink); }
-@keyframes pf-shake { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
-@keyframes pf-hop { 50% { translate: 0 -12px; } }
 @container cover (max-width: 599px) {
   .pf-gl { gap: 9px; font-size: 12px; }
   .pf-gl-tabs { gap: 2px 12px; font-size: 12px; }
@@ -365,7 +361,7 @@
   .pf-gl-action { font-size: 17px; }
   .pf-gl-hearts { margin-top: 6px; font-size: 13px; }
   .pf-gl-pet { gap: 4px; }
-  .pf-gl-pet svg { width: 92px; }
+  .pf-gl-pet canvas { width: 144px !important; }
   .pf-gl-pack { font-size: 12px; }
 }
 
@@ -428,7 +424,7 @@
 .pf-kind-chip:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 .pf-entry:focus-visible { outline: 2px solid var(--color-gold); outline-offset: -2px; }
 
-.pf-peek { position: relative; padding: 24px 26px; border: 1px solid rgba(245, 242, 235, .12); background: rgba(36, 36, 36, .55); }
+.pf-peek { position: relative; padding: 32px 36px; border: 1px solid rgba(245, 242, 235, .12); background: rgba(36, 36, 36, .55); }
 
 /* A row opens on its first tap below the board's breakpoint. The script tweens grid-template-rows on .pf-expand,
    so the padding sits on the innermost element, where the collapsed track clips it. */
@@ -451,6 +447,6 @@
   /* Japanese and Chinese may break a line between any two characters, which splits a word when a header wraps.
      These headers break at a space, which is why the Japanese "agent infra" entry has one, and anywhere only if that still does not fit. */
   :is(:lang(ja), :lang(zh)) .pf-kind-head { word-break: keep-all; overflow-wrap: anywhere; }
-  /* min-height holds three lines of description, so the page under the strip does not move as names are hovered. */
-  .pf-peek { display: grid; grid-template-columns: minmax(220px, auto) minmax(0, 1fr) minmax(0, 17rem); column-gap: clamp(24px, 3vw, 44px); align-items: start; min-height: 128px; margin-top: 28px; }
+  /* min-height holds four lines of description, so the page under the strip does not move as names are hovered. */
+  .pf-peek { display: grid; grid-template-columns: minmax(260px, auto) minmax(0, 1fr) minmax(0, 19rem); column-gap: clamp(28px, 3.4vw, 52px); align-items: start; min-height: 190px; margin-top: 28px; }
 }

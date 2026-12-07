@@ -110,23 +110,23 @@ function Peek({ p }: { p: Project }) {
     // Preview only: a link in here could not be reached without crossing other rows, and each of those would replace it.
     <aside className="pf-peek max-lg:hidden" aria-hidden="true">
       <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold">
+        <p className="font-mono text-[13px] uppercase tracking-[0.18em] text-gold">
           {t(PHASE_LABEL[p.phase])} · {p.year}{p.lang && ` · ${p.lang}`}
         </p>
-        <h3 className="mt-3 flex items-baseline gap-3 whitespace-nowrap font-display text-3xl font-black leading-none">
+        <h3 className="mt-3 flex items-baseline gap-3 whitespace-nowrap font-display text-[44px] font-black leading-none">
           {p.title}
-          {p.jp && <span lang="ja" className="text-lg font-normal text-bone/30">{p.jp}</span>}
+          {p.jp && <span lang="ja" className="text-2xl font-normal text-bone/45">{p.jp}</span>}
           {p.slug in COVERS && <i className="pf-swatch" data-slug={p.slug} />}
         </h3>
       </div>
-      <p className="line-clamp-3 text-[15px] leading-relaxed text-bone/70" lang={copyLang}>{p.description}</p>
+      <p className="line-clamp-4 text-[18px] leading-[1.6] text-bone/85" lang={copyLang}>{p.description}</p>
       <div>
         <ul className="flex flex-wrap gap-1.5">
           {p.tech.slice(0, 6).map((tech) => (
-            <li key={tech} className="border border-bone/20 px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-bone/70">{tech}</li>
+            <li key={tech} className="border border-bone/20 px-2.5 py-1 font-mono text-[13px] font-medium uppercase tracking-wider text-bone/80">{tech}</li>
           ))}
         </ul>
-        {opens && <p className="mt-3 flex items-center gap-1.5 font-mono text-[11px] tracking-[0.1em] text-bone/45">{opens}</p>}
+        {opens && <p className="mt-4 flex items-center gap-1.5 font-mono text-[13px] tracking-[0.08em] text-bone/65">{opens}</p>}
       </div>
       <i className="pf-crop left-0 top-0 border-l border-t" />
       <i className="pf-crop bottom-0 right-0 border-b border-r" />
