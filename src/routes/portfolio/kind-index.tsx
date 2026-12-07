@@ -89,6 +89,7 @@ function Expansion({ p, isOpen }: { p: Project; isOpen: boolean }) {
       <div>
         <div className="border-b border-bone/10 pb-4 pl-[17px] pt-3">
           <p className="text-sm leading-relaxed text-bone/65" lang={copyLang}>{p.description}</p>
+          <TechChips tech={p.tech} className="mt-3" />
           {(hasPage(p.slug) || p.links[0]) && (
             <ProjectLink
               p={p}
@@ -108,6 +109,22 @@ function brandOnDark(hex: string) {
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
   return luminance < 0.18 ? 'var(--color-bone)' : `#${hex}`
+}
+
+function TechChips({ tech, className = '' }: { tech: string[]; className?: string }) {
+  return (
+    <ul className={`flex flex-wrap gap-2 ${className}`}>
+      {tech.map((name) => {
+        const icon = techRef(name).icon
+        return (
+          <li key={name} className="pf-tech" style={icon ? { ['--brand' as string]: brandOnDark(icon.hex) } : undefined}>
+            {icon && <SiIcon path={icon.path} className="h-[18px] w-[18px] shrink-0" />}
+            {name}
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 function Peek({ p }: { p: Project }) {
@@ -132,19 +149,7 @@ function Peek({ p }: { p: Project }) {
       <p className="line-clamp-5 text-[18px] leading-[1.6] text-bone/85" lang={copyLang}>{p.description}</p>
       <div>
         <p className="mb-3 font-mono text-[12px] uppercase tracking-[0.18em] text-bone/55">{t('portfolio.builtWith')}</p>
-        <ul className="flex flex-wrap gap-2.5">
-          {p.tech.map((tech) => {
-            const icon = techRef(tech).icon
-            return (
-              <li key={tech} className="pf-tech" style={icon ? { ['--brand' as string]: brandOnDark(icon.hex) } : undefined}>
-                {icon
-                  ? <SiIcon path={icon.path} className="h-7 w-7" />
-                  : <span className="font-mono text-[15px] font-semibold uppercase">{tech.slice(0, 2)}</span>}
-                <span className="pf-tech-tag">{tech}</span>
-              </li>
-            )
-          })}
-        </ul>
+        <TechChips tech={p.tech} />
       </div>
       <i className="pf-crop left-0 top-0 border-l border-t" />
       <i className="pf-crop bottom-0 right-0 border-b border-r" />

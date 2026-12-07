@@ -425,12 +425,9 @@
 .pf-entry:focus-visible { outline: 2px solid var(--color-gold); outline-offset: -2px; }
 
 .pf-peek { position: relative; padding: 40px 44px; border: 1px solid rgba(245, 242, 235, .12); background: rgba(36, 36, 36, .55); }
-/* Tech marks in their brand colour; the name shows on hover, above the tile. */
-.pf-tech { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid rgba(245, 242, 235, .14); background: color-mix(in srgb, var(--brand, var(--color-bone)) 9%, transparent); color: var(--brand, rgba(245, 242, 235, .8)); transition: border-color .2s ease, background-color .2s ease, translate .2s ease; }
-.pf-tech:hover { translate: 0 -2px; border-color: color-mix(in srgb, var(--brand, var(--color-bone)) 70%, transparent); background: color-mix(in srgb, var(--brand, var(--color-bone)) 18%, transparent); }
-.pf-tech-tag { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 4px; padding: 5px 9px; white-space: nowrap; font: 500 13px/1 var(--font-mono); letter-spacing: .04em; color: var(--color-charcoal); background: var(--color-bone); opacity: 0; pointer-events: none; transition: opacity .15s ease, translate .15s ease; z-index: 2; }
-.pf-tech:hover .pf-tech-tag { opacity: 1; translate: -50% 0; }
-@media (prefers-reduced-motion: reduce) { .pf-tech, .pf-tech-tag { transition: none; } .pf-tech:hover { translate: none; } }
+/* Tech as chips: the mark in its brand colour beside the name, so nothing waits on a hover. */
+.pf-tech { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid color-mix(in srgb, var(--brand, var(--color-bone)) 35%, transparent); background: color-mix(in srgb, var(--brand, var(--color-bone)) 8%, transparent); font: 500 13px/1 var(--font-mono); letter-spacing: .03em; color: rgba(245, 242, 235, .88); }
+.pf-tech svg { color: var(--brand, var(--color-bone)); }
 
 /* A row opens on its first tap below the board's breakpoint. The script tweens grid-template-rows on .pf-expand,
    so the padding sits on the innermost element, where the collapsed track clips it. */
