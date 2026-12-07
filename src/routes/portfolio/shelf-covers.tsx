@@ -1,0 +1,377 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { CornerDownRight } from 'lucide-react'
+import { prefersReducedMotion } from '../../lib/motion'
+import type { Project } from '../../content/projects'
+import { PROJECT_PAGES } from './content'
+import { Flock } from './flocc-flock'
+import SundialDial from './sundial-dial'
+import './sundial.css'
+import './folo.css'
+
+type SceneProps = { playing: boolean }
+
+export type Cover = {
+  /* wide: headline across the top, blurb and links beside the scene.
+     tall: the scene is a full-height column on the right (a phone, a dial).
+     band: the scene runs the full width between the headline and the links. */
+  layout: 'wide' | 'tall' | 'band'
+  /* The detail page's own headline, in the reader's language. Its second part goes in a span, which the stylesheet colours and may break onto its own line. */
+  head: (t: TFunction) => ReactNode
+  blurb: (p: Project) => ReactNode
+  Scene: (props: SceneProps) => ReactNode
+  /* The detail page's background per theme, so the sheet that grows out of the
+     leaf lands on the colour the page is about to paint. */
+  page?: { dark: string; light: string }
+}
+
+/* Each scene's markup at rest is its finished state, which is also what reduced
+   motion shows. `build` returns the callback that puts that state back. */
+function useLoop(playing: boolean, build: (loop: gsap.core.Timeline) => () => void, scope?: RefObject<HTMLElement | null>) {
+  useGSAP(() => {
+    if (!playing || prefersReducedMotion()) return
+    return build(gsap.timeline({ repeat: -1 }))
+  }, { scope, dependencies: [playing], revertOnUpdate: true })
+}
+
+function DocketScene({ playing }: SceneProps) {
+  const { t } = useTranslation()
+  const [stage, setStage] = useState(2)
+  useLoop(playing, (loop) => {
+    loop.call(setStage, [0], 0).call(setStage, [1], 2.2).call(setStage, [2], 4.4).set({}, {}, 8.6)
+    return () => setStage(2)
+  })
+  const decided = stage > 0
+  const explore = t('portfolio.scene.docket.explore')
+  return (
+    <div className="pf-dk" data-stage={stage}>
+      <div className="pf-dk-task">
+        <span className="pf-label">{t('portfolio.scene.docket.task')}</span>
+        <p>{t('portfolio.scene.docket.taskText')}</p>
+      </div>
+      <ul className="pf-dk-tree">
+        <li data-state={decided ? 'out' : undefined}>
+          <i /><b>{decided ? '×' : '·'}</b><span>{t('portfolio.scene.docket.fixed')}</span><small>{decided ? t('portfolio.scene.docket.ruledOut') : explore}</small>
+        </li>
+        <li data-state={decided ? 'settled' : undefined}>
+          <i /><b>{decided ? <CornerDownRight aria-hidden="true" /> : '·'}</b><span>{t('portfolio.scene.docket.refundable')}</span><small>{decided ? t('portfolio.scene.docket.settled') : explore}</small>
+          <p className="pf-dk-next"><em>{t('portfolio.scene.docket.nextStep')}</em>{t('portfolio.scene.docket.nextText')}</p>
+        </li>
+        <li>
+          <i /><b>?</b><span>{t('portfolio.scene.docket.dates')}</span><small>{decided ? t('portfolio.scene.docket.open') : explore}</small>
+        </li>
+      </ul>
+      <div className="pf-dk-record">
+        <span className="pf-label">{t(decided ? 'portfolio.scene.docket.carried' : 'portfolio.scene.docket.before')}</span>
+        <p>{t(decided ? 'portfolio.scene.docket.carriedText' : 'portfolio.scene.docket.beforeText')}</p>
+      </div>
+    </div>
+  )
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+function useSeconds(playing: boolean) {
+  const [seconds, setSeconds] = useState(0)
+  useEffect(() => {
+    if (!playing) return
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000)
+    return () => clearInterval(id)
+  }, [playing])
+  return seconds
+}
+
+function FoloScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement>(null)
+  const [calling, setCalling] = useState(false)
+  const seconds = useSeconds(playing)
+
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    // 1.06 is the smallest scale at which the phone's 11.5px status bar reaches 12px; 292 is the phone's width with its ring.
+    const fit = new ResizeObserver(([entry]) => el.style.setProperty('--s', String(Math.min(1.06, entry.contentRect.width / 292))))
+    fit.observe(el)
+    return () => fit.disconnect()
+  }, [])
+
+  useLoop(playing, (loop) => {
+    const rise = { opacity: 0, y: 10, duration: 0.5, stagger: 0.22, ease: 'power2.out' }
+    loop
+      .call(setCalling, [false], 0)
+      .from('.pf-fo-morning > *, .pf-fo-morning li', { ...rise }, 0.3)
+      .call(setCalling, [true], 5)
+      .from('.pf-fo-calling > *', { ...rise }, 5.3)
+      .fromTo('.fo-answer i', { scale: 1 }, { scale: 1.12, duration: 0.45, repeat: 5, yoyo: true, ease: 'sine.inOut' }, 6.2)
+      .set({}, {}, 9.6)
+    return () => setCalling(false)
+  }, box)
+
+  return (
+    // The phone shows folo's own screens, which are English, so its text is not in the catalogs.
+    <div ref={box} className="fo pf-fo" aria-hidden="true">
+      <div className="fo-phone">
+        <div className="fo-screen">
+          <i className="fo-isl" />
+          <div className="fo-sb"><span>{calling ? '09:58' : '07:30'}</span><span>folo</span></div>
+          <div className={`fo-scene fo-fade pf-fo-morning${calling ? '' : ' is-on'}`}>
+            <div className="fo-call">
+              <div className="fo-av">f</div>
+              <div className="fo-name">folo</div>
+              <div className="fo-sub"><i className="fo-dot" /> 00:{pad(14 + (seconds % 45))} · morning call</div>
+            </div>
+            <p className="fo-say">Three things today. Sana at ten is the one that matters.</p>
+            <ul className="fo-list">
+              <li><span>10:00</span> Sana · pilot call</li>
+              <li><span>14:00</span> Leah · 1:1</li>
+              <li><span>17:00</span> Investor update goes out</li>
+            </ul>
+          </div>
+          <div className={`fo-scene fo-fade pf-fo-calling${calling ? ' is-on' : ''}`}>
+            <div className="fo-call">
+              <div className="fo-av">f</div>
+              <div className="fo-name">folo</div>
+              <div className="fo-sub"><i className="fo-dot" /> calling · 2 min before Sana</div>
+            </div>
+            <p className="fo-say">This one matters. Pick up.</p>
+            <p className="fo-note">Open with the start date.</p>
+            <div className="fo-answer">
+              <i><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg></i>
+              Answer
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// The four turns of the detail page's strip, as fractions of its 09:00 to 23:00 axis.
+const TURNS = [[9, 12], [9, 13], [9, 53], [22, 41]].map(([h, m]) => ((h * 60 + m - 540) / 840) * 100)
+
+function SundialScene({ playing }: SceneProps) {
+  const { t } = useTranslation()
+  const [flush, setFlush] = useState(false)
+  const seconds = useSeconds(playing)
+  useLoop(playing, (loop) => {
+    loop.call(setFlush, [false], 0).call(setFlush, [true], 3).set({}, {}, 6.4)
+    return () => setFlush(false)
+  })
+  return (
+    <div className="pf-sd" data-flush={flush || undefined}>
+      <div className="pf-sd-dial"><SundialDial /></div>
+      <p className="pf-sd-clock">
+        {t('portfolio.scene.sundial.here', { time: `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}` })}
+        <small>{t('portfolio.scene.sundial.note')}</small>
+      </p>
+      <div className="pf-sd-strip" aria-hidden="true">
+        <span>{t(flush ? 'portfolio.scene.sundial.seen' : 'portfolio.scene.sundial.happened')}</span>
+        <div className="pf-sd-axis">
+          <em>{t('portfolio.scene.sundial.gap')}</em>
+          {TURNS.map((x, i) => <b key={i} style={{ '--x': `${x}%`, '--i': i } as CSSProperties} />)}
+        </div>
+        <p className="pf-sd-times"><time>09:12</time><time>22:41</time></p>
+      </div>
+    </div>
+  )
+}
+
+function FloccScene() {
+  return (
+    <figure className="pf-fl">
+      <div className="pf-fl-sky"><Flock /></div>
+      <figcaption aria-hidden="true">FIG. 1</figcaption>
+    </figure>
+  )
+}
+
+// The pane below is glowup's own interface, which is English, so its labels are not in the catalogs.
+// Names, notes and colours as glowup ships them in installer/internal/packs/packs.json.
+// One exception: crt's dim green (#1f9944) is 4.45:1 on its background, so the muted text here is mixed a little toward the pack's text colour to clear 4.5:1.
+const PACKS = [
+  { name: 'arcade', note: 'neon on deep purple', g: '#1a0b33', ink: '#f0e6ff', mut: '#9b86c9', acc: '#ff3ec8', line: '#ff3ec8', bold: true },
+  { name: 'classic', note: 'stock Claude Code', g: '#1f1f24', ink: '#e4e4e7', mut: '#8b8b94', acc: '#d77757', line: '#3a3a42', bold: false },
+  { name: 'crt', note: 'green phosphor', g: '#040a05', ink: '#33ff66', mut: 'color-mix(in srgb, #1f9944 82%, #33ff66)', acc: '#8dffb0', line: '#1f9944', bold: true },
+  { name: 'cozy', note: 'warm pastels', g: '#2a2220', ink: '#f5e6d3', mut: '#b0997f', acc: '#f4a6b8', line: '#8a6f64', bold: false },
+]
+const PACK_SECONDS = 3.8
+const TABS = ['Changes', 'Diff', 'Agents', 'Plan & context', 'Music']
+
+function Clawd() {
+  return (
+    <svg viewBox="0 0 15 12" shapeRendering="crispEdges" role="img" aria-label="Clawd">
+      <path fill="#d77757" d="M0 1h15v1H0zM2 2h11v6H2zM3 9h1v2H3zM5 9h1v2H5zM9 9h1v2H9zM11 9h1v2h-1z" />
+      <path fill="#f0a383" d="M0 0h2v1H0zM13 0h2v1h-2zM3 0h9v1H3z" />
+      <path fill="#b0573c" d="M12 2h1v6h-1zM3 8h9v1H3z" />
+      <path fill="#1a1a1a" d="M4 2h1v2H4zM10 2h1v2h-1z" />
+    </svg>
+  )
+}
+
+function GlowupScene({ playing }: SceneProps) {
+  const root = useRef<HTMLDivElement>(null)
+  const [pack, setPack] = useState(0)
+  const [step, setStep] = useState(2)
+  const look = PACKS[pack]
+
+  useLoop(playing, (loop) => {
+    PACKS.forEach((_, i) => {
+      const at = i * PACK_SECONDS
+      loop.call(setPack, [i], at).call(setStep, [0], at).call(setStep, [1], at + 1.2).call(setStep, [2], at + 2.4)
+    })
+    loop.set({}, {}, PACKS.length * PACK_SECONDS)
+    return () => { setPack(0); setStep(2) }
+  })
+
+  // A pack restyles everything it touches, so its colours go on the leaf and reach the spine and the copy as well.
+  useEffect(() => {
+    const leaf = root.current?.closest<HTMLElement>('.pf-leaf')
+    if (!leaf) return
+    for (const key of ['g', 'ink', 'mut', 'acc', 'line'] as const) leaf.style.setProperty(`--${key}`, look[key])
+  }, [look])
+
+  return (
+    <div ref={root} className="pf-gl" data-step={step} data-bold={look.bold || undefined} aria-hidden="true">
+      <div className="pf-gl-tabs">
+        {TABS.map((tab) => <span key={tab} data-on={tab === 'Plan & context' || undefined}>{tab}</span>)}
+      </div>
+      <div className="pf-gl-box">
+        <span className="pf-gl-legend">context</span>
+        <div className="pf-gl-bar"><i style={{ transform: `scaleX(${[0.36, 0.49, 0.62][step]})` }} /><b>┊</b></div>
+      </div>
+      <div className="pf-gl-box pf-gl-status">
+        <div>
+          <span className="pf-gl-action">{['Editing', '1 test failed', look.name === 'arcade' ? 'LEVEL UP' : 'Done'][step]}</span>
+          <span className="pf-gl-hearts">{step === 0 ? '♥♥♥♥♥' : '♥♥♥♥♡'}</span>
+        </div>
+        <div className="pf-gl-pet">
+          <em>{step === 1 ? 'ouch, 1 failed' : ''}</em>
+          <Clawd />
+        </div>
+      </div>
+      <p className="pf-gl-pack">pack <b>{look.name}</b> · {look.note}</p>
+    </div>
+  )
+}
+
+// Lines from the veil page's hero. `keep` is the fragment that survives every pass.
+// They stand for an agent's own English context and are erased word by word at the spaces, so they stay as written in every locale.
+const RESIDUE = [
+  { text: 'the constraint you explained last week is the one that matters', keep: 'you explained' },
+  { text: 'retry with a fresh token first, the 401 is not the real error' },
+  { text: 'the summariser kept the imports and dropped the constraint', keep: 'dropped the constraint' },
+  { text: 'pnpm workspace, so the lockfile lives at the root' },
+  { text: 'attempt four failed the same way attempt two failed', keep: 'failed the same way' },
+  { text: 'that migration already ran on staging on the 4th' },
+  { text: 'keep the CLI local-first, nothing leaves the machine', keep: 'nothing leaves' },
+  { text: 'the flake is the clock, not the assertion' },
+  { text: 'goal: ship a memory layer with no model in the path', keep: 'a memory layer' },
+]
+const REST_DECAY = 0.6
+
+// Deterministic, so a word is erased at the same point in every pass.
+function threshold(word: string, i: number) {
+  let h = i * 2654435761
+  for (let k = 0; k < word.length; k++) h = (h ^ word.charCodeAt(k)) * 16777619
+  return ((h >>> 0) % 1000) / 1000
+}
+
+function Words({ text, seed }: { text: string; seed: number }) {
+  return text.split(' ').filter(Boolean).map((word, i) => <i key={i} data-t={threshold(word, i + seed)}>{word}</i>)
+}
+
+function VeilScene({ playing }: SceneProps) {
+  const root = useRef<HTMLDivElement>(null)
+
+  useGSAP(() => {
+    const words = gsap.utils.toArray<HTMLElement>('i', root.current)
+    const erase = (decay: number) => words.forEach((word) => {
+      const t = Number(word.dataset.t)
+      word.classList.toggle('is-gone', decay > t)
+      word.classList.toggle('is-faded', decay > t - 0.28)
+    })
+    erase(REST_DECAY)
+    if (!playing || prefersReducedMotion()) return
+    const pass = { decay: REST_DECAY }
+    const update = () => erase(pass.decay)
+    const recall = () => ({ decay: 0, duration: 0.9, ease: 'power2.inOut', onUpdate: update })
+    gsap.to(pass, recall())
+    gsap.timeline({ repeat: -1, repeatDelay: 0.8, delay: 1.6 })
+      .fromTo(pass, { decay: 0 }, { decay: 0.95, duration: 6, ease: 'none', onUpdate: update })
+      .to(pass, recall(), '+=1.4')
+  }, { scope: root, dependencies: [playing], revertOnUpdate: true })
+
+  return (
+    <div ref={root} className="pf-vl" aria-hidden="true">
+      {RESIDUE.map((line, n) => {
+        const at = line.keep ? line.text.indexOf(line.keep) : -1
+        return (
+          <p key={n} style={{ paddingLeft: `${((n * 5) % 7) * 3}%` }}>
+            {line.keep ? (
+              <>
+                <Words text={line.text.slice(0, at)} seed={n * 3} />
+                <u>{line.keep}</u>
+                <Words text={line.text.slice(at + line.keep.length)} seed={n * 3 + 41} />
+              </>
+            ) : (
+              <Words text={line.text} seed={n * 3} />
+            )}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
+
+const lede = (p: Project) => PROJECT_PAGES[p.slug]?.lede ?? p.description
+
+const twoPart = (slug: string) => (t: TFunction) => <>{t(`portfolio.cover.${slug}.head`)}<span>{t(`portfolio.cover.${slug}.headEnd`)}</span></>
+
+// The shelf shows these in this order.
+export const COVERS: Record<string, Cover> = {
+  docket: {
+    layout: 'wide',
+    head: twoPart('docket'),
+    blurb: lede,
+    Scene: DocketScene,
+    page: { dark: '#1a1a1a', light: '#f5f2eb' },
+  },
+  folo: {
+    layout: 'tall',
+    head: twoPart('folo'),
+    blurb: (p) => p.description,
+    Scene: FoloScene,
+    page: { dark: '#f2eee5', light: '#f2eee5' },
+  },
+  sundial: {
+    layout: 'tall',
+    head: twoPart('sundial'),
+    blurb: (p) => p.description,
+    Scene: SundialScene,
+    page: { dark: '#14161f', light: '#f3ead6' },
+  },
+  flocc: {
+    layout: 'wide',
+    head: twoPart('flocc'),
+    blurb: lede,
+    Scene: FloccScene,
+    page: { dark: '#163a63', light: '#f3efe4' },
+  },
+  glowup: {
+    layout: 'wide',
+    head: (t) => <>glowup<span>{t('portfolio.cover.glowup.headEnd')}</span></>,
+    // The description opens "A mod for Claude Code:", which the headline already says.
+    blurb: (p) => p.description.slice(p.description.indexOf(': ') + 2),
+    Scene: GlowupScene,
+  },
+  veil: {
+    layout: 'band',
+    head: () => <>Veil<span lang="ja">帳</span></>,
+    blurb: lede,
+    Scene: VeilScene,
+    page: { dark: '#1a1a1a', light: '#1a1a1a' },
+  },
+}
