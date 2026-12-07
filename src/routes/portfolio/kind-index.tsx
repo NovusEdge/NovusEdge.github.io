@@ -11,6 +11,8 @@ import { hasPage } from './content'
 import { prefersReducedMotion } from '../../lib/motion'
 import { useLocalePath } from '../../i18n/use-locale-path'
 import { useLocale } from '../../i18n/context'
+import { techRef } from '../../lib/tech-icons'
+import { SiIcon } from '../../components/project-header'
 import { COVERS } from './shelf-covers'
 import { ARROW, OutArrow, PHASE_LABEL, flagships } from './shelf'
 
@@ -63,7 +65,7 @@ function Entry({ p, expanded }: { p: Project; expanded?: boolean }) {
     <ProjectLink
       p={p}
       expanded={expanded}
-      className="pf-entry group grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-baseline gap-x-2.5 border-b border-bone/10 py-2 transition-colors hover:bg-bone/[0.04] md:py-2.5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:py-[5px]"
+      className="pf-entry group grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-baseline gap-x-2.5 border-b border-bone/10 py-2 transition-colors hover:bg-bone/[0.04] md:py-2.5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:py-[9px]"
     >
       <i aria-hidden="true" className="pf-mark self-center" data-phase={p.phase} />
       <span className="pf-entry-name flex min-w-0 items-baseline gap-2 font-display text-[17px] font-black text-bone transition-colors group-hover:text-gold group-focus-visible:text-gold lg:text-[15px]">
@@ -101,6 +103,13 @@ function Expansion({ p, isOpen }: { p: Project; isOpen: boolean }) {
   )
 }
 
+// Several brand marks are black or near-black (Rust, MCP, Expo) and vanish on the charcoal strip, so those draw in bone.
+function brandOnDark(hex: string) {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return luminance < 0.18 ? 'var(--color-bone)' : `#${hex}`
+}
+
 function Peek({ p }: { p: Project }) {
   const { t } = useTranslation()
   const lp = useLocalePath()
@@ -109,7 +118,7 @@ function Peek({ p }: { p: Project }) {
   return (
     // Preview only: a link in here could not be reached without crossing other rows, and each of those would replace it.
     <aside className="pf-peek max-lg:hidden" aria-hidden="true">
-      <div>
+      <div className="flex h-full flex-col">
         <p className="font-mono text-[13px] uppercase tracking-[0.18em] text-gold">
           {t(PHASE_LABEL[p.phase])} · {p.year}{p.lang && ` · ${p.lang}`}
         </p>
@@ -118,15 +127,24 @@ function Peek({ p }: { p: Project }) {
           {p.jp && <span lang="ja" className="text-2xl font-normal text-bone/45">{p.jp}</span>}
           {p.slug in COVERS && <i className="pf-swatch" data-slug={p.slug} />}
         </h3>
+        {opens && <p className="mt-auto flex items-center gap-1.5 pt-6 font-mono text-[13px] tracking-[0.08em] text-bone/65">{opens}</p>}
       </div>
-      <p className="line-clamp-4 text-[18px] leading-[1.6] text-bone/85" lang={copyLang}>{p.description}</p>
+      <p className="line-clamp-5 text-[18px] leading-[1.6] text-bone/85" lang={copyLang}>{p.description}</p>
       <div>
-        <ul className="flex flex-wrap gap-1.5">
-          {p.tech.slice(0, 6).map((tech) => (
-            <li key={tech} className="border border-bone/20 px-2.5 py-1 font-mono text-[13px] font-medium uppercase tracking-wider text-bone/80">{tech}</li>
-          ))}
+        <p className="mb-3 font-mono text-[12px] uppercase tracking-[0.18em] text-bone/55">{t('portfolio.builtWith')}</p>
+        <ul className="flex flex-wrap gap-2.5">
+          {p.tech.map((tech) => {
+            const icon = techRef(tech).icon
+            return (
+              <li key={tech} className="pf-tech" style={icon ? { ['--brand' as string]: brandOnDark(icon.hex) } : undefined}>
+                {icon
+                  ? <SiIcon path={icon.path} className="h-7 w-7" />
+                  : <span className="font-mono text-[15px] font-semibold uppercase">{tech.slice(0, 2)}</span>}
+                <span className="pf-tech-tag">{tech}</span>
+              </li>
+            )
+          })}
         </ul>
-        {opens && <p className="mt-4 flex items-center gap-1.5 font-mono text-[13px] tracking-[0.08em] text-bone/65">{opens}</p>}
       </div>
       <i className="pf-crop left-0 top-0 border-l border-t" />
       <i className="pf-crop bottom-0 right-0 border-b border-r" />
@@ -142,6 +160,14 @@ export function KindIndex() {
   const root = useRef<HTMLElement>(null)
   const [kind, setKind] = useState<Kind>(KINDS[0][0])
   const [peeked, setPeeked] = useState(KINDS[0][1][0])
+  // The strip sits under the board, so the pointer crosses other rows on its way to the tech icons.
+  // A row has to hold the pointer briefly before it replaces the preview, so passing over one does not.
+  const peekTimer = useRef<number | undefined>(undefined)
+  const cancelPeek = () => window.clearTimeout(peekTimer.current)
+  const peekSoon = (p: Project) => {
+    cancelPeek()
+    peekTimer.current = window.setTimeout(() => setPeeked(p), 90)
+  }
   const [expanded, setExpanded] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const cascadedKind = useRef<Kind | null>(null)
@@ -266,7 +292,8 @@ export function KindIndex() {
                 <li
                   key={p.slug}
                   data-open={expanded === p.slug || undefined}
-                  onPointerEnter={() => setPeeked(p)}
+                  onPointerEnter={() => peekSoon(p)}
+                  onPointerLeave={cancelPeek}
                   onFocus={() => setPeeked(p)}
                   onClickCapture={(e) => expandBeforeFollowing(e, p.slug)}
                   className={`transition-opacity duration-300 ${isLit(p) ? '' : 'opacity-20'}`}

@@ -13,6 +13,20 @@ import {
   siGooglecloud,
   siStripe,
   siGooglegemini,
+  siNodedotjs,
+  siLinear,
+  siCloudflareworkers,
+  siExpo,
+  siNpm,
+  siZsh,
+  siSqlite,
+  siDocker,
+  siPytorch,
+  siTailscale,
+  siEspressif,
+  siModelcontextprotocol,
+  siQwen,
+  siGnometerminal,
 } from 'simple-icons'
 import { STACK, type Icon } from '../routes/stack/data'
 
@@ -44,6 +58,21 @@ const extraIcons: Record<string, Icon> = {
   stripe: siStripe,
   gemini: siGooglegemini,
   claude: siClaude,
+  node: siNodedotjs,
+  'node.js': siNodedotjs,
+  linear: siLinear,
+  'cloudflare workers': siCloudflareworkers,
+  expo: siExpo,
+  npm: siNpm,
+  zsh: siZsh,
+  sqlite: siSqlite,
+  docker: siDocker,
+  pytorch: siPytorch,
+  tailscale: siTailscale,
+  esp32: siEspressif,
+  mcp: siModelcontextprotocol,
+  'qwen3.5': siQwen,
+  tui: siGnometerminal,
 }
 
 // A tag with no entry here renders as plain text. Add one when the target

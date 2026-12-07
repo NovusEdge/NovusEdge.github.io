@@ -258,6 +258,7 @@
   "portfolio.phase.onIce": "休止中",
   "portfolio.phase.shipped": "リリース済み",
   "portfolio.readMore": "続きを読む",
+  "portfolio.builtWith": "使用技術",
   "portfolio.scene.docket.before": "まだ何も決めていない",
   "portfolio.scene.docket.beforeText": "決める前に検討する。",
   "portfolio.scene.docket.carried": "引き継ぐ内容",
