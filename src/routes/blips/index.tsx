@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, animate, motion, useMotionValue, useTransform, type Transition } from 'framer-motion'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { Dithering } from '@paper-design/shaders-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -107,26 +108,6 @@ function useTimelineMotion(scope: RefObject<HTMLElement | null>) {
   )
 }
 
-function useOutsideClick(
-  ref: React.RefObject<HTMLElement | null>,
-  callback: (event: MouseEvent | TouchEvent) => void,
-) {
-  useEffect(() => {
-    const listener = (event: MouseEvent | TouchEvent) => {
-      if (!ref.current || ref.current.contains(event.target as Node)) {
-        return
-      }
-      callback(event)
-    }
-    document.addEventListener('mousedown', listener)
-    document.addEventListener('touchstart', listener)
-    return () => {
-      document.removeEventListener('mousedown', listener)
-      document.removeEventListener('touchstart', listener)
-    }
-  }, [ref, callback])
-}
-
 const VIDEO_EXTENSIONS = ['mp4', 'webm', 'mov']
 
 function isVideo(filename: string) {
@@ -134,95 +115,399 @@ function isVideo(filename: string) {
   return VIDEO_EXTENSIONS.includes(ext)
 }
 
-function ExpandedCard({
-  blip,
-  onClose,
-}: {
-  blip: Blip
-  onClose: () => void
-}) {
-  const { t } = useTranslation()
-  const ref = useRef<HTMLDivElement>(null)
+// One entry per displayable file across the whole page, in the order the
+// timeline reads top to bottom. Text-only blips contribute nothing.
+type MediaItem = { blipIndex: number; file: string; src: string; position: number; count: number }
 
-  useOutsideClick(ref, onClose)
+const mediaItems: MediaItem[] = blips.flatMap((blip, blipIndex) => {
+  const files = (blip.media ?? []).flatMap((file) => {
+    const src = getBlipMediaUrl(file)
+    return src ? [{ file, src }] : []
+  })
+  return files.map((f, position) => ({ blipIndex, ...f, position, count: files.length }))
+})
+
+const firstItemOfBlip = (blipIndex: number) => mediaItems.findIndex((m) => m.blipIndex === blipIndex)
+
+// The indices into mediaItems that each blip owns, one array per blip with media.
+const blipRuns: number[][] = []
+mediaItems.forEach((item, i) => {
+  if (item.position === 0) blipRuns.push([i])
+  else blipRuns[blipRuns.length - 1].push(i)
+})
+
+const SWIPE_PX = 60
+const CLOSE_PX = 110
+// A downward drag fades the viewer toward the page over this distance.
+const PULL_RANGE_PX = 320
+
+// The curve global.css uses for the site's own transitions.
+const EASE_OUT: [number, number, number, number] = [0.25, 1, 0.5, 1]
+const INSTANT = { duration: 0 }
+
+type SlideMove = { dir: number; crossesBlip: boolean; instant: boolean }
+
+// Photos of one blip pan past like a strip. A different blip is a different
+// card: the old one drops back and the new one comes forward.
+const slideVariants = {
+  enter: ({ dir, crossesBlip }: SlideMove) =>
+    crossesBlip ? { x: dir * 48, scale: 0.94, opacity: 0 } : { x: dir * window.innerWidth, scale: 1, opacity: 1 },
+  center: ({ crossesBlip, instant }: SlideMove) => ({
+    x: 0,
+    scale: 1,
+    opacity: 1,
+    transition: instant ? INSTANT : { duration: 0.55, ease: EASE_OUT, delay: crossesBlip ? 0.1 : 0 },
+  }),
+  exit: ({ dir, crossesBlip, instant }: SlideMove) => ({
+    ...(crossesBlip ? { x: dir * -48, scale: 0.94, opacity: 0 } : { x: dir * -window.innerWidth, scale: 1, opacity: 1 }),
+    // A slide on its way out must not catch the next swipe: its handlers still
+    // hold the index it was rendered with, and a drag would cancel its exit.
+    pointerEvents: 'none',
+    transition: instant ? INSTANT : { duration: crossesBlip ? 0.22 : 0.55, ease: EASE_OUT },
+  }),
+}
+
+function ViewerMedia({ item, className }: { item: MediaItem; className: string }) {
+  if (!isVideo(item.file)) return <img src={item.src} alt="" draggable={false} className={className} />
+  return (
+    <video
+      // autoPlay alone left this video paused when it mounted inside the viewer, while the timeline copy played
+      ref={(el) => {
+        if (!el) return
+        el.muted = true
+        el.play().catch(() => {})
+      }}
+      src={item.src}
+      autoPlay
+      loop
+      muted
+      playsInline
+      draggable={false}
+      className={className}
+    />
+  )
+}
+
+// Every media item on the page as a tick, grouped by blip. The ticks share the
+// width while they fit; past that they keep a minimum width and the rail
+// scrolls to keep the current one centred.
+function PositionRail({ index, instant }: { index: number; instant: boolean }) {
+  const rail = useRef<HTMLDivElement>(null)
+  const hasScrolled = useRef(false)
+  const currentBlip = mediaItems[index].blipIndex
 
   useEffect(() => {
-    ref.current?.focus()
+    const el = rail.current
+    const tick = el?.querySelector<HTMLElement>('[data-current]')
+    if (!el || !tick) return
+    const left = tick.offsetLeft - (el.clientWidth - tick.offsetWidth) / 2
+    el.scrollTo({ left, behavior: instant || !hasScrolled.current ? 'instant' : 'smooth' })
+    hasScrolled.current = true
+  }, [index, instant])
+
+  return (
+    // py leaves room for the current tick, which is scaled to twice the height.
+    <div ref={rail} aria-hidden className="relative flex gap-1.5 overflow-hidden py-1">
+      {blipRuns.map((run) => (
+        <span key={run[0]} className="flex gap-0.5" style={{ flex: `${run.length} 0 ${(run.length - 1) * 2}px` }}>
+          {run.map((i) => {
+            const tone =
+              i === index ? 'scale-y-[2] bg-gold' : mediaItems[i].blipIndex === currentBlip ? 'bg-bone/80' : 'bg-bone/20'
+            return (
+              <span
+                key={i}
+                data-current={i === index || undefined}
+                className={`h-0.5 min-w-[3px] flex-1 transition duration-300 motion-reduce:transition-none ${tone}`}
+              />
+            )
+          })}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+const twoDigits = (n: number) => String(n).padStart(2, '0')
+
+// Mouse pointers get the whole side strip as the target. On touch the strip
+// would swallow swipes that start near an edge, so only the chevron takes
+// taps there, and at phone width the buttons stay for screen readers alone.
+// The focus ring moves to the chevron: global.css draws its unlayered
+// :focus-visible ring round the whole strip unless the utility is important.
+const navZone =
+  'group pointer-events-auto absolute bottom-[var(--band)] top-16 flex w-[max(3.5rem,12%)] max-w-36 cursor-pointer items-center outline-none! disabled:pointer-events-none pointer-coarse:pointer-events-none max-sm:pointer-coarse:sr-only'
+const navChip =
+  'pointer-events-auto flex h-12 w-12 items-center justify-center text-bone/75 outline-offset-[3px] outline-gold transition duration-300 ease-out motion-reduce:transition-none group-hover:bg-charcoal/60 group-hover:text-gold group-focus-visible:bg-charcoal/60 group-focus-visible:text-gold group-focus-visible:outline-2 group-disabled:opacity-0 pointer-coarse:bg-charcoal/55 pointer-coarse:text-bone'
+
+function MediaViewer({ startIndex, onClose }: { startIndex: number; onClose: (blipIndex: number) => void }) {
+  const { t } = useTranslation()
+  const dialog = useRef<HTMLDivElement>(null)
+  const [index, setIndex] = useState(startIndex)
+  const reduced = prefersReducedMotion()
+  const [move, setMove] = useState<SlideMove>({ dir: 1, crossesBlip: false, instant: reduced })
+  const [hasNavigated, setHasNavigated] = useState(false)
+
+  const item = mediaItems[index]
+  const blip = blips[item.blipIndex]
+
+  const pull = useMotionValue(0)
+  const veilOpacity = useTransform(pull, [0, PULL_RANGE_PX], [1, 0.35])
+  const chromeOpacity = useTransform(pull, [0, CLOSE_PX], [1, 0])
+  const pullScale = useTransform(pull, [0, PULL_RANGE_PX], [1, 0.88])
+
+  const go = (step: number) => {
+    const next = index + step
+    if (next < 0 || next >= mediaItems.length) return
+    setMove({ dir: step, crossesBlip: mediaItems[next].blipIndex !== item.blipIndex, instant: reduced })
+    setIndex(next)
+    setHasNavigated(true)
+    // At either end the button just pressed turns disabled. The browser then
+    // drops focus to <body>, where Esc and the arrows no longer reach onKeyDown.
+    if (next === 0 || next === mediaItems.length - 1) dialog.current?.focus({ preventScroll: true })
+  }
+  const close = () => onClose(item.blipIndex)
+
+  useEffect(() => {
+    dialog.current?.focus({ preventScroll: true })
+  }, [])
+
+  // The dialog is the whole viewport, so the page behind must not scroll under a wheel or keyboard.
+  useEffect(() => {
+    const root = document.documentElement
+    const previous = root.style.overflow
+    root.style.overflow = 'hidden'
+    return () => {
+      root.style.overflow = previous
+    }
   }, [])
 
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+    for (const neighbour of [mediaItems[index - 1], mediaItems[index + 1]]) {
+      if (neighbour && !isVideo(neighbour.file)) new Image().src = neighbour.src
     }
-    document.addEventListener('keydown', handleEscape)
-    return () => document.removeEventListener('keydown', handleEscape)
-  }, [onClose])
+  }, [index])
 
-  // Portalled out of .page-enter: its transform would make this fixed overlay
-  // page-tall, centring the dialog mid-page where focus() scrolls to it.
+  // Focus trap: Tab cycles through the viewer's own controls.
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') close()
+    else if (e.key === 'ArrowLeft') go(-1)
+    else if (e.key === 'ArrowRight') go(1)
+    else if (e.key === 'Tab') {
+      const focusable = dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled])')
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+  }
+
+  type DragInfo = { offset: { x: number; y: number }; velocity: { x: number; y: number } }
+  const isVerticalDrag = ({ offset }: DragInfo) => Math.abs(offset.y) > Math.abs(offset.x)
+
+  const onDrag = (_: unknown, info: DragInfo) => pull.set(isVerticalDrag(info) ? Math.max(0, info.offset.y) : 0)
+
+  const onDragEnd = (_: unknown, info: DragInfo) => {
+    const { offset, velocity } = info
+    if (isVerticalDrag(info)) {
+      if (offset.y > CLOSE_PX || velocity.y > 600) return close()
+    } else {
+      const travel = offset.x + velocity.x * 0.15
+      if (travel < -SWIPE_PX) go(1)
+      else if (travel > SWIPE_PX) go(-1)
+    }
+    animate(pull, 0, reduced ? INSTANT : { duration: 0.25, ease: EASE_OUT })
+  }
+
+  const timed = (transition: Transition) => (reduced ? INSTANT : transition)
+
+  // The card's shared layout id rides on a blip's first item only; any other item just fades.
+  const layoutId = item.position === 0 ? `blip-${blip.date}-${item.file}` : undefined
+  // Only the slide the viewer opens on grows out of its card. A slide reached
+  // by navigating keeps the id for the zoom back on close, but its card sits
+  // somewhere behind the viewer, so the morph from it is cut to nothing.
+  const layoutTransition = hasNavigated ? INSTANT : timed({ duration: 0.5, ease: EASE_OUT })
+
+  // Portalled out of .page-enter: its transform would make this fixed overlay page-tall.
   return createPortal(
     <motion.div
+      ref={dialog}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('blips.expandedLabel')}
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/80 p-4 backdrop-blur-sm dark:bg-black/80"
+      transition={timed({ duration: 0.25 })}
+      className="fixed inset-0 z-[60] overflow-hidden outline-none [--band:9.5rem] sm:[--band:5.75rem]"
     >
-      <motion.div
-        ref={ref}
-        layoutId={`blip-${blip.date}-${blip.media?.[0]}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('blips.expandedLabel')}
-        tabIndex={-1}
-        className="relative max-h-[85vh] w-full max-w-2xl overflow-auto bg-bone p-6 shadow-2xl outline-none dark:bg-charcoal"
-      >
-        {blip.media?.map((file) => {
-          const src = getBlipMediaUrl(file)
-          if (!src) return null
-          return (
-            <div key={file} className="mb-4 overflow-hidden">
-              {isVideo(file) ? (
-                <video
-                  src={src}
-                  controls
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="mx-auto block max-h-[60vh] w-auto max-w-full rounded"
-                />
-              ) : (
-                <img src={src} alt="" className="mx-auto block max-h-[60vh] w-auto max-w-full rounded" />
-              )}
-            </div>
-          )
-        })}
+      <p className="sr-only" aria-live="polite">
+        {t('blips.position', { current: index + 1, total: mediaItems.length, date: blip.date })}
+      </p>
 
-        <time
-          dateTime={blip.date}
-          className="font-mono text-xs uppercase tracking-[0.15em] text-gold"
+      <motion.div aria-hidden style={{ opacity: veilOpacity }} className="absolute inset-0 bg-charcoal dark:bg-black">
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={index}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={timed({ duration: 0.7, ease: 'easeOut' })}
+            className="absolute inset-0"
+          >
+            {/* Drawn at a tenth of the viewport and scaled up: the blur covers a
+                hundredth of the pixels, which keeps it cheap under a playing video. */}
+            <ViewerMedia
+              item={item}
+              className="absolute left-1/2 top-1/2 h-[10%] w-[10%] -translate-x-1/2 -translate-y-1/2 scale-[12] object-cover blur-[8px] brightness-[0.4] saturate-[0.8]"
+            />
+          </motion.div>
+        </AnimatePresence>
+        <div className="absolute inset-0 opacity-[0.14] mix-blend-overlay" style={{ backgroundImage: DITHER_NOISE }} />
+        <div className="absolute inset-x-0 bottom-0 h-[calc(var(--band)+7rem)] bg-gradient-to-t from-charcoal/90 via-charcoal/50 to-transparent dark:from-black/90 dark:via-black/50" />
+      </motion.div>
+
+      {/* The slide spans the whole viewport so a swipe can start on the caption
+          band too; its padding is what keeps the picture clear of the band. */}
+      <AnimatePresence initial={false} custom={move}>
+        <motion.div
+          key={index}
+          layoutId={layoutId}
+          custom={move}
+          variants={slideVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ layout: layoutTransition }}
+          drag
+          dragDirectionLock
+          dragSnapToOrigin
+          dragElastic={0.5}
+          dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
+          onDrag={onDrag}
+          onDragEnd={onDragEnd}
+          className="absolute inset-0 touch-none pb-[var(--band)] pointer-fine:cursor-grab pointer-fine:active:cursor-grabbing sm:px-20 sm:pt-6"
         >
-          {blip.date}
-        </time>
+          <motion.div style={{ scale: pullScale }} className="h-full sm:pb-3">
+            <ViewerMedia
+              item={item}
+              // The filter follows the picture's own edge inside the contain box. A video would pay for it every frame.
+              className={`h-full w-full select-none object-contain ${isVideo(item.file) ? '' : 'drop-shadow-[0_18px_40px_rgb(0_0_0/0.55)]'}`}
+            />
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
 
-        {blip.text && (
-          <p className="mt-3 text-base leading-relaxed text-charcoal/85 dark:text-bone/85">
-            {blip.text}
-          </p>
-        )}
+      <motion.div style={{ opacity: chromeOpacity }} className="pointer-events-none absolute inset-0 z-10 text-bone">
+        <button
+          type="button"
+          onClick={close}
+          aria-label={t('blips.close')}
+          className="pointer-events-auto absolute right-3 top-3 flex h-11 min-w-11 items-center justify-center gap-2.5 bg-charcoal/55 px-3 backdrop-blur-sm transition-colors duration-300 hover:bg-charcoal hover:text-gold"
+        >
+          <span aria-hidden className="hidden font-mono text-[11px] tracking-[0.2em] text-bone/60 pointer-fine:sm:inline">
+            ESC
+          </span>
+          <X className="h-5 w-5" aria-hidden />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          disabled={index === 0}
+          aria-label={t('blips.prev')}
+          className={`${navZone} left-0 pl-3 sm:pl-4`}
+        >
+          <span className={`${navChip} group-hover:-translate-x-0.5`}>
+            <ChevronLeft className="h-7 w-7" strokeWidth={1.5} aria-hidden />
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          disabled={index === mediaItems.length - 1}
+          aria-label={t('blips.next')}
+          className={`${navZone} right-0 justify-end pr-3 sm:pr-4`}
+        >
+          <span className={`${navChip} group-hover:translate-x-0.5`}>
+            <ChevronRight className="h-7 w-7" strokeWidth={1.5} aria-hidden />
+          </span>
+        </button>
 
-        {blip.tags && blip.tags.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {blip.tags.map((t) => (
-              <span
-                key={t}
-                className="bg-charcoal px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-bone dark:bg-bone dark:text-charcoal"
+        {/* Anchored to the bottom with the band as its minimum height, so the rail
+            holds its place between blips. Only an unusually long caption grows
+            upward, onto the picture's bottom edge, and the gradient is there for that case. */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={timed({ duration: 0.5, ease: EASE_OUT, delay: 0.12 })}
+          className="absolute inset-x-0 bottom-0 min-h-[var(--band)] bg-[linear-gradient(to_bottom,transparent,rgb(20_20_20/0.62)_1.75rem)] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8"
+        >
+          <div className="relative mx-auto max-w-5xl">
+            <PositionRail index={index} instant={reduced} />
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={item.blipIndex}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0, transition: timed({ duration: 0.45, ease: EASE_OUT, delay: 0.14 }) }}
+                exit={{ opacity: 0, transition: timed({ duration: 0.12 }) }}
+                className="mt-3 sm:grid sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-8"
               >
-                #{t}
-              </span>
-            ))}
+                <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.15em]">
+                  <motion.span
+                    aria-hidden
+                    initial={{ rotate: -45, scale: 0.3 }}
+                    animate={{ rotate: 45, scale: 1 }}
+                    transition={timed({ duration: 0.5, ease: EASE_OUT, delay: 0.14 })}
+                    className="h-2 w-2 bg-gold"
+                  />
+                  <time dateTime={blip.date} className="text-gold">
+                    {blip.date}
+                  </time>
+                  {item.count > 1 && (
+                    <span aria-hidden className="relative ml-auto flex tabular-nums text-bone/60 sm:ml-1.5">
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.span
+                          key={item.position}
+                          initial={{ opacity: 0, y: move.dir * 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: move.dir * -8 }}
+                          transition={timed({ duration: 0.3, ease: EASE_OUT })}
+                        >
+                          {twoDigits(item.position + 1)}
+                        </motion.span>
+                      </AnimatePresence>
+                      <span className="whitespace-pre"> / {twoDigits(item.count)}</span>
+                    </span>
+                  )}
+                </div>
+                {blip.text && (
+                  <p className="mt-2 text-[17px] leading-snug text-bone sm:col-start-2 sm:mt-0 sm:text-lg sm:leading-snug">
+                    {blip.text}
+                  </p>
+                )}
+                {blip.tags && blip.tags.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5 sm:col-start-3 sm:mt-0 sm:justify-end">
+                    {blip.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="border border-bone/25 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-bone/75"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
-        )}
+        </motion.div>
       </motion.div>
     </motion.div>,
     document.body,
@@ -252,7 +537,7 @@ function monthIndex(key: string) {
 const ROW_GRID = 'grid grid-cols-[1rem_1fr] gap-x-5 sm:grid-cols-[5rem_1rem_1fr]'
 const SPINE_X = 'left-2 sm:left-[6.75rem]'
 
-function BlipEntry({ blip, onExpand }: { blip: Blip; onExpand?: () => void }) {
+function BlipEntry({ blip, blipIndex, onExpand }: { blip: Blip; blipIndex: number; onExpand?: () => void }) {
   const coverFile = blip.media?.[0]
   const mediaSrc = coverFile ? getBlipMediaUrl(coverFile) : null
   const extraCount = (blip.media?.length ?? 0) - 1
@@ -324,7 +609,7 @@ function BlipEntry({ blip, onExpand }: { blip: Blip; onExpand?: () => void }) {
     'group relative bg-bone shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg dark:bg-charcoal/80'
 
   return (
-    <li data-entry className={`${ROW_GRID} pb-8`}>
+    <li data-entry data-blip-id={blipIndex} className={`${ROW_GRID} pb-8`}>
       <time
         dateTime={blip.date}
         data-date
@@ -369,9 +654,19 @@ const groups = groupByMonth(blips)
 
 export default function BlipsPage() {
   const { t, i18n } = useTranslation()
-  const [expandedBlip, setExpandedBlip] = useState<Blip | null>(null)
+  const [viewerStart, setViewerStart] = useState<number | null>(null)
   const timeline = useRef<HTMLOListElement>(null)
   useTimelineMotion(timeline)
+
+  const closeViewer = (endedOn: number) => {
+    const opened = viewerStart === null ? endedOn : mediaItems[viewerStart].blipIndex
+    const entry = timeline.current?.querySelector<HTMLElement>(`[data-blip-id="${endedOn}"]`)
+    // Scroll before the viewer unmounts so its exit zoom lands on the card where it now is.
+    if (entry && endedOn !== opened) entry.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior })
+    setViewerStart(null)
+    entry?.querySelector<HTMLElement>('[role="button"]')?.focus({ preventScroll: true })
+  }
+
   const monthFormat = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
   return (
@@ -428,13 +723,18 @@ export default function BlipsPage() {
                     </h2>
                   </div>
                   <ol>
-                    {group.items.map((blip, i) => (
-                      <BlipEntry
-                        key={`${blip.date}-${i}`}
-                        blip={blip}
-                        onExpand={blip.media ? () => setExpandedBlip(blip) : undefined}
-                      />
-                    ))}
+                    {group.items.map((blip, i) => {
+                      const blipIndex = blips.indexOf(blip)
+                      const first = firstItemOfBlip(blipIndex)
+                      return (
+                        <BlipEntry
+                          key={`${blip.date}-${i}`}
+                          blip={blip}
+                          blipIndex={blipIndex}
+                          onExpand={first >= 0 ? () => setViewerStart(first) : undefined}
+                        />
+                      )
+                    })}
                   </ol>
                 </div>
               </li>
@@ -444,9 +744,7 @@ export default function BlipsPage() {
       </section>
 
       <AnimatePresence>
-        {expandedBlip && (
-          <ExpandedCard blip={expandedBlip} onClose={() => setExpandedBlip(null)} />
-        )}
+        {viewerStart !== null && <MediaViewer startIndex={viewerStart} onClose={closeViewer} />}
       </AnimatePresence>
     </>
   )
