@@ -20,7 +20,8 @@ export function SeasonalSnow() {
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30">
       <Suspense fallback={null}>
         <PixelSnow
-          color={dark ? '#f5f2eb' : '#8a94a6'}
+          // On bone, a grey flake with a white core disappears; an icy blue at higher opacity reads as snow.
+          color={dark ? '#f5f2eb' : '#5b7fb8'}
           lightMode={!dark}
           density={0.12}
           speed={0.5}
@@ -30,7 +31,7 @@ export function SeasonalSnow() {
           pixelSize={2}
           glow={0.3}
           twinkle={0.2}
-          opacity={0.55}
+          opacity={dark ? 0.55 : 0.8}
         />
       </Suspense>
     </div>

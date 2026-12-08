@@ -349,14 +349,16 @@
 .plan-a-paper .site-footer,
 .flocc-sheet .site-footer,
 .folo-sheet .site-footer,
-.sundial-sheet .site-footer {
+.sundial-sheet .site-footer,
+.research-sheet .site-footer {
   background-color: var(--pa-footer);
   color: var(--pa-ink);
 }
 .plan-a-paper .site-footer .footer-word,
 .flocc-sheet .site-footer .footer-word,
 .folo-sheet .site-footer .footer-word,
-.sundial-sheet .site-footer .footer-word {
+.sundial-sheet .site-footer .footer-word,
+.research-sheet .site-footer .footer-word {
   color: color-mix(in srgb, var(--pa-ink) 10%, transparent);
 }
 .plan-a-paper ::selection {
@@ -370,7 +372,9 @@
 .flocc-sheet header.fixed nav,
 .folo-sheet header.fixed nav,
 .sundial-sheet header.fixed nav,
+.research-sheet header.fixed nav,
 .plan-a-paper header.fixed > div > div,
+.research-sheet header.fixed > div > div,
 .flocc-sheet header.fixed > div > div,
 .folo-sheet header.fixed > div > div,
 .sundial-sheet header.fixed > div > div {
@@ -382,6 +386,9 @@
 .flocc-sheet header.fixed a,
 .folo-sheet header.fixed a,
 .sundial-sheet header.fixed a,
+.research-sheet header.fixed a,
+.research-sheet header.fixed button,
+.research-sheet header.fixed span:not(.sr-only),
 .plan-a-paper header.fixed button,
 .flocc-sheet header.fixed button,
 .folo-sheet header.fixed button,
@@ -396,6 +403,8 @@
 .flocc-sheet header.fixed a:hover,
 .folo-sheet header.fixed a:hover,
 .sundial-sheet header.fixed a:hover,
+.research-sheet header.fixed a:hover,
+.research-sheet header.fixed button:hover,
 .plan-a-paper header.fixed button:hover,
 .flocc-sheet header.fixed button:hover,
 .folo-sheet header.fixed button:hover,
@@ -408,6 +417,8 @@
 .flocc-sheet header.fixed a[aria-current],
 .folo-sheet header.fixed a[aria-current],
 .sundial-sheet header.fixed a[aria-current],
+.research-sheet header.fixed a[aria-current],
+.research-sheet header.fixed .text-gold,
 .plan-a-paper header.fixed .text-gold,
 .flocc-sheet header.fixed .text-gold,
 .folo-sheet header.fixed .text-gold,
@@ -418,6 +429,8 @@
 .flocc-sheet header.fixed .bg-charcoal,
 .folo-sheet header.fixed .bg-charcoal,
 .sundial-sheet header.fixed .bg-charcoal,
+.research-sheet header.fixed .bg-charcoal,
+.research-sheet header.fixed .dark\:bg-bone,
 .plan-a-paper header.fixed .dark\:bg-bone,
 .flocc-sheet header.fixed .dark\:bg-bone,
 .folo-sheet header.fixed .dark\:bg-bone,

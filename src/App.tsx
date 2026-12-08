@@ -31,6 +31,9 @@ const Agentation = import.meta.env.DEV
   ? lazy(() => import('agentation').then((m) => ({ default: m.Agentation })))
   : null
 
+const StackGraphV2 = import.meta.env.DEV ? lazy(() => import('./routes/stack/graph-v2')) : null
+const ResearchPaperLab = import.meta.env.DEV ? lazy(() => import('./routes/lab/research-paper')) : null
+
 const FriendsLayer = lazy(() => import('./components/pet/friends-layer').then((m) => ({ default: m.FriendsLayer })))
 
 function LocaleTree({ locale }: { locale: Locale }) {
@@ -94,6 +97,26 @@ function LocaleTree({ locale }: { locale: Locale }) {
             <Route path="stack" element={<StackPage />} />
             <Route path="stack/editorial" element={<StackPage />} />
             <Route path="stack/graph" element={<StackPage />} />
+            {StackGraphV2 && (
+              <Route
+                path="lab/stack-graph"
+                element={
+                  <Suspense fallback={null}>
+                    <StackGraphV2 />
+                  </Suspense>
+                }
+              />
+            )}
+            {ResearchPaperLab && (
+              <Route
+                path="lab/research-paper"
+                element={
+                  <Suspense fallback={null}>
+                    <ResearchPaperLab />
+                  </Suspense>
+                }
+              />
+            )}
             <Route path="blips" element={<BlipsPage />} />
             <Route path="privacy/outreach" element={<OutreachPrivacy />} />
             <Route path="*" element={<NotFound />} />
