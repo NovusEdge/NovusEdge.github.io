@@ -75,6 +75,42 @@ function DocketScene({ playing }: SceneProps) {
   )
 }
 
+// Stage 0: two claims disagree. 1: an observation backs the first. 2: it becomes a fact and the other is superseded, not deleted.
+function EngrammicScene({ playing }: SceneProps) {
+  const { t } = useTranslation()
+  const [stage, setStage] = useState(2)
+  useLoop(playing, (loop) => {
+    loop.call(setStage, [0], 0).call(setStage, [1], 2.4).call(setStage, [2], 4.8).set({}, {}, 9)
+    return () => setStage(2)
+  })
+  const k = (key: string) => t(`portfolio.scene.engrammic.${key}`)
+  const state = ['conflict', 'checking', 'kept'][stage]
+  return (
+    <div className="pf-eg" data-stage={stage}>
+      <ol className="pf-eg-records">
+        <li data-kind={stage === 2 ? 'fact' : 'claim'}>
+          <small>{k(stage === 2 ? 'fact' : 'claim')}</small>
+          <p>{k('claimA')}</p>
+          <span>{k('sourceA')} · {k('evidence')} <b>{stage === 0 ? 1 : 3}</b></span>
+        </li>
+        <li className="pf-eg-obs">
+          <small>{k(stage === 0 ? 'conflict' : 'observation')}</small>
+          {stage > 0 && <p>{k('observationText')}</p>}
+        </li>
+        <li data-kind={stage === 2 ? 'superseded' : 'claim'}>
+          <small>{k(stage === 2 ? 'superseded' : 'claim')}</small>
+          <p>{k('claimB')}</p>
+          <span>{k('sourceB')}{stage === 2 && <em> · {k('supersededBy')}</em>}</span>
+        </li>
+      </ol>
+      <div className="pf-eg-record">
+        <span className="pf-label">{k(state)}</span>
+        <p>{k(`${state}Text`)}</p>
+      </div>
+    </div>
+  )
+}
+
 const pad = (n: number) => String(n).padStart(2, '0')
 
 function useSeconds(playing: boolean) {
@@ -334,6 +370,13 @@ export const COVERS: Record<string, Cover> = {
     blurb: lede,
     Scene: DocketScene,
     page: { dark: '#1a1a1a', light: '#f5f2eb' },
+  },
+  engrammic: {
+    layout: 'wide',
+    head: twoPart('engrammic'),
+    blurb: lede,
+    Scene: EngrammicScene,
+    page: { dark: '#f4f0e6', light: '#f4f0e6' },
   },
   folo: {
     layout: 'tall',
