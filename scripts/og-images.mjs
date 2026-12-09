@@ -3,7 +3,9 @@
 // Needs ffmpeg/ffprobe on PATH, which the CI runner lacks, so the cards are
 // committed. Rerun after adding a post or changing a thumbnail:
 //   node scripts/og-images.mjs
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+// A post with a hand-made card (scripts/og-cards/<slug>.png, a 1200x630
+// screenshot of the .html beside it) uses that instead of its thumbnail.
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs'
 import { publishedSlugs } from './drafts.mjs'
 import { execFileSync } from 'node:child_process'
 
@@ -61,7 +63,8 @@ const manifest = {}
 for (const slug of published.sort()) {
   const entry = thumbnails[slug]
   if (!entry) continue
-  const src = `public${source(entry)}`
+  const card = `scripts/og-cards/${slug}.png`
+  const src = existsSync(card) ? card : `public${source(entry)}`
   const out = `${OUT_DIR}/${slug}.jpg`
   const ratio = render(src, out)
   manifest[slug] = `/assets/og/${slug}.jpg`
