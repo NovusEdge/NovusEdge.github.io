@@ -80,6 +80,10 @@
       "title": "Jotain... Engrammicia rakentamassa",
       "description": "Toistuvat vanhentuneet väitteet AI-putkessa saivat minut kehittämään agenttimuistia, joka tallentaa todisteet, seuraa korjauksia ja käsittelee ristiriitaisia havaintoja."
     },
+    "on-vibe-researching": {
+      "title": "Vibe-tutkimuksesta",
+      "description": "Agenttien avulla paljon useammat voisivat ajaa kokeita, joita he ovat hautoneet. Keskeinen rajoite on pääsy laskentatehoon ja toteutuksen helppous."
+    },
     "one-in-fifty": {
       "title": "Avautuminen koulusta",
       "description": "Ajatuksia koulusta, opettamisesta ja siitä, tarkoittavatko hyvät arvosanat oikeasti sitä, että opimme jotain."
@@ -229,6 +233,10 @@
     "on-building-something-engrammic": {
       "title": "Über das Bauen von etwas... Engrammischem",
       "description": "Wiederholte veraltete Behauptungen in einer KI-Pipeline brachten mich dazu, an einem Agent-Gedächtnis zu arbeiten, das Belege aufzeichnet, Revisionen nachverfolgt und mit widersprüchlichen Beobachtungen umgehen kann."
+    },
+    "on-vibe-researching": {
+      "title": "Über Vibe Researching",
+      "description": "Agenten könnten viel mehr Leuten ermöglichen, die Experimente laufen zu lassen, an denen sie getüftelt haben. Die zentrale Hürde liegt beim Zugang zu Compute und der einfachen Durchführung."
     },
     "one-in-fifty": {
       "title": "Ein Rant über die Schule",
@@ -380,6 +388,10 @@
       "title": "「エングラミック（Engrammic）」な何かを作る話",
       "description": "AIパイプラインで古い情報が何度も主張される問題に直面し、証拠を記録し、改訂履歴を追跡し、矛盾する観測結果を処理できるエージェントメモリの開発に取り組むことになりました。"
     },
+    "on-vibe-researching": {
+      "title": "Vibe Researchingについて",
+      "description": "エージェントを使えば、温めてきた実験をもっと多くの人が実行できるようになるかもしれない。最大のボトルネックはコンピュートへのアクセスと実行のしやすさだ。"
+    },
     "one-in-fifty": {
       "title": "学校についての愚痴",
       "description": "学校や人に教えること、そして良い成績を取ることが本当に何かを学んでいることを意味するのかについての雑感。"
@@ -530,6 +542,10 @@
       "title": "Om att bygga något... Engrammic",
       "description": "Upprepade inaktuella påståenden i en AI-pipeline fick mig att börja jobba på agentminne som sparar bevis, spårar revideringar och hanterar motstridiga observationer."
     },
+    "on-vibe-researching": {
+      "title": "Om vibe-forskning",
+      "description": "Agenter skulle kunna låta betydligt fler köra experimenten de har kokat ihop. Den grundläggande begränsningen är tillgång till beräkningskraft och hur smidigt det är att köra."
+    },
     "one-in-fifty": {
       "title": "En rant om skolan",
       "description": "Några tankar om skolan, undervisning och om bra betyg faktiskt betyder att vi lär oss något."
@@ -679,6 +695,10 @@
     "on-building-something-engrammic": {
       "title": "聊聊构建某种……Engrammic 的东西",
       "description": "在 AI 流水线中反复出现的过时信息，促使我开始研究一种能够记录证据、追踪修正并处理冲突观测的 Agent 记忆机制。"
+    },
+    "on-vibe-researching": {
+      "title": "聊聊 Vibe Researching",
+      "description": "Agent 能让更多人真正跑起自己琢磨已久的实验。核心瓶颈无非是算力获取与执行门槛。"
     },
     "one-in-fifty": {
       "title": "关于学校的吐槽",

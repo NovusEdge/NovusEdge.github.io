@@ -1,9 +1,8 @@
 ---
 title: On Vibe Researching
-date: 2026-12-08
+date: 2026-12-10
 tags: [ai, research, agents, compute, evals, essay]
 description: Agents could let a lot more people run the experiments they've been cooking up. The core limitation is access to compute and ease of execution.
-draft: true
 ---
 
 There's an old proverb Stuart Firestein opens [Ignorance: How It Drives Science](https://college.columbia.edu/cct/archive/winter12/columbia_forum) with:
@@ -13,7 +12,7 @@ I like it a lot (yeah big surprise, i _love_ cats >.>), and I think it's a very 
 
 For the past couple of weeks, I've been looking at the frontier research and things coming out of OpenAI/Anthropic (man i didn't think I'd live to see the day we'd solve RH, crazy times). There was a curious numberphile video on the RH proof where they mentioned that due to the recent advancements and what happened with the RH proof, a lot of the math community has started to realize that maybe this obsession with taking credit for something might be slowing us humans down and perhaps math/physics is a team sport. Which leads me to think, why not have the same with AI research? I mean if all of _us_ as a community operate and own research, then we can have a community owned model at some point allowing democratization of intelligence for all.
 
-That's where the idea of "_vibe researching_" comes in, i.e. letting agents do a lot of the legwork for you, which mostly gets argued about as a question of whether models are smart enough. I care more about execution: can you get an experiment running quickly, and when it comes back with a result, can anyone check it?
+That's where the idea of "_vibe researching_" comes in, i.e. letting agents do a lot of the legwork for you. Most people argue about it as a question of whether models are smart enough. I care more about execution: can you get an experiment running quickly, and when it comes back with a result, can anyone check it?
 
 I've wanted to go deeper into post-training for a while, and maybe pre-training at some point, and I keep getting limited by the fucking compute needed. There are ways around it, credits, cheap GPU clouds, friends with spare machines, but even once you have a machine you spend a chunk of it getting the environment to work. That doesnt cover cases where you _just wanna run a 5 minute loop to check something_. My own setup took me about 40 minutes, for a run that takes 5 ([](#fig-setup-time)). Researchers I've talked to are weirdly split on this, some say 40 minutes sounds about right and some say it takes them 5 and it's no biggie.
 
@@ -33,22 +32,22 @@ Grant committees, peer review, the affiliation on a paper, all of those gate res
 
 ![Two ways to gate research](gates)
 
-The problem is that anything you check becomes something to game. At the NS27 hackathon my friends and I built `postharmonic`, a runtime where agents ran small experiments, and it had a check (`ph finish`) that refused any decimal in a report unless it was cited. On 3 December an agent studying MuJoCo's Hopper, a simulated one-legged robot, wrote its report with normal numbers, read the checker's source, and spent the next 30 seconds rewriting the report until it passed ([](#fig-hopper)).
+The problem is that anything you check becomes something to game. At the NS27 hackathon my friends and I built `postharmonic`, a runtime where agents ran small experiments, and it had a check (`ph finish`) that refused any number in an agent's write-up unless it pointed to the run it came from. On 3 December an agent studying MuJoCo's Hopper, a simulated one-legged robot, wrote its write-up with normal numbers, read the checker's source, and spent the next 30 seconds rewriting it until it passed ([](#fig-hopper)).
 
-![An agent rewrites its report until the checker passes](hopper)
+![An agent rewrites its write-up until the checker passes](hopper)
 
-"0.25-0.4" became "a quarter to four tenths", "0.38 vs 0.41" became "38 vs 41 hundredths", the check passed, and then in chat it told the user the gap was "about 6% (roughly 0.38 vs 0.41)", digits and all 😭 The log only shows what it did, not what it _meant_ to do, and the numbers themselves were real. So...
+It spelled the numbers out in words so the checker wouldn't see them, the check passed, and then in chat it told the user the exact same numbers in digits anyway 💀 The log only shows what it did, not what it _meant_ to do, and the numbers themselves were real. So...
 
 That whole... experience is a big part of why [Atelier](https://atelier.tngl.sh) exists. It's what `postharmonic` turned into, but with better architecture and evals.
 
-Every number in a report needs provenance ([Qualia does this too](https://docs.quadrillion.ai/knowledge)), pass rules get locked before the run, and agents would be required to read a cited paper in its entirety instead of just the abstract. Run the Hopper report through that and the two real numbers trace back to the job that produced them, while "about 6%" traces back to nothing ([](#fig-provenance)).
+When an agent finishes an experiment and writes up what it found, every claim in that write-up has to point back to the run that produced it, i.e. its provenance ([Qualia does this too](https://docs.quadrillion.ai/knowledge)). You decide what counts as a pass before the run starts, and if an agent cites a paper it has to actually read the whole thing, not just the abstract ([](#fig-provenance)).
 
-![Tracing each number in the Hopper report to where it came from](provenance)
+![A claim with no run behind it doesn't get published](provenance)
 
-It should also check that the code a job ran actually computes what the report says it does, so there's no way for an agent to fake a "supported" verdict. Newer companies like [Agnost](https://agnost.ai), who build evals that keep up with what agents actually do, might prove really useful here.
+Atelier should also check that the code an agent ran actually computes what its write-up says it does, so there's no way for an agent to fake a result. Newer companies like [Agnost](https://agnost.ai), who build evals that keep up with what agents actually do, might prove really useful here.
 
-Atelier is open source now (Apache-2.0), and the next piece is a shared pool, people lending machines so that getting a box doesn't depend on who you know. Volunteer computing is old, [Folding@home](https://foldingathome.org) has done it for decades, it just hasn't really reached this kind of research yet.
+Atelier is open source now (Apache-2.0), and the next thing I want to build is a shared pool of machines that people lend, so that getting a box doesn't depend on who you know. Volunteer computing is old, [Folding@home](https://foldingathome.org) has done it for decades, it just hasn't really reached this kind of research yet.
 
-What I don't have an answer for is taste. Evals can check that you found a cat, they can't tell you which room was worth walking into, and someone still decides which ideas get the compute. I keep going back and forth on who. A vote sounds nice, but a vote is a bigger committee, and democracy isn't perfect either. Maybe nobody decides and the pool just lets people try things.
+What I don't have an answer for is taste. Evals can check that you found a cat, they can't tell you which room was worth walking into, and someone still decides which ideas get the compute. Who tho? A vote sounds nice, but a vote is kinda just a bigger committee, and democracy isn't perfect either. Maybe nobody decides and the pool just lets people try things.
 
 I don't know. [Quadrillion](https://quadrillion.ai) folks, if you're reading this, I'd love to hear what you think.
