@@ -2,58 +2,59 @@
 title: "Mistä tietää, mikä on totta?"
 date: 2026-07-11
 tags: [ai, epistemics, misinformation, essay]
-description: "Ajatuksia synteettisestä mediasta, väitteiden tarkistamisen vaatimasta työstä ja siitä, miksi sisällön massatuotanto voi hukuttaa varmentajat alleen."
+description: "Ajatuksia synteettisestä mediasta, väitteiden tarkistamisen vaivasta ja siitä, miksi sisällön massatuotanto voi hukuttaa sen varmentajat alleen."
 thumbnail: truth-power.jpeg
+pixel: thinking
 ---
 
-Viime aikoina feedini ovat olleet täynnä totuuden kuolemaa käsitteleviä videoesseitä ja dead internet -keskusteluja. Asia nousee jatkuvasti esiin myös kavereiden kanssa: joku jakaa jotain, joku toinen kysyy "hetkinen, onks toi ees aito?", emmekä osaa sanoa. Aloin etsiä tutkimustietoa siitä, mitä tapahtuu, kun asioiden tarkistamisesta tulee liian raskasta ja ihmiset lakkaavat edes yrittämästä.
+Viime aikoina feedini ovat olleet täynnä totuuden kuolemaa käsitteleviä videoesseitä ja dead internet -lankoja. Asia tulee jatkuvasti puheeksi myös kavereiden kanssa: joku jakaa jonkun jutun, joku kysyy "hetkinen, onko toi ees aito?", emmekä osaa sanoa. Aloin etsiä tutkimustietoa siitä, mitä tapahtuu, kun asioiden tarkistamisesta tulee liian työlästä ja ihmiset lakkaavat edes yrittämästä.
 
-Suuri osa lukemastani AI-riskeihin liittyvästä keskustelusta käsittelee tahallista huijaamista: sitä, miten mallit peittelevät toimintaansa tai huijaavat arvioinneissa. Olen huolissani myös tuotetun sisällön valtavasta määrästä. Vaikka kenenkään tarkoituksena ei olisi johtaa harhaan, jonkun on silti tarkistettava esitetyt väitteet.
+Suuri osa lukemastani AI-riskikeskustelusta pyörii tahallisen harhaanjohtamisen ympärillä: mallit salaavat käyttäytymistään tai manipuloivat arviointeja. Olen huolissani myös tuotettavan sisällön määrästä. Vaikka kukaan ei yrittäisi huijata, jonkun on silti tarkistettava väitteet.
 
-Eräässä tammikuun 2026 tutkimuksessa osallistujille näytettiin tekoälyllä luotuja videoita rikoksista ja heille kerrottiin etukäteen, että videot olivat väärennöksiä. Ne osallistujat, jotka hyväksyivät varoituksen, olivat silti näkemänsä vaikutuksen alaisia. Se on se osa, jota pidän huolestuttavana: väärennöksen tunnistaminen ei tässä kokeessa poistanut sen vaikutusta kokonaan.
+[Tammikuussa 2026 julkaistussa tutkimuksessa](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12848074/) osallistujille näytettiin deepfake-video, jossa joku tunnustaa rikoksen, ja heille kerrottiin etukäteen sen olevan väärennös. Osallistujat, jotka sanoivat uskoneensa varoituksen, olivat silti näkemänsä vaikutuksen alaisia. Se on minusta huolestuttavaa: väärennöksen tunnistaminen ei tässä kokeessa poistanut sen vaikutusta kokonaan.
 
-(Alan vihata tätä vitun aikajanaa koko ajan enemmän gng)
+(alan vihata tätä vitun aikajanaa päivä päivältä enemmän gng)
 
-Vuoden 2025 puoliväliin mennessä oli olemassa yli 1 200 AI-generoitua "uutissivustoa", jotka julkaisivat sisältöä uskottavien nimien alla kuudellatoista kielellä. EU:n mukaan AI oli mukana 27 prosentissa ulkomaisista informaatiovaikuttamisen yrityksistä, mikä oli lähes kolminkertaisesti edellisvuoteen verrattuna. AI:lla luodut harhaanjohtavat postaukset levisivät myös suhteettoman viraaleiksi, vaikka ne olivat peräisin pääosin pieniltä tileiltä.
+Toukokuuhun 2025 mennessä NewsGuard seurasi [lähes 1 300:aa](https://www.niemanlab.org/?p=244007) tekoälyn luomaa "uutissivustoa", jotka julkaisivat sisältöä uskottavan oloisten toimitusten nimissä kuudellatoista kielellä. EU havaitsi tekoälyn olleen mukana [27 prosentissa havaitsemistaan ulkomaisista informaatiovaikuttamisen tapauksista](https://www.eeas.europa.eu/sites/default/files/2026/documents/EEAS%204th%20Threat%20Report_web.pdf), mikä oli yli kolme kertaa enemmän kuin edellisenä vuonna. Tekoälyn tuottamat harhaanjohtavat postaukset lähtivät myös [suhteettoman usein viraaleiksi](https://arxiv.org/abs/2505.10266), ja yhä useammin pienemmiltä tileiltä.
 
-Muistan lukeneeni raportteja siitä, että botit muodostivat suurimman osan internetin liikenteestä korona-aikaan, vaikka en nyt löydäkään kyseistä tutkimusta. Sen jälkeen feedini ovat täyttyneet massatuotetusta engagement baitista, mukaan lukien katkarapu-Jeesus, rakkaani. En usko, että pelkät liikennemäärät kertovat sitä, kuinka suuri osa keskustelusta on feikkiä, mutta itse postauksia on vaikea olla huomaamatta.
+Vuonna 2024 botit muodostivat [yli puolet kaikesta internetin liikenteestä](https://www.thalesgroup.com/en/worldwide/security/press_release/bots-now-make-nearly-half-all-internet-traffic-globally) ensimmäistä kertaa kymmeneen vuoteen. Omat feedini ovat täyttyneet massatuotetusta reaktiohoukuttelusta, mukaan lukien katkarapu-Jeesus, tuo rakastettuni. En usko pelkkien liikennelukujen kertovan sitä, kuinka suuri osa keskustelusta on feikkiä, mutta itse postauksia on vaikea olla huomaamatta.
 
-Siis bruh, nykyään on kirjaimellisesti olemassa "kirjailijoita", "muusikoita" ja "valokuvaajia", jotka ovat vain vitun promptilooppi, johon on liitetty maksutili.
+Siis oikeesti bruh, nykyään on kirjaimellisesti olemassa "kirjailijoita", "muusikoita" ja "valokuvaajia", jotka ovat vain vitun prompt-luuppi, johon on liitetty maksutili.
 
-Minua häiritsee se, miten väsyneiltä ihmiset vaikuttavat asioiden tarkistamiseen. Hank puhuu tästä videossa, josta pidin:
+Minua vaivaa se, miten väsyneiltä ihmiset vaikuttavat tarkistamiseen. Hank puhuu tästä videossa, josta pidin:
 
 ![The Death of Truth](https://youtu.be/8MLbOulrLA0?si=wlYvcAwkuS-mWCIk)
 
-Olen lukenut useista ongelmista otsikon "episteeminen romahdus" alla. Termit vaihtelevat eri aloilla, ja uskon joidenkin näistä ongelmista kytkeytyvän toisiinsa.
+Olen lukenut useista ongelmista, joita niputetaan termin "episteeminen romahdus" alle. Termit vaihtelevat eri aloilla, ja uskon joidenkin ongelmien kytkeytyvän toisiinsa.
 
-ML-ihmiset tarkoittavat **model collapsea**, jossa mallia koulutetaan edellisen mallin tuotoksilla, toistetaan tämä muutaman kerran, ja alkuperäisen jakauman hännät katoavat samalla kun jokainen sukupolvi ajautuu kauemmas siitä perustotuudesta, johon se oli ankkuroitu. Tämä on muuten *todistettu* matemaattisesti. Model collapsea ei voi välttää, jos koulutus tehdään pelkästään synteettisellä datalla. Ekosysteemitason versio on vielä pahempi: kun tutkijat testasivat 27 LLM-mallia 155 eri aiheesta, jokainen niistä oli episteemisesti vähemmän monimuotoinen kuin tavallinen verkkohaku, ja suuremmat mallit tuottivat *vähemmän* monipuolisia väitteitä.
+Koneoppimisihmiset tarkoittavat **mallin romahdusta** (model collapse), jossa mallia koulutetaan aiemman mallin tuotoksilla, toistetaan tämä muutaman kerran, ja alkuperäisen jakauman hännät katoavat samalla kun jokainen sukupolvi ajautuu yhä kauemmas siitä perustotuudesta, johon se ankkuroitui. Tämä on btw [*todistettu* matemaattisesti](https://doi.org/10.1038/s41586-024-07566-y), ainakin yksinkertaistetuilla malleilla. Jos koulutukseen käytetään mallien tuotoksia umpimähkään, romahdusta ei voi välttää. Ekosysteemitason versio on vielä pahempi: kun [tutkijat testasivat 27 LLM-mallia](https://arxiv.org/abs/2510.04226) 155 eri aihealueella, jokainen niistä oli episteemisesti vähemmän monimuotoinen kuin perinteinen verkkohaku, ja suuremmat mallit tuottivat *vähemmän* monipuolisia väitteitä.
 
-Toinen huoli on validoinnin ylikuormitus. Vertaisarvioijilla, faktantarkistajilla, toimittajilla, tuomioistuimilla ja opettajilla on rajallisesti aikaa. Heille voi tulla enemmän materiaalia kuin he ehtivät tarkistaa, varsinkin kun sen tuottaminen vaatii hyvin vähän ihmistyötä.
+Toinen huolenaihe on validointiähky. Vertaisarvioijilla, faktantarkistajilla, toimittajilla, tuomioistuimilla ja opettajilla on rajallisesti aikaa. He voivat saada enemmän materiaalia kuin ehtivät tarkistaa, varsinkin kun sen tuottaminen vaatii hyvin vähän ihmistyötä.
 
-Sitten on vielä virhetunnistus eli "misrecognition": generoitua tekstiä pidetään vakiintuneena tietona tarkistamatta, mikä sitä tukee. Lukija voi toistaa mallin tuotosta faktana, ja seuraava ihminen saattaa luottaa lukijaan tietämättä, mistä väite on alun perin peräisin.
+Sitten on vielä virheellinen tunnistaminen ('misrecognition'): generoitua tekstiä pidetään vakiintuneena tietona tarkistamatta, mihin se perustuu. Lukija voi toistaa mallin tuotosta faktana, ja seuraava ihminen saattaa luottaa lukijaan tietämättä, mistä väite on peräisin.
 
-Sosiaalisia ongelmia ovat esimerkiksi se, että eri ryhmät tukeutuvat keskenään yhteensopimattomiin näkemyksiin tapahtumista ja menettävät yhteisen maaperän. Epäilen, että tietolähteiden luotettavuus ja niiden tarkistamisen taakka vaikuttavat tähän sosiaalisen median ja polarisaation tavanomaisen pohdinnan rinnalla.
+Yhteiskunnallisiin ongelmiin kuuluu se, että eri ryhmät tukeutuvat keskenään yhteensopimattomiin näkemyksiin tapahtumista ja yhteinen maaperä katoaa. Luulen, että tietolähteiden luotettavuus ja niiden tarkistamisen taakka vaikuttavat tähän perinteisen some- ja polarisaatiokeskustelun ohella.
 
-Nämä ongelmat voivat mielestäni ruokkia toisiaan. Vähemmän luotettavat työkalut tuottavat enemmän tarkistusta vaativaa materiaalia samaan aikaan, kun tarkistusta tekevillä ihmisillä on jo ennestään enemmän töitä kuin he ehtivät tehdä. Jos lukijat pitävät tarkistamatonta materiaalia vakiintuneena tietona, myöhemmät keskustelut lähtevät väitteistä, joita kukaan ei ole varmentanut.
+Nämä ongelmat voivat mielestäni vahvistaa toisiaan. Vähemmän luotettavat työkalut tuottavat enemmän tarkistusta vaativaa materiaalia samalla kun tarkistajilla on jo ennestään kädet täynnä töitä. Jos lukijat pitävät tarkistamatonta materiaalia vakiintuneena tietona, myöhemmät keskustelut rakentuvat väitteille, joita kukaan ei ole varmentanut.
 
-Misinformaatio on vanha ilmiö, ja tiedelehdet, tuomioistuimet, toimitukset ja vertaisarviointi käsittelevät sitä jo valmiiksi. Minua huolestuttaa se, miten halvalla kuka tahansa voi nykyään tuottaa valtavan määrän uskottavalta vaikuttavaa materiaalia. Väitteen tarkistaminen voi silti viedä ihmiseltä tunteja lukemista, lähteiden jäljittämistä tai kokeen toistamista.
+Misinformaatio on vanha ilmiö, ja tiedelehdet, tuomioistuimet, toimitukset sekä vertaisarvioijat joutuvat jo valmiiksi painimaan sen kanssa. Minua huolestuttaa se, miten halvalla nykyään pystyy tuottamaan valtavia määriä uskottavan tuntuista materiaalia. Väitteen tarkistaminen voi edelleen viedä ihmiseltä tunteja lukemista, lähteiden jäljittämistä tai kokeen toistamista.
 
-Pelkään, että ihmiset alkavat väheksyä digitaalisia todisteita yleisesti, jos aidon materiaalin erottamisesta synteettisestä tulee liian vaikeaa. Se tekisi myös aitojen tallenteiden hyödyntämisestä hankalampaa.
+Pelkään, että ihmiset alkavat vähätellä digitaalisia todisteita yleisesti, jos aidon ja synteettisen materiaalin erottamisesta tulee liian vaikeaa. Se tekisi myös aitojen tallenteiden käytöstä hankalampaa.
 
-Kääntöpuolena on "valehtelijan osinko" (liar's dividend): kun kaikki tietävät vakuuttavia väärennöksiä olevan olemassa, kuka tahansa oikeasta teosta videolle jäänyt voi vain kohauttaa olkiaan ja sanoa "se on tekoälyä". Mitä enemmän sloppia on liikkeellä, sitä uskottavammaksi kyseinen puolustus muuttuu. Otetaan esimerkiksi jotkut nykyään generoidut AI-slop-tekstit tai kaavat kuten: "Kyse ei ole X:stä vaan Y:stä". Se on kieliopillisesti toimivaa, totta, mutta koska näemme niin paljon AI-sloppia, alamme yhdistää kyseisen kaavan "AI-generoituun sisältöön". Ennen pitkää KUKAAN ei voi vittu käyttää sitä, koska vaikka se olisi käsin kirjoitettu, oletettaisiin heti, että apuna on käytetty tekoälyä.
+Kääntöpuolena on "valehtelijan osinko" (liar's dividend): kun kaikki tietävät vakuuttavia väärennöksiä olevan olemassa, kuka tahansa oikeasti kameralle kiinni jäänyt voi vain kohauttaa olkapäitään ja sanoa "se on tekoälyä". Ja mitä enemmän sloppia on liikkeellä, sitä uskottavammalta tuo puolustus kuulostaa. Otetaan esimerkiksi nykyään syntyvä AI-tekstislop tai sellaiset kaavat kuin: "Kyse ei ole X:stä, vaan Y:stä". Se on sinänsä ihan pätevää englantia, totta, mutta koska näemme niin paljon AI-sloppia, alamme yhdistää tuon rakenteen "tekoälyn luomaan sisältöön". Ennen pitkää KUKAAN ei vittu voi käyttää sitä, koska vaikka teksti olisi kirjoitettu käsin, heti oletetaan, että apuna on käytetty tekoälyä.
 
-Ja tämä ei edes ota huomioon sitä tosiasiaa, että me ihmiset kirjoitamme samalla tavalla kuin se kieli, jota käytämme/kuulemme/luemme ja näemme eniten. Mikä tarkoittaa, että ajan myötä yhä useammat IHMISET alkavat kuulostaa AI:lta. (LinkedIn endgame fr)
+Ainiin, eikä tässä ole edes otettu huomioon sitä, että me ihmiset kirjoitamme samalla tavalla kuin se kieli, jota käytämme, kuulemme, luemme ja näemme eniten. Mikä tarkoittaa, että ajan myötä yhä useammat IHMISET alkavat kuulostaa tekoälyltä. (LinkedIn endgame fr)
 
-AI Futures Projectin "Plan A" antaa paljon enemmän yksityiskohtia laskentatehon varmentamisesta, optisten verkkojen kuuntelusta, toimitusketjujen auditoinneista ja pelotepolitiikasta kuin epistemologiasta, joka saa vain kahden sivun liitteen. Pidän sen ideasta "järkevyyden altaasta" (basin of sanity): totuuteen pyrkivistä AI-työkaluista, jotka auttavat yhteiskuntaa saamaan paremmin selville, mikä on totta. Olisin kaivannut tarkempia tietoja siitä, miten tähän tilaan päästään, miten edistystä sitä kohti mitataan ja miten se pidetään vakaana, kun tietyt toimijat hyötyvät misinformaatiosta.
+AI Futures Projectin "Plan A" käsittelee laskentatehon varmentamista, optisen verkon salakuuntelupisteitä, toimitusketjujen auditointeja ja pelotteita huomattavasti yksityiskohtaisemmin kuin epistemologiaa, jolle on omistettu vain kahden sivun liite. Pidän sen ideasta "järjen tyyssijasta" ("basin of sanity"): totuutta etsivistä AI-työkaluista, jotka auttavat yhteiskuntaa tulemaan paremmaksi sen selvittämisessä, mikä on totta. Olisin kaivannut enemmän yksityiskohtia siitä, miten kyseiseen tilaan päästään, miten edistystä mitataan ja miten se pidetään vakaana, kun jotkut toimijat hyötyvät misinformaatiosta.
 
-En usko, että pelkkä laskentakapasiteetin kontrollointi ja mallien parempi linjaaminen riittävät tämän hoitamiseen. Hyvässä uskossa tuotettu sisältö voi silti olla virheellistä ja viedä aikaa tarkistaa. Tahallisen huijaamisen vähentäminen auttaisi, mutta se ei poistaisi tuota työmäärää.
+En usko, että laskentatehon kontrollointi ja mallien linjauksen parantaminen riittävät tämän ratkaisemiseen. Hyvässä uskossa tuotettu sisältö voi silti olla virheellistä ja sen tarkistaminen vie silti aikaa. Tahallisen huijaamisen vähentäminen auttaisi, mutta se ei poistaisi tarkistustyön taakkaa.
 
-Vastuuta on tässä myös vaikeampi kohdentaa. Tekoälylaboratorio voi asettaa tiimin vastaamaan mallistaan. Varmentamistyö puolestaan jakautuu julkaisijoille, tutkijoille, tuomioistuimille, lukijoille ja muille instituutioille, joilla on erilaiset budjetit ja kannustimet. Epäilen, että se tekee asioiden järjestämisestä ja rahoittamisesta vaikeampaa, vaikka minulla ei olekaan rahoitusvertailua tämän osoittamiseksi.
+Vastuuta on tässä tapauksessa myös vaikeampi osoittaa. Tutkimuslaboratorio voi asettaa tiimin vastaamaan mallistaan. Tarkistustyö taas jakautuu kustantajien, tutkijoiden, tuomioistuinten, lukijoiden ja muiden instituutioiden kesken, joilla kaikilla on omat budjettinsa ja kannustimensa. Luulen, että se tekee organisoinnista ja rahoituksesta vaikeampaa, vaikkei minulla olekaan esittää rahoitusvertailua väitteeni tueksi.
 
-Esillä on ollut ehdotuksia ekosysteemin terveystilastoista, koulutusdatan monimuotoisuusvaatimuksista ja paremmin rahoitetuista varmentamistyökaluista. En tiedä, mitkä niistä auttaisivat riittävästi. Haluaisin nähdä niiden toimivuuden suhteessa siihen työhön, jota ihmiset oikeasti tekevät: väitteen jäljittämiseen lähteelleen, sen tarkistamiseen tukeeko lähde sitä ja sen korjaamiseen, kun näin ei ole.
+Ehdotuksia on tehty ekosysteemin terveysmittareista, opetusdatan monimuotoisuusvaatimuksista ja paremmin rahoitetuista tarkistustyökaluista. En tiedä, mikä niistä auttaisi tarpeeksi. Haluaisin nähdä niiden toimivuuden työssä, jota ihmiset oikeasti tekevät: väitteen jäljittämisessä lähteeseensä, sen tarkistamisessa tukeeko lähde väitettä, ja sen korjaamisessa, kun näin ei ole.
 
-Tälle työlle toivoisin enemmän huomiota ja rahoitusta. Jos julkaisemisesta tehdään jatkuvasti halvempaa, meidän on tehtävä myös noista tarkistuksista helpompia.
+Juuri tälle työlle toivoisin enemmän huomiota ja rahoitusta. Jos julkaisemisesta tehdään jatkuvasti halvempaa, meidän on tehtävä myös tarkistamisesta helpompaa.
 
-Mutta joo, siinä oli se avautuminen. Lähen vittuun nukkumaan, öitä tyypit.
+Joka tapauksessa, siinäpä se avautuminen. Meitsin on aika painua vittuun nukkumaan, gn tyypit.
 
 ~ A.

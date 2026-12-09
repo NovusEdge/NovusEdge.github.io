@@ -139,7 +139,7 @@ Both would need validation. My aim is to reduce dependence on a person reading t
 
 I had a similar concern when writing about [Chat Control](/blog/chat-control-eu): how much can a safeguard depend on people continuing to enforce it?
 
-Stated rules do not survive contact with people. Not because people are evil, but because rules need continuous enforcement by humans who get tired, get bought, get replaced, get outvoted and get bored. The surveillance side only has to win once. The compute pause side has to win every single year until 2040.
+Stated rules do not survive contact with people. They need continuous enforcement by humans who get tired, get bought, get replaced, get outvoted and get bored. The surveillance side only has to win once. The compute pause side has to win every single year until 2040.
 
 So the thing worth building is the thing that does not need anyone to keep choosing it. Make mass surveillance architecturally impossible instead of illegal, which is what I am poking at with [ØCLOAK](/portfolio/ocloak). Make unilateral compute accumulation structurally impossible instead of treaty-prohibited. Make the manufacturing process itself such that you cannot train past a line without a number of other people's consent, because the consent is a physical dependency rather than a signature.
 

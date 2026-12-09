@@ -10,7 +10,7 @@
     },
     "bad-code-is-indeed-expensive": {
       "title": "Huono koodi on todellakin kallista",
-      "description": "”Älä optimoi ennenaikaisesti” oli neuvo ihmisille, jotka kirjoittavat jo kelvollista koodia. Avautuminen startupeista, jotka skaalaavat ostamalla isompaa rautaa, polttavat tokeneita kuin ne olisivat ilmaisia ja julkaisevat markdown-tiedoston ydin-IP:nään."
+      "description": "”Älä optimoi liian aikaisin” oli neuvo ihmisille, jotka kirjoittavat jo valmiiksi kelvollista koodia. Rantti startupeista, jotka skaalautuvat ostamalla isompia koneita, polttavat tokeneita kuin ne olisivat ilmaisia ja shippaavat markdown-tiedoston ydin-IP:nään."
     },
     "building-vs-creating": {
       "title": "Rakentaminen vs. luominen",
@@ -30,7 +30,7 @@
     },
     "epistemic-collapse": {
       "title": "Mistä tietää, mikä on totta?",
-      "description": "Ajatuksia synteettisestä mediasta, väitteiden tarkistamisen vaatimasta työstä ja siitä, miksi sisällön massatuotanto voi hukuttaa varmentajat alleen."
+      "description": "Ajatuksia synteettisestä mediasta, väitteiden tarkistamisen vaivasta ja siitä, miksi sisällön massatuotanto voi hukuttaa sen varmentajat alleen."
     },
     "fine-tuning-openjev-on-62695-ab-tests": {
       "title": "OpenJevin hienosäätö 62 695 A/B-testillä",
@@ -86,7 +86,7 @@
     },
     "plan-a-ai": {
       "title": "Puhutaan Plan A:sta",
-      "description": "AI Futures Project haluaa Yhdysvaltojen ja Kiinan pysäyttävän superälyn kehityksen vuoteen 2040 asti. Se on hyvä suunnitelma. Kuusikymmentä päivää sen julkaisemisen jälkeen kymmenentuhatta agenttia ratkaisi Navier-Stokesin yhtälöt."
+      "description": "AI Futures Project haluaa Yhdysvaltojen ja Kiinan pysäyttävän supertekoälyn kehityksen vuoteen 2040 asti. Se on hyvä suunnitelma. Kuusikymmentä päivää sen julkaisemisen jälkeen kymmenentuhatta agenttia ratkaisi Navier–Stokesin."
     },
     "post-labour-post-learning": {
       "title": "Tarvitseeko ihmisten edes tehdä enää näin paljon töitä?",
@@ -160,7 +160,7 @@
     },
     "bad-code-is-indeed-expensive": {
       "title": "Schlechter Code ist tatsächlich teuer",
-      "description": "„Optimiere nicht zu früh“ war ein Ratschlag für Leute, die bereits ordentlichen Code schreiben. Ein Rant über Startups, die skalieren, indem sie dickere Server mieten, Tokens verbrennen, als wären sie kostenlos, und eine Markdown-Datei als ihr Core-IP shippen."
+      "description": "„Optimiere nicht zu früh“ war ein Rat für Leute, die bereits ordentlichen Code schreiben. Ein Rant über Startups, die skalieren, indem sie größere Kisten kaufen, Tokens verballern, als wären sie kostenlos, und eine Markdown-Datei als ihr eigentliches Core-IP shippen."
     },
     "building-vs-creating": {
       "title": "Bauen vs. Erschaffen",
@@ -180,7 +180,7 @@
     },
     "epistemic-collapse": {
       "title": "Woher weiß man, was wahr ist?",
-      "description": "Gedanken zu synthetischen Medien, dem Aufwand beim Prüfen von Behauptungen und warum die Produktion von noch mehr Content die Leute überfordern kann, die ihn verifizieren wollen."
+      "description": "Gedanken über synthetische Medien, den Aufwand beim Prüfen von Behauptungen und warum die Produktion von immer mehr Content diejenigen überfordern kann, die versuchen, ihn zu verifizieren."
     },
     "fine-tuning-openjev-on-62695-ab-tests": {
       "title": "Fine-Tuning von OpenJev auf 62.695 A/B-Tests",
@@ -309,8 +309,8 @@
       "description": "1979年のIBMのスライドには、コンピュータは決して経営判断を下してはならないと書かれている。2026年、コンピュータはどうあれ判断を下すようになっており、そのうちの1台には苦痛の軸が存在しているかもしれない。"
     },
     "bad-code-is-indeed-expensive": {
-      "title": "ダメなコードはやっぱり高くつく",
-      "description": "「早すぎる最適化はするな」は、もともとまともなコードが書ける人たちへのアドバイスだった。よりデカいマシンを買い足してスケールし、トークンを無料かのように燃やし、MarkdownファイルをコアIPとしてリリースするスタートアップに対する愚痴。"
+      "title": "悪いコードはやっぱり高くつく",
+      "description": "「早すぎる最適化をするな」は、もともとまともなコードが書ける連中へのアドバイスだった。デカいインスタンスを買い足してスケールさせ、タダ同然のようにトークンを溶かし、ただのMarkdownファイルを自社のコアIPとしてリリースするようなスタートアップへの愚痴。"
     },
     "building-vs-creating": {
       "title": "Building vs. Creating",
@@ -329,8 +329,8 @@
       "description": "TryHackMeのDaily Bugleルームで、Metasploitを使ってJoomlaのフィンガープリント採取とエクスプロイトを行い、足がかりを得て権限昇格する手順。"
     },
     "epistemic-collapse": {
-      "title": "何が本当かなんて、どうやって見分ける？",
-      "description": "合成メディア、主張を検証する労力、そしてコンテンツの大量生産がなぜそれを検証しようとする人々を圧倒してしまうのかについての雑感。"
+      "title": "何が本当かなんて、どうやって見分ければいいんだろう？",
+      "description": "合成メディアや真偽確認の労力、そしてコンテンツの量産がなぜ検証する側をパンクさせてしまうのかについての雑感。"
     },
     "fine-tuning-openjev-on-62695-ab-tests": {
       "title": "62,695件のA/BテストでOpenJevをファインチューニングする",
@@ -385,8 +385,8 @@
       "description": "学校や人に教えること、そして良い成績を取ることが本当に何かを学んでいることを意味するのかについての雑感。"
     },
     "plan-a-ai": {
-      "title": "Plan Aについて話そう",
-      "description": "AI Futures Projectは、米中が超知能の開発を2040年まで一時停止することを望んでいる。優れた計画だ。彼らがそれを発表してから60日後、1万のエージェントがNavier-Stokes方程式を解いてしまった。"
+      "title": "プランAについて話そう",
+      "description": "AI Futures Projectは、アメリカと中国が2040年まで超知能の開発を一時停止することを望んでいる。筋のいい計画だ。彼らがそれを公開してから60日後、1万のエージェントがナビエ・ストークス方程式を解いてしまった。"
     },
     "post-labour-post-learning": {
       "title": "人間ってもうこんなに働く必要あるんだっけ？",
@@ -459,8 +459,8 @@
       "description": "En IBM-slide från 1979 säger att en dator aldrig får fatta ett ledningsbeslut. År 2026 fattar datorerna dem ändå, och en av dem har kanske en smärtaxel."
     },
     "bad-code-is-indeed-expensive": {
-      "title": "Dålig kod är verkligen dyrt",
-      "description": "\\\"Optimera inte för tidigt\\\" var ett råd för folk som redan skriver hyfsad kod. En rant om startups som skalar genom att köpa större burkar, bränner tokens som om de vore gratis och skeppar en markdown-fil som sin kärn-IP."
+      "title": "Dålig kod är faktiskt dyrt",
+      "description": "”Optimera inte för tidigt” var ett råd för folk som redan skriver hyfsad kod. En rant om startups som skalar genom att köpa större burkar, bränner tokens som om de vore gratis och skeppar en markdown-fil som sin kärn-IP."
     },
     "building-vs-creating": {
       "title": "Bygga vs. skapa",
@@ -480,7 +480,7 @@
     },
     "epistemic-collapse": {
       "title": "Hur vet man vad som är sant?",
-      "description": "Tankar om syntetiska medier, jobbet med att faktagranska påståenden och varför ökad innehållsproduktion kan överväldiga dem som försöker verifiera det."
+      "description": "Tankar om syntetiska medier, jobbet med att granska påståenden och varför ökad produktion av innehåll kan överväldiga dem som försöker verifiera det."
     },
     "fine-tuning-openjev-on-62695-ab-tests": {
       "title": "Finjustering av OpenJev på 62 695 A/B-tester",
@@ -536,7 +536,7 @@
     },
     "plan-a-ai": {
       "title": "Låt oss prata om Plan A",
-      "description": "AI Futures Project vill att USA och Kina ska pausa superintelligens fram till 2040. Det är en bra plan. Sextio dagar efter att de publicerade den löste tiotusen agenter Navier-Stokes."
+      "description": "AI Futures Project vill att USA och Kina pausar superintelligens fram till 2040. Det är en bra plan. Sextio dagar efter att de publicerade den löste tiotusen agenter Navier-Stokes."
     },
     "post-labour-post-learning": {
       "title": "Behöver folk ens jobba så här mycket längre?",
@@ -609,8 +609,8 @@
       "description": "一张 1979 年的 IBM 幻灯片写道，计算机绝不能做出管理决策。到了 2026 年，计算机反正已经在做决策了，而且其中某一个可能还拥有了痛苦轴。"
     },
     "bad-code-is-indeed-expensive": {
-      "title": "烂代码确实代价高昂",
-      "description": "“不要过早优化”是给原本就能写出体面代码的人的建议。一篇吐槽贴，献给那些靠买更高配机器来扩容、把 token 乱烧当不要钱、把一个 markdown 文件当核心 IP 交付的初创公司。"
+      "title": "烂代码真的很贵",
+      "description": "“过早优化是万恶之源”本来是给那些已经能写出体面代码的人的建议。这是一篇吐槽：吐槽那些靠堆配置扩容、把 token 当水烧、把一份 markdown 文件当核心 IP 发布的初创公司。"
     },
     "building-vs-creating": {
       "title": "Building vs. Creating（构建与创造）",
@@ -630,7 +630,7 @@
     },
     "epistemic-collapse": {
       "title": "你怎么知道什么是真的？",
-      "description": "关于合成媒体、核实言论的工作，以及为什么生产更多内容会压垮那些试图核实它的人的一些思考。"
+      "description": "关于合成媒体、核查事实的成本，以及为什么生成更多内容会压垮试图核实它的人的一些思考。"
     },
     "fine-tuning-openjev-on-62695-ab-tests": {
       "title": "在 62,695 次 A/B 测试上微调 OpenJev",
@@ -686,7 +686,7 @@
     },
     "plan-a-ai": {
       "title": "聊聊 Plan A",
-      "description": "AI Futures Project 希望美中两国在 2040 年之前暂停超级智能的研发。这是个好计划。但在他们发布该计划 60 天后，一万个智能体就解出了 Navier-Stokes 方程。"
+      "description": "AI Futures Project 希望美中两国将超级智能的研发暂停到 2040 年。这是个好计划。但在他们发布该计划六十天后，一万个智能体解出了 Navier-Stokes 方程。"
     },
     "post-labour-post-learning": {
       "title": "我们真的还需要大家干这么多活吗？",

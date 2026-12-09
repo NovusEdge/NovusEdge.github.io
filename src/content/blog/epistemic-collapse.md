@@ -11,13 +11,13 @@ Lately my feeds have been full of death-of-truth video essays and dead internet 
 
 A lot of the AI risk discussion I read concerns deliberate deception: models concealing their behaviour or gaming evaluations. I'm also worried about the amount of content being produced. Even when nobody intends to deceive, someone still has to check the claims.
 
-One January 2026 study showed participants AI-generated videos of crimes and told them in advance that the videos were fake. Participants who accepted that warning were still influenced by what they'd seen. That's the part I find worrying: recognising a fake didn't fully remove its effect in this experiment.
+A [January 2026 study](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12848074/) showed participants a deepfake of someone confessing to a crime and told them in advance that it was fake. Participants who said they believed that warning were still influenced by what they'd seen. That's the part I find worrying: recognising a fake didn't fully remove its effect in this experiment.
 
 (I'm starting to hate this fucking timeline more and more gng)
 
-By mid-2025 there were over 1,200 AI-generated "news" sites publishing under plausible mastheads in sixteen languages. The EU counted AI involvement in 27% of foreign information-manipulation attempts, nearly triple the year before. AI-generated misleading posts were also going disproportionately viral despite mostly coming from small accounts.
+By May 2025 NewsGuard was tracking [nearly 1,300](https://www.niemanlab.org/?p=244007) AI-generated "news" sites publishing under plausible mastheads in sixteen languages. The EU found AI involved in [27% of the foreign information-manipulation incidents](https://www.eeas.europa.eu/sites/default/files/2026/documents/EEAS%204th%20Threat%20Report_web.pdf) it detected, more than triple the year before. AI-generated misleading posts were also going [disproportionately viral](https://arxiv.org/abs/2505.10266), and more often from smaller accounts.
 
-I remember reading reports about bots making up most internet traffic during COVID, though I can't place the study now. My feeds have since filled with mass-produced engagement bait, including shrimp Jesus, my beloved. I don't think traffic figures alone tell us how much of a conversation is fake, but the posts themselves are hard to miss.
+In 2024 bots made up [more than half of all internet traffic](https://www.thalesgroup.com/en/worldwide/security/press_release/bots-now-make-nearly-half-all-internet-traffic-globally) for the first time in a decade. My feeds have filled with mass-produced engagement bait, including shrimp Jesus, my beloved. I don't think traffic figures alone tell us how much of a conversation is fake, but the posts themselves are hard to miss.
 
 Like bruh there's literal "authors" and "musicians" and "photographers" that now exist that are just a fucking prompt loop with a payout account attached.
 
@@ -27,7 +27,7 @@ What bothers me is how tired people seem of checking. Hank talks about this in a
 
 I've been reading about several problems under the heading of "epistemic collapse". The terms differ across fields, and I think some of the problems are connected.
 
-The ML people mean **model collapse** where you train a model on the outputs of a previous model, repeat a few times, and the tails of the original distribution disappear while each generation drifts further from whatever ground truth it was anchored to, and this has been *proven* mathematically btw. Model collapse can't be avoided when training solely on synthetic data. The ecosystem version is worse: when researchers tested 27 LLMs across 155 topics every single one was less epistemically diverse than a basic web search and the larger models produced *less* diverse claims.
+The ML people mean **model collapse** where you train a model on the outputs of a previous model, repeat a few times, and the tails of the original distribution disappear while each generation drifts further from whatever ground truth it was anchored to, and this has been [*proven* mathematically](https://doi.org/10.1038/s41586-024-07566-y) btw, at least for simplified models. If you train on model output indiscriminately, collapse can't be avoided. The ecosystem version is worse: when [researchers tested 27 LLMs](https://arxiv.org/abs/2510.04226) across 155 topics every single one was less epistemically diverse than a basic web search and the larger models produced *less* diverse claims.
 
 Another concern is validation overload. Peer reviewers, fact-checkers, editors, courts, and teachers have limited time. They can receive more material than they can check, especially when producing it takes very little human work.
 
