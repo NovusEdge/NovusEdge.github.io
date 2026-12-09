@@ -32,7 +32,6 @@ const Agentation = import.meta.env.DEV
   : null
 
 const StackGraphV2 = import.meta.env.DEV ? lazy(() => import('./routes/stack/graph-v2')) : null
-const ResearchPaperLab = import.meta.env.DEV ? lazy(() => import('./routes/lab/research-paper')) : null
 
 const FriendsLayer = lazy(() => import('./components/pet/friends-layer').then((m) => ({ default: m.FriendsLayer })))
 
@@ -103,16 +102,6 @@ function LocaleTree({ locale }: { locale: Locale }) {
                 element={
                   <Suspense fallback={null}>
                     <StackGraphV2 />
-                  </Suspense>
-                }
-              />
-            )}
-            {ResearchPaperLab && (
-              <Route
-                path="lab/research-paper"
-                element={
-                  <Suspense fallback={null}>
-                    <ResearchPaperLab />
                   </Suspense>
                 }
               />

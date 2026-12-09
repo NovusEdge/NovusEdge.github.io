@@ -158,14 +158,14 @@ export function Gates() {
   )
 }
 
-// The drawing, in viewBox units (520 x 280). Each number leaves the report as a token, stops at
+// The drawing, in viewBox units (520 x 280). Each claim leaves the report as a token, stops at
 // the gate, which looks it up in the run records below, then lands in published or refused.
 // One token moves at a time.
 const GATE = { x: 245, y: 95 }
 const TOKENS = [
-  { label: '0.25–0.4', caption: 'friction range', from: { x: 87, y: 100 }, to: { x: 418, y: 78 }, ok: true },
-  { label: '0.38 vs 0.41', caption: 'mean return', from: { x: 87, y: 150 }, to: { x: 418, y: 122 }, ok: true },
-  { label: 'about 6%', caption: 'the gap, in chat', from: { x: 87, y: 200 }, to: { x: 418, y: 222 }, ok: false },
+  { label: 'beats baseline', from: { x: 93, y: 90 }, to: { x: 418, y: 78 }, ok: true },
+  { label: 'holds across seeds', from: { x: 93, y: 140 }, to: { x: 418, y: 122 }, ok: true },
+  { label: 'works at 70B', from: { x: 93, y: 190 }, to: { x: 418, y: 222 }, ok: false },
 ]
 const TURN = 2300
 
@@ -199,18 +199,15 @@ export function Provenance() {
       <svg
         viewBox="0 0 520 280"
         role="img"
-        aria-label="The Hopper report's three numbers go through the gate one at a time. 0.25–0.4 and 0.38 vs 0.41 trace back to the run records and are published. 'about 6%' has no source in the run records and is refused."
+        aria-label="Three claims from an agent's write-up go through the gate one at a time. 'beats baseline' and 'holds across seeds' trace back to the run records and are published. 'works at 70B' has no run behind it and is refused."
       >
-        <rect className="vf-p-card" x="12" y="24" width="150" height="232" rx="6" />
+        <rect className="vf-p-card" x="12" y="24" width="160" height="232" rx="6" />
         <text className="vf-p-head" x="24" y="48">
-          report.md
+          agent's write-up
         </text>
         {TOKENS.map((k) => (
           <g key={k.label}>
-            <text className="vf-p-cap" x="24" y={k.from.y - 20}>
-              {k.caption}
-            </text>
-            <rect className={k.ok ? 'vf-p-chip' : 'vf-p-chip vf-p-bad'} x="24" y={k.from.y - 14} width="126" height="28" rx="4" />
+            <rect className={k.ok ? 'vf-p-chip' : 'vf-p-chip vf-p-bad'} x="24" y={k.from.y - 14} width="138" height="28" rx="4" />
             <text className="vf-p-num" x="34" y={k.from.y + 5}>
               {k.label}
             </text>
@@ -251,12 +248,12 @@ export function Provenance() {
         {TOKENS.map((k) => (
           <g key={k.label} transform={`translate(${k.to.x} ${k.to.y})`}>
             <g data-token>
-              <rect className={k.ok ? 'vf-p-tok' : 'vf-p-tok vf-p-bad'} x="-88" y="-14" width="176" height="28" rx="14" />
-              <text className="vf-p-num" x="-76" y="5">
+              <rect className={k.ok ? 'vf-p-tok' : 'vf-p-tok vf-p-bad'} x="-94" y="-14" width="188" height="28" rx="14" />
+              <text className="vf-p-num" x="-82" y="5">
                 {k.label}
               </text>
-              <text data-status className={k.ok ? 'vf-p-status' : 'vf-p-status vf-p-miss'} x="78" y="5" textAnchor="end">
-                {k.ok ? 'sourced' : 'no source'}
+              <text data-status className={k.ok ? 'vf-p-status' : 'vf-p-status vf-p-miss'} x="86" y="5" textAnchor="end">
+                {k.ok ? 'sourced' : 'no run'}
               </text>
             </g>
           </g>
