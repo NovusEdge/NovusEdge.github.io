@@ -35,7 +35,7 @@ Of course, one of y'all may be reading this and thinking, '_Well this just sound
 
 **[FIGURE two-loops: what each side hears back: code gets editor diagnostics and failing tests that name the problem, placement gets a valid save, a clean run and only a screenshot if the agent asks]**
 
-The behavior tests from earlier don't carry over cleanly either. With a login, a test can just read the status code and the session cookie off the response and you're done. "The player can't get stuck in this room" isn't written down anywhere in the scene though. It depends on every ledge they can reach with the jump they actually have, whether a crate can get shoved into the one corner they need to climb, and whether a door can shut behind them before the lever's in reach. That's a question about the whole room at once, and something has to work it out from the geometry, the physics and the controller before there's even anything to test.
+The behavior tests from earlier don't carry over cleanly either. With a login, a test can just read the status code and the session cookie off the response and you're done. "The player can't get stuck in this room" isn't written down anywhere in the scene though. It depends on every ledge they can reach with the jump they actually have, whether a crate can get shoved into the one corner they need to climb, and whether a door can shut behind them before the lever's in reach. Something has to work that out from the geometry, the physics and the controller before there's even anything to test.
 
 ## Problems
 
@@ -375,7 +375,7 @@ The map can patch that, since it knows whose stuff is whose, so when the lightin
 
 ### It happened making this post
 
-I ran into a small version of the role split making the stealth figure for this post. I had one agent do the level layout as a grey blockout with named paths and markers (the player's route, the guard's patrol, where the torch goes) and a second one do the look: materials, lighting, rendering. The handoff was a short note on what the second agent wasn't allowed to change. The layout only worked with the moonlight coming from one direction though, and that was a lighting setting, so it belonged to the second agent. With its default the shadow strip shrank to about 1.6 m and the stealth route stopped working, so the note had to spell it out. That's the torch problem again, in a figure about the torch problem.
+I ran into a small version of the role split making the stealth figure for this post. I had one agent do the level layout as a grey blockout with named paths and markers (the player's route, the guard's patrol, where the torch goes) and a second one do the look: materials, lighting, rendering. The handoff was a short note on what the second agent wasn't allowed to change. The layout only worked with the moonlight coming from one direction though, and that was a lighting setting, so it belonged to the second agent. With its default the shadow strip shrank to about 1.6 m and the stealth route stopped working, so the note had to spell it out.
 
 Another agent working on a different figure added an import for a file it hadn't written yet, and the whole post went down while I had it open. Nothing was wrong with what it was building, it just landed half an edit in a workspace someone else was using.
 

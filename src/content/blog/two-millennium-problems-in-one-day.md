@@ -73,7 +73,7 @@ The note is also the most excited I've ever seen a mathematician sound in writin
 
 His one concrete example is the idea of chaining theta lifts to imitate the "multiplicity" trick from Stepanov's proof of RH over function fields. For a prime sum of length X, Claude suggested a chain of length √X. "(And yet, what else could it be?)" He admits he has "little mastery of automorphic forms on higher rank groups", which is where a lot of the argument lives. The 20-step timeline on page 3 is a Claude summary that he warns "might make zero sense". It runs from the 6th of October to a final step on the 16th of November that just says "GRH".
 
-There's a nice cross-lab bit in there too. He credits OpenAI's "good taste" with problems. Working out the equality case of their Ehrhart result is where he says he "immediately understood Navier-Stokes was going to fall". He also recognised their Siegel argument as "Stepanov without multiplicity", which is the exact gap the theta lifts fill. So the AI-for-math race isn't neatly one lab against another. People are reading each other's model output and building on it.
+There's a nice cross-lab bit in there too. He credits OpenAI's "good taste" with problems. Working out the equality case of their Ehrhart result is where he says he "immediately understood Navier-Stokes was going to fall". He also recognised their Siegel argument as "Stepanov without multiplicity", which is the exact gap the theta lifts fill.
 
 ## Is it real
 
@@ -87,9 +87,7 @@ If Comparator comes back clean, we're in a strange place. The Riemann Hypothesis
 
 ## Where this goes (speculation)
 
-Everything above is what's been claimed and checked. This section is me guessing, so weigh it accordingly.
-
-**The pattern.** Line the results up and the same shape keeps showing up. A human picks the problem and steers toward the right setting, and then the model does the technical heavy lifting in exactly the area the human knows least. Alpöge says this outright about automorphic forms on higher rank groups. The output is too big to read: 175,000 Lean files for RH, around 2,270 files and 600,000 lines for Navier–Stokes, and a 250,000-page "book" nobody will open. So Lean ends up doing the refereeing. And when two labs land on the same ETH algorithm on the same day, it looks less like genius and more like a capability threshold getting crossed. The ideas were sitting there waiting for something strong enough to reach them.
+**The pattern.** A human picks the problem and steers toward the right setting, and then the model does the technical heavy lifting in exactly the area the human knows least. Alpöge says this outright about automorphic forms on higher rank groups. The output is too big to read: 175,000 Lean files for RH, around 2,270 files and 600,000 lines for Navier–Stokes, and a 250,000-page "book" nobody will open. So Lean ends up doing the refereeing. And when two labs land on the same ETH algorithm on the same day, it looks less like genius and more like a capability threshold getting crossed.
 
 **The cadence.** In July it was a counterexample to one conjecture. By November it was two Millennium problems. That's five months. I'm not going to extrapolate a curve from nine data points, but there are four Millennium problems left (P vs NP, Hodge, Yang–Mills and Birch–Swinnerton-Dyer), and I'd be less surprised than I was a year ago to see another one claimed in 2027.
 

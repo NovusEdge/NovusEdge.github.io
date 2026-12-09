@@ -196,7 +196,10 @@ for (const slug of todoSlugs) {
       }
     }
 
-    const [title, description, ...proseTranslated] = checked
+    // A field that starts with a quote comes back from the model with \" escapes, which the
+    // listings JSON then double-escapes and the page shows as a literal backslash.
+    const [title, description] = checked.slice(0, 2).map((s) => s.replace(/\\"/g, '"'))
+    const proseTranslated = checked.slice(2)
     proseIdx.forEach((chunkIndex, j) => {
       chunks[chunkIndex] = { ...chunks[chunkIndex], text: proseTranslated[j] }
     })

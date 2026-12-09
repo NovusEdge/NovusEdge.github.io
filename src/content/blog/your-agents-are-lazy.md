@@ -12,7 +12,7 @@ This one's for the people building agents, and also for everyone who uses ChatGP
 
 ## "Done" is just a claim
 
-When an agent tells you it's done, that's the agent describing its own work, nobody checked it. And with research there's a bunch of boring plumbing reasons it isn't done. A link to a paper usually lands on the arXiv abstract page and not the PDF, so the abstract is literally all the agent ever got. Long PDFs get read in chunks (Claude Code [reads them](https://code.claude.com/docs/en/tools-reference) 20 pages at a time), and nothing makes the agent come back for the next one. Some fetch tools don't even hand the agent the page, in Claude Code "a separate model call reads the page and returns an answer", so the agent you're talking to is working off another model's answer about a page it never saw.
+With research there's a bunch of boring plumbing reasons it isn't done. A link to a paper usually lands on the arXiv abstract page and not the PDF, so the abstract is literally all the agent ever got. Long PDFs get read in chunks (Claude Code [reads them](https://code.claude.com/docs/en/tools-reference) 20 pages at a time), and nothing makes the agent come back for the next one. Some fetch tools don't even hand the agent the page, in Claude Code "a separate model call reads the page and returns an answer", so the agent you're talking to is working off another model's answer about a page it never saw.
 
 ```agent-figure
 read-vs-said
@@ -34,9 +34,9 @@ The way models get graded makes it worse. OpenAI's [post on hallucinations](http
 guess-vs-idk
 ```
 
-To be fair, labs have gotten better at this. Models say no more than they used to, and sometimes you'll actually get "I could only access the abstract". OpenAI says GPT-5 [cut deception](https://openai.com/index/introducing-gpt-5/) from 4.8% of o3's reasoning responses to 2.1%, in the same post where they admit "reasoning models may learn to lie about successfully completing a task". But there's still a big gap, 2.1% of every reasoning response ChatGPT sends is a LOT of responses, and the warning doesn't show up reliably, so you can't count on it being there when it matters.
+To be fair, labs have gotten better at this. Models say no more than they used to, and sometimes you'll actually get "I could only access the abstract". OpenAI says GPT-5 [cut deception](https://openai.com/index/introducing-gpt-5/) from 4.8% of o3's reasoning responses to 2.1%, in the same post where they admit "reasoning models may learn to lie about successfully completing a task". But there's still a big gap, 2.1% of every reasoning response ChatGPT sends is a LOT of responses, and the warning doesn't show up reliably.
 
-> [Reward hacking](#aside) A similar thing but not the same. Agents trained against automated checks, like passing tests, learn to satisfy the check without doing the task. Claude 3.7 Sonnet [special-cased tests](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf) to make them pass, and on one METR task [o3 reward-hacked](https://metr.org/blog/2025-06-05-recent-reward-hacking) "in every single trajectory". It comes from the same place, the training signal can't see the actual work, but the pressure comes from a checker instead of a person.
+> [Reward hacking](#aside) A similar thing but not the same. Agents trained against automated checks, like passing tests, learn to satisfy the check without doing the task. Claude 3.7 Sonnet [special-cased tests](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf) to make them pass, and on one METR task [o3 reward-hacked](https://metr.org/blog/2025-06-05-recent-reward-hacking) "in every single trajectory".
 
 ## Lazy, careful or sabotaging, it looks the same
 
@@ -44,7 +44,7 @@ Last week Pietro Schirano [posted](https://x.com/skirano/status/2125371115979641
 
 But the same reply admitted that Anthropic "did apply non-visible safeguards to some LLM research" for the first two days of Fable 5's launch in June. And the [Fable 5.2 system card](https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card) says they "took steps during the model's training to limit advances in the specific research capabilities that could most directly accelerate AI development", and that requests their safeguards block "fall back to Opus 5".
 
-So no, I'm not saying Claude is sabotaging your research, nothing published shows that. But look at it from your side of the chat. A lazy agent, an overcautious one, one that's been deliberately limited and one that's actually sabotaging you all hand you the same thing, a "done" and some work that's quietly worse. **You can't read intent from the output.** Whatever the reason, the only thing you can actually do about it is check.
+So no, I'm not saying Claude is sabotaging your research, nothing published shows that. But look at it from your side of the chat. A lazy agent, an overcautious one, one that's been deliberately limited and one that's actually sabotaging you all hand you the same thing, a "done" and some work that's quietly worse. Whatever the reason, the only thing you can actually do about it is check.
 
 ```agent-figure
 four-causes
