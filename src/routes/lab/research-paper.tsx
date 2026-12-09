@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { posts } from '../../lib/posts'
 import { ResearchPage } from '../blog/research-page'
+import { Gates, Provenance, SetupTime } from '../../components/vibe-figures'
+import { useAutoplay } from '../../components/spatial/kit'
 
 // Dev-only preview of the vibe research draft on the research-page template.
 
@@ -67,6 +69,12 @@ function HopperRewrite() {
   const [step, setStep] = useState(OPENING_STEP)
   const go = (i: number) => setStep((i + steps.length) % steps.length)
   const row = useRef<HTMLDivElement>(null)
+  const { running } = useAutoplay(row)
+  useEffect(() => {
+    if (!running) return
+    const timer = setTimeout(() => setStep((s) => (s + 1) % steps.length), 3200)
+    return () => clearTimeout(timer)
+  }, [running, step])
   // On phones the step row scrolls sideways; keep the selected step in view.
   useEffect(() => {
     const el = row.current
@@ -167,12 +175,12 @@ export default function ResearchPaperLab() {
       description={post.description}
       url="https://khimani.dev/blog/on-vibe-researching/"
       tldr={[
-        'Research with agents is mostly an execution problem: getting a machine, setting it up, and checking what comes back.',
-        'Good checks rebuild bureaucracy in software, but gate on what you produced instead of who you are.',
+        'What slows research with agents down is getting a machine, setting it up, and checking what comes back.',
+        'Evals are bureaucracy rebuilt in software. This one looks at the work, not the CV.',
         'Checks get gamed, so the gate has to say what it can and can\'t see.',
         'Who decides which ideas get compute is still open.',
       ]}
-      figures={{ 'compute-share': <ComputeShare />, hopper: <HopperRewrite /> }}
+      figures={{ 'compute-share': <ComputeShare />, hopper: <HopperRewrite />, 'setup-time': <SetupTime />, gates: <Gates />, provenance: <Provenance /> }}
       acknowledgements={<p>Atelier began as postharmonic, built at the NS27 hackathon with my friends: Ashutosh, Abhinav, and Vic.</p>}
       markdown={post.content}
       citeKey="khimani2026vibe"

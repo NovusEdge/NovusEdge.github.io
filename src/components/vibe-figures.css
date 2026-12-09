@@ -1,0 +1,235 @@
+/* Figures for the vibe research post. Colours come from the research page's --eg tokens,
+   so light and dark follow the page. */
+
+/* Setup vs run. --t is elapsed minutes, 0 to 45, set by the timeline; its default is the end. */
+.vf-setup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--eg-sub);
+}
+.vf-setup-head b {
+  display: inline-block;
+  min-width: 4.5ch;
+  font-variant-numeric: tabular-nums;
+  color: var(--eg-ink);
+}
+.vf-setup-row {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.vf-setup-who {
+  font-size: 13px;
+  color: var(--eg-ink);
+}
+.vf-track {
+  position: relative;
+  height: 36px;
+  border-radius: 4px;
+  background: var(--eg-wash);
+  box-shadow: inset 0 0 0 1px var(--eg-border);
+}
+.vf-track-fill {
+  display: flex;
+  height: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  clip-path: inset(0 calc(100% - var(--t) * 100% / 45) 0 0);
+}
+.vf-seg {
+  display: flex;
+  align-items: center;
+  padding-inline: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.vf-seg-setup,
+.vf-sw-setup {
+  background: color-mix(in srgb, var(--eg-cat-2) 30%, transparent);
+  color: var(--eg-ink);
+}
+.vf-seg-run,
+.vf-sw-run {
+  background: var(--eg-cat-1);
+  color: var(--eg-on-cat);
+}
+.vf-playhead {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: calc(var(--t) * 100% / 45);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--eg-ink);
+}
+.vf-axis {
+  position: relative;
+  height: 16px;
+  margin-left: calc(9.5rem + 12px);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--eg-faint);
+}
+.vf-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.vf-axis span:first-child {
+  transform: none;
+}
+.vf-axis span:last-child::after {
+  content: ' min';
+}
+.vf-axis span:last-child {
+  transform: translateX(-100%);
+  white-space: nowrap;
+}
+.vf-setup-who small {
+  display: block;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--eg-faint);
+}
+@media (max-width: 560px) {
+  .vf-setup-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .vf-axis {
+    margin-left: 0;
+  }
+}
+
+/* Two lanes of stations. */
+.vf-gates {
+  display: grid;
+  gap: 18px;
+}
+.vf-lane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--eg-sub);
+}
+.vf-lane-head b {
+  color: var(--eg-ink);
+}
+.vf-stations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vf-stations li {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--eg-ink);
+}
+.vf-stations li::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: var(--eg-panel-line);
+}
+.vf-stations li:first-child::before {
+  display: none;
+}
+/* The page spaces list items in prose; these lists set their own spacing. */
+.eg .vf-stations li + li {
+  margin-top: 0;
+}
+.vf-box {
+  padding: 6px 10px;
+  border: 1px solid var(--eg-panel-line);
+  border-radius: 4px;
+  background: var(--eg-control);
+}
+.vf-stations li[data-end='no'] .vf-box {
+  font-weight: 600;
+  border-color: var(--eg-cat-2);
+  background: color-mix(in srgb, var(--eg-cat-2) 18%, transparent);
+}
+.vf-stations li[data-end='yes'] .vf-box {
+  font-weight: 600;
+  border-color: var(--eg-green);
+  background: color-mix(in srgb, var(--eg-green) 18%, transparent);
+}
+/* Provenance: an SVG flow, report to gate to published or refused. */
+.vf-prov svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: inherit;
+}
+.vf-p-card {
+  fill: var(--eg-control);
+  stroke: var(--eg-border);
+}
+.vf-p-head {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: var(--eg-sub);
+}
+.vf-p-cap {
+  font-size: 11px;
+  fill: var(--eg-faint);
+}
+.vf-p-chip,
+.vf-p-tok {
+  fill: var(--eg-hi-2);
+}
+.vf-p-chip.vf-p-bad,
+.vf-p-tok.vf-p-bad {
+  fill: var(--eg-hi-1);
+}
+.vf-p-tok {
+  stroke: var(--eg-panel-line);
+}
+.vf-p-num {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--eg-ink);
+}
+.vf-p-gate {
+  fill: var(--eg-well);
+  stroke: var(--eg-panel-line);
+  stroke-width: 2;
+}
+.vf-p-look {
+  stroke: var(--eg-green);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+}
+.vf-p-flash {
+  fill: none;
+  stroke: var(--eg-green);
+  stroke-width: 3;
+}
+.vf-p-status {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--eg-green);
+}
+.vf-p-look.vf-p-miss,
+.vf-p-flash.vf-p-miss {
+  stroke: var(--eg-cat-2);
+}
+.vf-p-status.vf-p-miss {
+  fill: var(--eg-cat-2);
+}

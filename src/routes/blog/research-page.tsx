@@ -82,6 +82,10 @@ function components(figNums: Map<string, number>, figures: Record<string, ReactN
       )
     },
     a({ href, children }) {
+      // [](#fig-key) in the markdown becomes "Figure N", numbered like the figure itself, so the
+      // prose can point at a figure without hardcoding a number that moves when figures are added.
+      const figKey = href?.startsWith('#fig-') ? href.slice(5) : undefined
+      if (figKey && figNums.has(figKey)) return <a href={href}>Figure {figNums.get(figKey)}</a>
       if (!href || !/^https?:\/\//.test(href)) return <a href={href && withSlash(href)}>{children}</a>
       return (
         <a href={href} target="_blank" rel="noreferrer noopener">
