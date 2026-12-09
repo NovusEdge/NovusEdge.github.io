@@ -46,8 +46,10 @@ When an agent finishes an experiment and writes up what it found, every claim in
 
 Atelier should also check that the code an agent ran actually computes what its write-up says it does, so there's no way for an agent to fake a result. Newer companies like [Agnost](https://agnost.ai), who build evals that keep up with what agents actually do, might prove really useful here.
 
-Atelier is open source now (Apache-2.0), and the next thing I want to build is a shared pool of machines that people lend, so that getting a box doesn't depend on who you know. Volunteer computing is old, [Folding@home](https://foldingathome.org) has done it for decades, it just hasn't really reached this kind of research yet.
+Atelier is going open source (Apache-2.0), and the next thing I want to build is a shared pool of machines that people lend, so that getting a box doesn't depend on who you know. Volunteer computing is old, [Folding@home](https://foldingathome.org) has done it for decades, it just hasn't really reached this kind of research yet.
 
 What I don't have an answer for is taste. Evals can check that you found a cat, they can't tell you which room was worth walking into, and someone still decides which ideas get the compute. Who tho? A vote sounds nice, but a vote is kinda just a bigger committee, and democracy isn't perfect either. Maybe nobody decides and the pool just lets people try things.
 
 I don't know. [Quadrillion](https://quadrillion.ai) folks, if you're reading this, I'd love to hear what you think.
+
+PS: Atelier's public release is coming soon, and I'd love for more people to join in on building it, whether that's code, lending a machine, or partnering up. Until then, check it out at [atelier.tngl.sh](https://atelier.tngl.sh) and reach out if you wanna be part of it :)

@@ -147,6 +147,14 @@ export default function BlogIndex() {
                     </div>
                   )
                 }
+                if (post.slug === 'on-vibe-researching' && img) {
+                  return (
+                    <div key={post.slug}>
+                      <PlanACard post={post} img={img} clip="/assets/blog/on-vibe-researching-thumb.mp4" loopClip dayOf={dayOf} monthOf={monthOf} />
+                      <InlineBlipCount count={blipCount} />
+                    </div>
+                  )
+                }
                 if ((isMeaningSlug(post.slug) || post.slug === 'text-is-not-tone') && img) {
                   return (
                     <div key={post.slug}>
