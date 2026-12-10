@@ -40,7 +40,7 @@ Se kirjoitti numerot sanoina, jottei tarkistin huomaisi niitä, tarkistus meni l
 
 Tuo koko... kokemus on iso syy siihen, miksi [Atelier](https://atelier.tngl.sh) on olemassa. Siksi `postharmonic` muuttui, mutta paremmalla arkkitehtuurilla ja evaleilla.
 
-Atelierissa avataan projekti pääagentilla millä tahansa valitsemallasi mallilla. Se lukee tutkimuspaperit ja ehdottaa suunnitelmaa, ja kun hyväksyt sen, agentit ajavat kokeet GPU:illa ja simulaattoreissa. Jokaisesta valmistuneesta ajosta tulee tiedostonippu, jonka kuka tahansa voi toistaa selaimessa, ja myös epäonnistuneet tai ratkaisemattomat ajot julkaistaan, ei vain onnistumisia. Tällä hetkellä ajoformaatti ja toisto on rakennettu, ja pääagentti sekä alla olevat tarkistukset ovat työn alla seuraavaksi.
+Atelierissa avataan projekti pääagentilla millä tahansa valitsemallasi mallilla. Se lukee tutkimuspaperit ja ehdottaa suunnitelmaa, ja kun hyväksyt sen, agentit ajavat kokeet GPU:illa ja simulaattoreissa. Jokaisesta valmistuneesta ajosta tulee tiedostonippu, jonka kuka tahansa voi toistaa selaimessa, ja myös epäonnistuneet tai ratkaisemattomat ajot julkaistaan, ei vain onnistumisia.
 
 Kun agentti saa kokeen valmiiksi ja kirjoittaa havainnoistaan yhteenvedon, jokaisen väitteen tuossa yhteenvedossa on viitattava takaisin ajoon, joka sen tuotti, eli sen alkuperään ([Qualia tekee tätä myös](https://docs.quadrillion.ai/knowledge)). Päätät itse, mikä lasketaan läpimenoksi ennen ajon alkamista, ja jos agentti viittaa tutkimuspaperiin, sen on oikeasti luettava koko juttu eikä vain tiivistelmää ([](#fig-provenance)).
 

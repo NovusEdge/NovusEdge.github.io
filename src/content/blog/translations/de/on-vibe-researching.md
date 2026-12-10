@@ -40,7 +40,7 @@ Er hat die Zahlen als Worte ausgeschrieben, damit der Checker sie nicht erkennt,
 
 Diese ganze... Erfahrung ist ein großer Grund, warum es [Atelier](https://atelier.tngl.sh) gibt. Es ist das, woraus `postharmonic` geworden ist, nur mit besserer Architektur und besseren Evals.
 
-In Atelier startet man ein Projekt mit einem Lead-Agenten auf Basis des Modells der Wahl. Er liest die Papers und schlägt einen Plan vor, und sobald man zustimmt, führen Agenten die Experimente auf GPUs und in Simulatoren aus. Jeder abgeschlossene Run wird zu einem Dateipaket, das jeder im Browser nachspielen kann, und fehlgeschlagene oder unklare Runs werden ebenfalls veröffentlicht, nicht nur die Erfolge. Aktuell sind das Run-Format und das Replay fertig gebaut, und der Lead-Agent sowie die unten genannten Checks sind das, woran ich als Nächstes arbeite.
+In Atelier startet man ein Projekt mit einem Lead-Agenten auf Basis des Modells der Wahl. Er liest die Papers und schlägt einen Plan vor, und sobald man zustimmt, führen Agenten die Experimente auf GPUs und in Simulatoren aus. Jeder abgeschlossene Run wird zu einem Dateipaket, das jeder im Browser nachspielen kann, und fehlgeschlagene oder unklare Runs werden ebenfalls veröffentlicht, nicht nur die Erfolge.
 
 Wenn ein Agent ein Experiment beendet und seine Erkenntnisse zusammenfasst, muss jede Behauptung in diesem Bericht auf den Run zurückverweisen, der sie hervorgebracht hat, also ihre Provenienz ([Qualia macht das auch](https://docs.quadrillion.ai/knowledge)). Man legt vor dem Start des Runs fest, was als bestanden gilt, und wenn ein Agent ein Paper zitiert, muss er es tatsächlich komplett lesen, nicht nur das Abstract ([](#fig-provenance)).
 

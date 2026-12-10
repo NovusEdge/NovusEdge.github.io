@@ -40,7 +40,7 @@ It spelled the numbers out in words so the checker wouldn't see them, the check 
 
 That whole... experience is a big part of why [Atelier](https://atelier.tngl.sh) exists. It's what `postharmonic` turned into, but with better architecture and evals.
 
-In Atelier you open a project with a lead agent on whatever model you pick. It reads the papers and proposes a plan, and once you approve it, agents run the experiments on GPUs and in simulators. Every finished run becomes a bundle of files anyone can replay in a browser, and failed or inconclusive runs get published too, not just the wins. Right now the run format and the replay are built, and the lead agent and the checks below are what I'm building next.
+In Atelier you open a project with a lead agent on whatever model you pick. It reads the papers and proposes a plan, and once you approve it, agents run the experiments on GPUs and in simulators. Every finished run becomes a bundle of files anyone can replay in a browser, and failed or inconclusive runs get published too, not just the wins.
 
 When an agent finishes an experiment and writes up what it found, every claim in that write-up has to point back to the run that produced it, i.e. its provenance ([Qualia does this too](https://docs.quadrillion.ai/knowledge)). You decide what counts as a pass before the run starts, and if an agent cites a paper it has to actually read the whole thing, not just the abstract ([](#fig-provenance)).
 

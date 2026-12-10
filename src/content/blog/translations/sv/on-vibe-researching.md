@@ -40,7 +40,7 @@ Den skrev ut siffrorna med bokstäver så att kontrollern inte skulle upptäcka 
 
 Hela den... upplevelsen är en stor anledning till att [Atelier](https://atelier.tngl.sh) finns. Det är vad `postharmonic` utvecklades till, fast med bättre arkitektur och evals.
 
-I Atelier startar du ett projekt med en lead-agent på valfri modell. Den läser rapporterna och föreslår en plan, och när du godkänt den kör agenterna experimenten på GPU:er och i simulatorer. Varje slutförd körning blir ett paket med filer som vem som helst kan spela upp i en webbläsare, och misslyckade eller tvetydiga körningar publiceras också, inte bara framgångarna. Just nu är körningsformatet och uppspelningen färdigbyggda, och lead-agenten samt kontrollerna nedan är vad jag bygger härnäst.
+I Atelier startar du ett projekt med en lead-agent på valfri modell. Den läser rapporterna och föreslår en plan, och när du godkänt den kör agenterna experimenten på GPU:er och i simulatorer. Varje slutförd körning blir ett paket med filer som vem som helst kan spela upp i en webbläsare, och misslyckade eller tvetydiga körningar publiceras också, inte bara framgångarna.
 
 När en agent slutför ett experiment och skriver ner vad den hittat måste varje påstående i sammanfattningen peka tillbaka på körningen som genererade det, alltså dess proveniens ([Qualia gör detta också](https://docs.quadrillion.ai/knowledge)). Du bestämmer vad som räknas som godkänt innan körningen startar, och om en agent citerar ett paper måste den faktiskt läsa hela texten, inte bara abstractet ([](#fig-provenance)).
 
