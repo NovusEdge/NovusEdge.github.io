@@ -82,7 +82,7 @@
     },
     "on-vibe-researching": {
       "title": "Vibe-tutkimuksesta",
-      "description": "Agenttien avulla paljon useampi pääsisi pyörittämään kokeita, joita on hautonut mielessään. Suurin rajoite on laskentatehon saatavuus ja toteuttamisen helppous."
+      "description": "Agentit voisivat antaa paljon useamman ajaa kokeita, joita he ovat hautoneet. Keskeinen rajoite on pääsy laskentatehoon ja toteutuksen helppous."
     },
     "one-in-fifty": {
       "title": "Avautuminen koulusta",
@@ -236,7 +236,7 @@
     },
     "on-vibe-researching": {
       "title": "Über Vibe Researching",
-      "description": "Agenten könnten viel mehr Leuten ermöglichen, die Experimente durchzuführen, an denen sie getüftelt haben. Die zentrale Hürde dabei sind der Zugang zu Compute und eine einfache Ausführung."
+      "description": "Agenten könnten es viel mehr Leuten ermöglichen, die Experimente durchzuführen, an denen sie getüftelt haben. Die größte Einschränkung ist der Zugang zu Compute und wie einfach die Ausführung ist."
     },
     "one-in-fifty": {
       "title": "Ein Rant über die Schule",
@@ -390,7 +390,7 @@
     },
     "on-vibe-researching": {
       "title": "Vibe Researchingについて",
-      "description": "エージェントを使えば、ずっと温めてきた実験を実行できる人がぐっと増えるかもしれない。一番のボトルネックは、計算リソースへのアクセスと実行のしやすさだ。"
+      "description": "エージェントがあれば、ずっと温めてきた実験を実行できる人がぐっと増えるかもしれない。一番の制約は、コンピュートへのアクセスと実行のしやすさだ。"
     },
     "one-in-fifty": {
       "title": "学校についての愚痴",
@@ -543,8 +543,8 @@
       "description": "Upprepade inaktuella påståenden i en AI-pipeline fick mig att börja jobba på agentminne som sparar bevis, spårar revideringar och hanterar motstridiga observationer."
     },
     "on-vibe-researching": {
-      "title": "Om vibe researching",
-      "description": "Agenter skulle kunna låta betydligt fler köra experimenten de har kokat ihop. Den största begränsningen är tillgång till beräkningskraft och hur enkelt det är att genomföra."
+      "title": "Om vibe-forskning",
+      "description": "Agenter skulle kunna låta betydligt fler köra experimenten de har kokat ihop. Den främsta begränsningen är tillgång till beräkningskraft och hur enkelt det är att genomföra dem."
     },
     "one-in-fifty": {
       "title": "En rant om skolan",
@@ -697,8 +697,8 @@
       "description": "在 AI 流水线中反复出现的过时信息，促使我开始研究一种能够记录证据、追踪修正并处理冲突观测的 Agent 记忆机制。"
     },
     "on-vibe-researching": {
-      "title": "聊聊氛围感做研究（Vibe Researching）",
-      "description": "Agent 能让更多人跑起自己琢磨出的各种实验。而核心的瓶颈在于算力获取以及执行的难易度。"
+      "title": "聊聊 Vibe Researching",
+      "description": "Agent 可以让更多人把自己琢磨已久的实验跑起来。核心限制在于算力获取和执行的难易程度。"
     },
     "one-in-fifty": {
       "title": "关于学校的吐槽",
