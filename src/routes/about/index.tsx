@@ -324,10 +324,10 @@ export default function AboutPage({ home = false }: { home?: boolean }) {
               <li
                 key={key}
                 data-card
-                className="group flex flex-col justify-between gap-6 rounded-[12px] border border-charcoal/10 bg-charcoal/[0.02] p-4 transition-[border-color,translate,background-color] duration-300 hover:-translate-y-1 hover:border-gold/60 hover:bg-gold/[0.06] dark:border-bone/10 dark:bg-bone/[0.03]"
+                className="group flex items-baseline gap-3 rounded-[12px] border border-charcoal/10 bg-charcoal/[0.02] px-4 py-3.5 transition-[border-color,translate,background-color] duration-300 hover:-translate-y-0.5 hover:border-gold/60 hover:bg-gold/[0.06] dark:border-bone/10 dark:bg-bone/[0.03]"
               >
                 <span className="font-mono text-xs text-gold/80">{String(i + 1).padStart(2, '0')}</span>
-                <span className="font-display text-lg font-bold leading-snug text-charcoal dark:text-bone">{t(key)}</span>
+                <span className="text-balance font-display text-[15px] font-medium leading-snug text-charcoal/85 dark:text-bone/85">{t(key)}</span>
               </li>
             ))}
           </ol>
