@@ -3,7 +3,6 @@ import { Routes, Route, useLocation } from 'react-router'
 import { I18nextProvider } from 'react-i18next'
 import { Header } from './components/header'
 import GrainShader from './components/react-bits/GrainShader'
-import Landing from './routes/index'
 import AboutPage from './routes/about/index'
 import BlogIndex from './routes/blog/index'
 import BlogPost from './routes/blog/post'
@@ -72,14 +71,13 @@ function LocaleTree({ locale }: { locale: Locale }) {
   return (
     <I18nextProvider i18n={i18nFor(locale.code)}>
       <LocaleContext value={locale}>
-        {/* landing is a self-contained dark cover with its own nav; header rides every other page */}
-        {bare !== '/' && <Header />}
+        <Header />
         {/* The paper pages carry their own grain, or none, so they skip the site's overlay. */}
         {bare !== '/blog/plan-a-ai' && bare !== `/blog/${OPENJEV_SLUG}` && bare !== '/blog/text-is-not-tone' && <GrainShader />}
         <div key={key} className="page-enter">
           {/* nested Routes match against the remainder of the parent path, so these are relative */}
           <Routes>
-            <Route path="" element={<Landing />} />
+            <Route path="" element={<AboutPage home />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="blog" element={<BlogIndex />} />
             <Route

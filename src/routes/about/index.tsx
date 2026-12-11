@@ -9,7 +9,7 @@ import { projects, type Project } from '../../content/projects'
 import { revealCards } from '../../lib/reveals'
 import { useLocalePath } from '../../i18n/use-locale-path'
 import { StagePet } from '../../components/pet/stage-pet'
-import { FloatingPill } from '../../components/inline-blips'
+import { BlipsSign, FloatingPill } from '../../components/inline-blips'
 import { LangMark } from '../../components/project-header'
 import gsap from 'gsap'
 import { prefersReducedMotion } from '../../lib/motion'
@@ -141,7 +141,8 @@ function PhotoStack() {
   }, [])
 
   return (
-    <div ref={root}>
+    // order-first: on phones the photos lead, ahead of six paragraphs of bio.
+    <div ref={root} className="order-first md:order-none">
       <div className="flex gap-3 md:flex-col md:gap-5 md:pt-1">
         {PHOTOS.map((p, i) => (
           <figure
@@ -210,7 +211,9 @@ function FeaturedCard({ p }: { p: Project }) {
 const PROJECTS_PER_PAGE = 4
 const TOTAL_PAGES = Math.ceil(building.length / PROJECTS_PER_PAGE)
 
-export default function AboutPage() {
+// The same page serves `/` and `/about`: at the root it is titled with the name (the site's
+// default <title> and home description, which the prerender tests pin) instead of "About".
+export default function AboutPage({ home = false }: { home?: boolean }) {
   const { t } = useTranslation()
   const scope = useRef<HTMLElement>(null)
   const [projectPage, setProjectPage] = useState(0)
@@ -221,21 +224,25 @@ export default function AboutPage() {
 
   return (
     <>
-      <Meta title={`${t('about.title')} · NovusEdge`} description="Aliasgar Khimani (NovusEdge), a founding-style engineer in Finland who takes agent systems from research idea to shipped product: docket, folo, sundial, and open-source Claude Code tools." />
+      {home ? (
+        <Meta description="Aliasgar Khimani (NovusEdge): a founding-style engineer taking agent systems from research idea to shipped product. Projects, papers and writing from Finland." />
+      ) : (
+        <Meta title={`${t('about.title')} · NovusEdge`} description="Aliasgar Khimani (NovusEdge), a founding-style engineer in Finland who takes agent systems from research idea to shipped product: docket, folo, sundial, and open-source Claude Code tools." />
+      )}
       <section ref={scope} className="relative mx-auto max-w-6xl px-6 pb-24 pt-36 lg:px-10">
 
         {/* 00 - Header */}
         <div className="flex flex-col gap-6">
           <div className="relative flex items-end gap-6 sm:gap-8">
             <div className="min-w-0 pb-1">
-              <SectionNumber n="00" label={t('about.sectionLabel')} />
+              <SectionNumber n="00" label={home ? t('landing.tagline') : t('about.sectionLabel')} />
               <div className="relative mt-3 w-fit">
                 <div className="absolute inset-y-0 -left-10 hidden flex-col items-center gap-2 lg:flex">
                   <JPLabel>私</JPLabel>
                   <span aria-hidden className="w-px flex-1 bg-gold/50" />
                 </div>
                 <h1 className="font-display text-5xl font-black text-charcoal dark:text-bone">
-                  <DecryptedText text={t('about.title')} speed={50} delay={100} />
+                  <DecryptedText text={home ? 'Aliasgar Khimani' : t('about.title')} speed={50} delay={100} />
                 </h1>
               </div>
             </div>
@@ -312,14 +319,18 @@ export default function AboutPage() {
             <span className="font-mono text-xs text-charcoal/40 dark:text-bone/40">01</span>
             <span className="font-mono text-sm font-semibold uppercase tracking-[0.3em] text-gold">{t('about.operatingPrinciples')}</span>
           </h2>
-          <ul data-card className="mt-4 space-y-2">
+          <ol className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {PRINCIPLE_KEYS.map((key, i) => (
-              <li key={i} className="flex items-center gap-3 font-mono text-base text-charcoal/70 dark:text-bone/70">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold/60" />
-                {t(key)}
+              <li
+                key={key}
+                data-card
+                className="group flex flex-col justify-between gap-6 rounded-[12px] border border-charcoal/10 bg-charcoal/[0.02] p-4 transition-[border-color,translate,background-color] duration-300 hover:-translate-y-1 hover:border-gold/60 hover:bg-gold/[0.06] dark:border-bone/10 dark:bg-bone/[0.03]"
+              >
+                <span className="font-mono text-xs text-gold/80">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-display text-lg font-bold leading-snug text-charcoal dark:text-bone">{t(key)}</span>
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
 
         {/* 03 - Building Now */}
@@ -355,6 +366,9 @@ export default function AboutPage() {
             </div>
           )}
         </div>
+
+        {/* Inline wherever the floating sign is hidden; right-aligned so its arrow has room. */}
+        <BlipsSign className="mt-14 flex justify-end min-[1600px]:hidden" />
 
         {/* 04 - OSS */}
         <div className="mt-16">

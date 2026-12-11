@@ -20,7 +20,7 @@ import { SideFlourish } from '../../components/side-flourish'
 import { TopFlourish } from '../../components/top-flourish'
 import DecryptedText from '../../components/react-bits/DecryptedText'
 import Magnetic from '../../components/react-bits/Magnetic'
-import { countBlipsBetween, InlineBlipCount, FloatingPill } from '../../components/inline-blips'
+import { countBlipsBetween, InlineBlipCount, FloatingPill, BlipsSign } from '../../components/inline-blips'
 import { useLocalePath } from '../../i18n/use-locale-path'
 import { useLocale } from '../../i18n/context'
 
@@ -90,7 +90,9 @@ export default function BlogIndex() {
         <div data-reveal>
           <Rule className="mt-8" />
         </div>
-                {groups.length === 0 && (
+        {/* Below lg the floating sign is hidden, so phones get it inline. */}
+        <BlipsSign className="mt-10 flex justify-end lg:hidden" />
+        {groups.length === 0 && (
           <p className="mt-16 font-mono text-xs font-medium uppercase tracking-[0.25em] text-charcoal/65 dark:text-bone/65">
             {t('blog.noMatch', { query: q })}
           </p>

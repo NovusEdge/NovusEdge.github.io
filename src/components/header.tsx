@@ -13,7 +13,6 @@ import { slab } from './surfaces'
 
 const links = [
   { to: '/', key: 'nav.home', end: true },
-  { to: '/about', key: 'nav.about' },
   { to: '/blog', key: 'nav.blog' },
   { to: '/portfolio', key: 'nav.portfolio' },
   { to: '/research', key: 'nav.research' },
