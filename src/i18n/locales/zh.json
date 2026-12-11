@@ -248,6 +248,7 @@
   "portfolio.kind.claudeCodeTools": "Claude Code 工具",
   "portfolio.kind.contrib": "开源贡献",
   "portfolio.kind.offsec": "攻防安全",
+  "portfolio.kind.offsecNote": "主要是学习项目和 CTF。也做过一些需要保密的授权安全工作，所以没有列在这里。",
   "portfolio.kind.systems": "系统",
   "portfolio.kind.toys": "玩具",
   "portfolio.noMatch": "未找到匹配 [ {{query}} ] 的项目",

@@ -293,6 +293,11 @@ export function KindIndex() {
           >
             <h3 className="pf-kind-head max-lg:hidden">{t(KIND_INFO[name].label)}<span>{String(items.length).padStart(2, '0')}</span></h3>
             <ul className="md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-start md:max-lg:gap-x-8">
+              {/* People keep asking what the security work was, so the column answers first. It sits in the
+                  list because each column is a two-row subgrid (head, list) shared across the board. */}
+              {name === 'offsec' && (
+                <li className="mb-3 mt-3 max-w-[34ch] text-xs leading-relaxed text-bone/55 md:max-lg:col-span-2">{t('portfolio.kind.offsecNote')}</li>
+              )}
               {items.map((p) => (
                 <li
                   key={p.slug}

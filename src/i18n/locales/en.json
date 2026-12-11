@@ -216,6 +216,7 @@
   "portfolio.kind.claudeCodeTools": "claude code tools",
   "portfolio.kind.systems": "systems",
   "portfolio.kind.offsec": "offsec",
+  "portfolio.kind.offsecNote": "Mostly learning projects and CTFs. I've also done authorised security work, which I can't disclose, so it isn't listed here.",
   "portfolio.kind.contrib": "contrib",
   "portfolio.kind.toys": "toys",
   "portfolio.searchPlaceholder": "search projects...",

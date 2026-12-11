@@ -248,6 +248,7 @@
   "portfolio.kind.claudeCodeTools": "Claude Code ツール",
   "portfolio.kind.contrib": "OSS貢献",
   "portfolio.kind.offsec": "offsec",
+  "portfolio.kind.offsecNote": "主に学習プロジェクトやCTF。公開できない正規のセキュリティ業務もあるため、ここには載せていません。",
   "portfolio.kind.systems": "システム",
   "portfolio.kind.toys": "おもちゃ",
   "portfolio.noMatch": "[ {{query}} ] に一致するプロジェクトはありません",

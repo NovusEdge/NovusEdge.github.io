@@ -248,6 +248,7 @@
   "portfolio.kind.claudeCodeTools": "Claude Code -työkalut",
   "portfolio.kind.contrib": "kontribuutiot",
   "portfolio.kind.offsec": "offsec",
+  "portfolio.kind.offsecNote": "Enimmäkseen oppimisprojekteja ja CTF-haasteita. Olen tehnyt myös luvallista tietoturvatyötä, josta en voi kertoa, joten sitä ei ole listattu täällä.",
   "portfolio.kind.systems": "järjestelmät",
   "portfolio.kind.toys": "lelut",
   "portfolio.noMatch": "yksikään projekti ei vastaa hakua [ {{query}} ]",

@@ -248,6 +248,7 @@
   "portfolio.kind.claudeCodeTools": "Claude-Code-Tools",
   "portfolio.kind.contrib": "Beiträge",
   "portfolio.kind.offsec": "Offsec",
+  "portfolio.kind.offsecNote": "Meistens Lernprojekte und CTFs. Ich habe auch autorisierte Security-Arbeit gemacht, die ich nicht offenlegen darf – daher ist sie hier nicht aufgeführt.",
   "portfolio.kind.systems": "Systeme",
   "portfolio.kind.toys": "Spielzeug",
   "portfolio.noMatch": "keine Projekte für [ {{query}} ] gefunden",

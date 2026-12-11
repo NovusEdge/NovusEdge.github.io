@@ -248,6 +248,7 @@
   "portfolio.kind.claudeCodeTools": "Claude Code-verktyg",
   "portfolio.kind.contrib": "bidrag",
   "portfolio.kind.offsec": "offsec",
+  "portfolio.kind.offsecNote": "Mest övningsprojekt och CTF:er. Har även gjort auktoriserade säkerhetsuppdrag som jag inte kan dela, så de listas inte här.",
   "portfolio.kind.systems": "system",
   "portfolio.kind.toys": "leksaker",
   "portfolio.noMatch": "inga projekt matchar [ {{query}} ]",
