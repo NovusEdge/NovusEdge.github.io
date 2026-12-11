@@ -4,8 +4,7 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
-import { TLink } from '../../components/page-transition'
-import Magnetic from '../../components/react-bits/Magnetic'
+import { BackToBlog } from '../../components/back-to-blog'
 import { Markdown } from '../../components/markdown'
 import { PostSignoff } from '../../components/post-signoff'
 import { AttractorStage } from '../../components/millennium/attractor-stage'
@@ -17,7 +16,6 @@ import { ResultField } from '../../components/millennium/field'
 import { LOOKS, PLAIN, parsePost, splitTitle, type Block, type Chapter } from '../../components/millennium/chapters'
 import { Meta } from '../../lib/meta'
 import { isMobile, prefersReducedMotion } from '../../lib/motion'
-import { useLocalePath } from '../../i18n/use-locale-path'
 import { posts, type Post } from '../../lib/posts'
 import '../../components/millennium/millennium.css'
 
@@ -32,8 +30,7 @@ const EVENT_DAY = '2026-11-20'
 type Motion = { reduced: boolean; pin: boolean }
 
 export function MillenniumPage({ post, image }: { post: Post; image?: string | null }) {
-  const { t, i18n } = useTranslation()
-  const lp = useLocalePath()
+  const { i18n } = useTranslation()
   const root = useRef<HTMLDivElement>(null)
   // Unknown until mounted: the prerender and first paint are the list layout with no canvas.
   const [motion, setMotion] = useState<Motion | null>(null)
@@ -260,14 +257,7 @@ export function MillenniumPage({ post, image }: { post: Post; image?: string | n
       <article className="ml-body">
         <header className="ml-hero" data-zone="hero">
           <div className="ml-back">
-            <Magnetic range={25}>
-              <TLink
-                to={lp('/blog')}
-                className="group inline-block rounded border border-charcoal/10 bg-bone-tint/10 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-paper-deep transition-colors hover:border-gold dark:border-bone/10 dark:bg-charcoal-tint/10 dark:text-paper dark:hover:border-gold"
-              >
-                {t('blog.backToBlog')}
-              </TLink>
-            </Magnetic>
+            <BackToBlog />
           </div>
           <div className="ml-exhibits">
             <div className="ml-exhibit">

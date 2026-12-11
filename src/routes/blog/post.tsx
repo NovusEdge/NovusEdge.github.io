@@ -1,7 +1,6 @@
 import { use, useRef } from 'react'
 import { useParams } from 'react-router'
-import { useTranslation } from 'react-i18next'
-import { TLink } from '../../components/page-transition'
+import { BackToBlog } from '../../components/back-to-blog'
 import { useGSAP } from '@gsap/react'
 import { Meta } from '../../lib/meta'
 import { getPost } from '../../lib/posts'
@@ -11,12 +10,12 @@ import { revealPostContent } from '../../lib/reveals'
 import { Markdown } from '../../components/markdown'
 import { Rule } from '../../components/motifs'
 import { PostSignoff } from '../../components/post-signoff'
+import { ListenBar } from '../../components/listen-bar'
 import { SideFlourish } from '../../components/side-flourish'
 import { TableOfContents } from '../../components/table-of-contents'
 import { BlogDecorations } from '../../components/blog-decorations'
 import { BlogInterstitials } from '../../components/blog-interstitial'
 import NotFound from '../not-found'
-import Magnetic from '../../components/react-bits/Magnetic'
 import { PostHero } from './post-hero'
 import { PlanAPage } from './plan-a-page'
 import { GridPage } from './grid-page'
@@ -33,7 +32,6 @@ import { SpatialPage } from './spatial-page'
 import { VibePage } from './vibe-page'
 import { isMeaningSlug } from '../../lib/meaning-data'
 import { OPENJEV_SLUG } from '../../lib/openjev-data'
-import { useLocalePath } from '../../i18n/use-locale-path'
 import { useLocale } from '../../i18n/context'
 
 // ponytail: per-post decorations, add more as needed
@@ -68,10 +66,28 @@ const POST_HERO: Record<string, number> = {
 }
 
 export default function BlogPost() {
-  const { t } = useTranslation()
+  return (
+    <>
+      <PostBody />
+      <PostNarration />
+    </>
+  )
+}
+
+// Sits outside PostBody so every bespoke page gets the bar too. getPost caches the
+// promise per slug and locale, so this reads the same request PostBody does.
+function PostNarration() {
+  const { slug } = useParams()
+  const locale = useLocale()
+  const post = slug ? use(getPost(slug, locale.code)) : undefined
+  // Narrations are English only; a missing translation falls back to English content.
+  if (!post?.audio || post.contentLocale !== 'en') return null
+  return <ListenBar key={post.slug} src={post.audio} title={post.title} />
+}
+
+function PostBody() {
   const { slug } = useParams()
   const proseRef = useRef<HTMLDivElement>(null)
-  const lp = useLocalePath()
   const locale = useLocale()
   const postPromise = slug ? getPost(slug, locale.code) : undefined
   const post = postPromise ? use(postPromise) : undefined
@@ -144,14 +160,7 @@ export default function BlogPost() {
 
       <article className="mx-auto max-w-4xl px-6 pb-24 pt-12">
         <div className="mb-10">
-          <Magnetic range={25}>
-            <TLink
-              to={lp('/blog')}
-              className="group inline-block rounded border border-charcoal/10 bg-bone-tint/10 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-paper-deep transition-colors hover:border-gold dark:border-bone/10 dark:bg-charcoal-tint/10 dark:text-paper dark:hover:border-gold"
-            >
-              {t('blog.backToBlog')}
-            </TLink>
-          </Magnetic>
+          <BackToBlog />
         </div>
 
         <Rule className="mb-12" />

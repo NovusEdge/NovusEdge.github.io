@@ -25,6 +25,15 @@ export function ArrowRight(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function ArrowLeft(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <path d="M19 12H5" />
+      <path d="m12 19-7-7 7-7" />
+    </Base>
+  )
+}
+
 export function ArrowDown(props: SVGProps<SVGSVGElement>) {
   return (
     <Base {...props}>
@@ -118,6 +127,23 @@ export function X(props: SVGProps<SVGSVGElement>) {
     <Base {...props}>
       <path d="M18 6 6 18" />
       <path d="m6 6 12 12" />
+    </Base>
+  )
+}
+
+export function Play(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <polygon points="6 3 20 12 6 21 6 3" fill="currentColor" />
+    </Base>
+  )
+}
+
+export function Pause(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Base {...props}>
+      <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" />
+      <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" />
     </Base>
   )
 }

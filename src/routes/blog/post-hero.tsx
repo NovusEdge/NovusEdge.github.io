@@ -21,6 +21,19 @@ type HeroProps = { post: Post; image: string | null; lang?: string }
 const BLEED = 'relative flex h-[80vh] min-h-[520px] w-full items-end overflow-hidden bg-charcoal pb-16'
 const PAGE_FADE = 'pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bone dark:to-charcoal'
 
+export function HeroTitle({ post }: { post: Post }) {
+  const at = post.titleEm ? post.title.indexOf(post.titleEm) : -1
+  if (at < 0) return <>{post.title}</>
+  const end = at + post.titleEm!.length
+  return (
+    <>
+      {post.title.slice(0, at)}
+      <em className="text-gold">{post.title.slice(at, end)}</em>
+      {post.title.slice(end)}
+    </>
+  )
+}
+
 // title + meta laid over a dark image
 function OverTitle({ post, lang }: { post: Post; lang?: string }) {
   return (
@@ -35,7 +48,7 @@ function OverTitle({ post, lang }: { post: Post; lang?: string }) {
           <span key={t}>#{t}</span>
         ))}
       </div>
-      <h1 className="mt-4 font-display text-4xl font-black leading-tight text-bone md:text-6xl">{post.title}</h1>
+      <h1 className="mt-4 font-display text-4xl font-black leading-tight text-bone md:text-6xl"><HeroTitle post={post} /></h1>
     </div>
   )
 }
@@ -154,7 +167,7 @@ function HeroFramed({ post, image, lang }: HeroProps) {
           ))}
         </div>
         <h1 className="mt-4 font-display text-4xl font-black leading-tight text-charcoal dark:text-bone md:text-5xl">
-          {post.title}
+          <HeroTitle post={post} />
         </h1>
       </div>
     </header>

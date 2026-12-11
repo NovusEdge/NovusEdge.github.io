@@ -25,7 +25,7 @@ export function SiIcon({ path, className = '', style }: { path: string; classNam
 
 /* Primary language as its mark alone. The name arrives on hover, so the
    heading row stays quiet until someone asks. */
-function LangMark({ lang }: { lang: string }) {
+export function LangMark({ lang, size = 'h-6 w-6' }: { lang: string; size?: string }) {
   const t = techRef(lang)
   if (!t.icon) {
     return (
@@ -33,10 +33,10 @@ function LangMark({ lang }: { lang: string }) {
     )
   }
   return (
-    <span className="group/lang relative flex items-center">
+    <span role="img" aria-label={lang} className="group/lang relative flex items-center">
       <SiIcon
         path={t.icon.path}
-        className="h-6 w-6 text-charcoal/45 transition-colors group-hover/lang:text-[color:var(--lang)] dark:text-bone/45"
+        className={`${size} text-charcoal/45 transition-colors group-hover/lang:text-[color:var(--lang)] dark:text-bone/45`}
         // simple-icons ships the brand hex; only the hover state spends it
         style={{ ['--lang' as string]: `#${t.icon.hex}` }}
       />

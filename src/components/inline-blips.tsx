@@ -70,10 +70,11 @@ export function InlineBlipCount({ count }: { count: number }) {
 }
 
 // Floating pill — portaled to body, scroll-tied parallax like SideFlourish
-export function FloatingPill() {
+// `showFrom` is the breakpoint class that unhides the sign; pages with a right-hand column need a
+// wider screen before the gutter has room for it.
+export function FloatingPill({ showFrom = 'lg:block' }: { showFrom?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const hydrated = useHydrated()
-  const lp = useLocalePath()
 
   useEffect(() => {
     let current = 0
@@ -105,26 +106,52 @@ export function FloatingPill() {
   if (blips.length === 0 || !hydrated) return null
 
   return createPortal(
-    <div ref={ref} className="group fixed right-6 top-1/3 z-50 hidden lg:block xl:right-10" aria-hidden>
-      <TLink
-        to={lp('/blips')}
-        className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-gold bg-charcoal shadow-xl transition-transform hover:scale-110"
-      >
-        {/* Dither pattern */}
-        <div
-          className="absolute inset-0 opacity-40"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='4' height='4' viewBox='0 0 4 4' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23d4a017'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23d4a017'/%3E%3C/svg%3E")`,
-          }}
-        />
-        <span className="relative font-mono text-sm font-bold text-gold">{blips.length}</span>
-      </TLink>
-      {/* Hover preview */}
-      <div className="pointer-events-none absolute right-full top-1/2 mr-3 -translate-y-1/2 w-56 rounded border border-charcoal/20 bg-bone p-3 opacity-0 shadow-xl transition-opacity group-hover:opacity-100 dark:border-bone/20 dark:bg-charcoal">
-        <span className="font-mono text-[9px] uppercase tracking-widest text-gold">latest blip</span>
-        <p className="mt-1 text-xs text-charcoal/80 dark:text-bone/80 line-clamp-2">{blips[0]?.text}</p>
-      </div>
+    <div ref={ref} className={`fixed right-6 top-1/3 z-40 hidden xl:right-10 ${showFrom}`}>
+      <BlipsSign />
     </div>,
     document.body,
+  )
+}
+
+// A lit sign board: "blips" in pink neon over the latest one, with a small "psst" arrow sign
+// hung off its left edge (about 104px out, so leave that much room) pointing in. Dark boards in
+// both themes, because neon reads as light only against dark.
+export function BlipsSign({ className = '' }: { className?: string }) {
+  const lp = useLocalePath()
+  const latest = blips[0]
+  if (!latest) return null
+
+  return (
+    <div className={className}>
+      <TLink
+        to={lp('/blips')}
+        aria-label={`Blips: ${blips.length} short posts`}
+        className="group relative block w-48 rotate-[1.5deg] rounded-[14px] bg-[#17141a] p-3.5 pb-3 shadow-[0_1px_2px_rgba(0,0,0,.2),0_14px_32px_-12px_rgba(0,0,0,.55)] ring-1 ring-white/10 transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1 hover:rotate-0"
+      >
+        {/* mounting screws */}
+        <span aria-hidden className="absolute left-2 top-2 size-1 rounded-full bg-white/25" />
+        <span aria-hidden className="absolute right-2 top-2 size-1 rounded-full bg-white/25" />
+
+        <span aria-hidden className="neon-pink neon-stutter block text-center font-['Caveat'] text-[34px] font-bold leading-none">
+          blips
+        </span>
+        <span className="mt-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+          <span>latest</span>
+          <span className="neon-gold">{blips.length}</span>
+        </span>
+        {latest?.text && <p className="mt-1 line-clamp-2 text-xs leading-snug text-white/75">{latest.text}</p>}
+
+        {/* The arrow sign: hangs off the left of the board, nudges toward it on hover. */}
+        <span
+          aria-hidden
+          className="absolute -left-[104px] -top-7 flex -rotate-6 items-center gap-1 rounded-[10px] bg-[#17141a] px-2.5 py-1.5 ring-1 ring-white/10 shadow-[0_10px_24px_-12px_rgba(0,0,0,.6)] transition-transform duration-300 group-hover:translate-x-1.5"
+        >
+          <span className="neon-gold font-['Caveat'] text-lg font-bold leading-none">psst</span>
+          <svg viewBox="0 0 36 16" className="h-4 w-9 fill-none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <path className="neon-tube-pink" d="M2 4c8 0 14 2 20 8M22 12l1-6M22 12l-6-1" />
+          </svg>
+        </span>
+      </TLink>
+    </div>
   )
 }

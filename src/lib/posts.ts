@@ -11,6 +11,10 @@ export type Post = {
   toc?: boolean
   draft?: boolean
   pixel?: string
+  // a word of the title the hero sets in gold italic; the title string itself stays plain
+  titleEm?: string
+  // public path of the author's narration; English only, so translations never set it
+  audio?: string
 }
 
 const files = import.meta.glob('../content/blog/*.md', {
@@ -37,6 +41,8 @@ function parsePost(slug: string, raw: string, contentLocale = 'en'): Post {
     toc: data.toc === 'true',
     draft: data.draft === 'true',
     pixel: (data.pixel as string) || undefined,
+    titleEm: (data.titleEm as string) || undefined,
+    audio: (data.audio as string) || undefined,
   }
 }
 

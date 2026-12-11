@@ -6,14 +6,12 @@ import remarkMath from 'remark-math'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
-import { useTranslation } from 'react-i18next'
 import { ArrowRight, ArrowUp, ChevronRight } from 'lucide-react'
 import { CodeBlock, codeLang, codeText } from '../../components/code-block'
-import { TLink } from '../../components/page-transition'
+import { BackToBlog } from '../../components/back-to-blog'
 import DecryptedText from '../../components/react-bits/DecryptedText'
 import FlowingMenu from '../../components/react-bits/FlowingMenu'
 import HalftoneReveal from '../../components/react-bits/HalftoneReveal'
-import Magnetic from '../../components/react-bits/Magnetic'
 import { PostSignoff } from '../../components/post-signoff'
 import { SpatialCredits } from '../../components/spatial/credits'
 import { FIGURES } from '../../components/spatial/figures'
@@ -21,7 +19,6 @@ import { SpatialHero } from '../../components/spatial/hero'
 import { Meta } from '../../lib/meta'
 import { headingId } from '../../lib/blog-headings'
 import { prefersReducedMotion } from '../../lib/motion'
-import { useLocalePath } from '../../i18n/use-locale-path'
 import type { Post } from '../../lib/posts'
 import './spatial-page.css'
 
@@ -155,8 +152,6 @@ function Blocks({ blocks }: { blocks: Block[] }) {
 }
 
 export function SpatialPage({ post, image }: { post: Post; image?: string | null }) {
-  const { t } = useTranslation()
-  const lp = useLocalePath()
   // The text before the first heading is chapter 0. Memoised: a new array each render would
   // re-run the hash effect, which sets state, which renders again.
   const chapters = useMemo(() => sections(post.content), [post.content])
@@ -256,14 +251,7 @@ export function SpatialPage({ post, image }: { post: Post; image?: string | null
     <div lang={post.contentLocale} className="spp mx-auto max-w-[80rem] px-6 pb-24 pt-10 lg:px-10">      <Meta title={post.title} description={post.description || post.title} image={image} />
 
       <nav data-wf-region="masthead" className="mb-12">
-        <Magnetic range={25}>
-          <TLink
-            to={lp('/blog')}
-            className="group inline-block rounded border border-charcoal/10 bg-bone-tint/10 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.2em] text-paper-deep transition-colors hover:border-gold dark:border-bone/10 dark:bg-charcoal-tint/10 dark:text-paper dark:hover:border-gold"
-          >
-            {t('blog.backToBlog')}
-          </TLink>
-        </Magnetic>
+        <BackToBlog />
       </nav>
 
       <aside data-wf-region="psa" className="spp-psa">

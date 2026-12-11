@@ -62,13 +62,14 @@ function Terminal() {
 
   return (
     <div ref={ref} className="flex flex-col items-center gap-4 font-mono">
-      <div className="text-sm uppercase tracking-[0.3em] text-charcoal/70 dark:text-bone/70">
+      {/* The cursor hangs off the right edge so the label itself sits on the centre line. */}
+      <div className="relative text-sm uppercase leading-none tracking-[0.3em] text-charcoal/70 dark:text-bone/70">
         {label.split('').map((c, i) => (
           <span key={i} data-char className="inline-block whitespace-pre">
             {c}
           </span>
         ))}
-        <span data-cursor className="ml-0.5 inline-block h-[1em] w-[0.5em] bg-gold" style={{ verticalAlign: 'text-bottom' }} />
+        <span data-cursor className="absolute left-full top-[calc(50%-0.55em-4px)] h-[calc(1.1em+4px)] w-[0.5em] bg-gold" />
       </div>
       <div className="flex gap-3 text-sm text-gold">
         {Array.from({ length: 5 }).map((_, i) => (

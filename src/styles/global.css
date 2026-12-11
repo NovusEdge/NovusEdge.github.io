@@ -248,6 +248,28 @@
 @utility animate-neon {
   animation: neon 2s ease-in-out infinite;
 }
+/* Neon tubes for the blips signs: a pale core with a coloured halo, read as lit glass on the
+   dark sign boards in both themes. */
+.neon-pink {
+  color: #ffe1f0;
+  text-shadow: 0 0 2px #ff4fa3, 0 0 6px #ff4fa3, 0 0 14px #ff4fa3, 0 0 28px rgba(255, 79, 163, 0.55);
+}
+.neon-gold {
+  color: #fff1c9;
+  text-shadow: 0 0 2px #f5b417, 0 0 6px #f5b417, 0 0 14px rgba(245, 180, 23, 0.7);
+}
+.neon-tube-pink { stroke: #ffe1f0; filter: drop-shadow(0 0 2px #ff4fa3) drop-shadow(0 0 6px #ff4fa3); }
+/* Mostly lit, with the odd stutter of a tired transformer every few seconds. */
+@keyframes neon-stutter {
+  0%, 18%, 22%, 61%, 63%, 100% { opacity: 1; }
+  19%, 21% { opacity: 0.25; }
+  62% { opacity: 0.5; }
+}
+.neon-stutter { animation: neon-stutter 5.5s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .neon-stutter { animation: none; }
+}
+
 /* infinite drop-shadow filter repaints continuously; freeze it where cost/comfort matters */
 @media (prefers-reduced-motion: reduce), (max-width: 768px) {
   .animate-neon { animation: none; filter: drop-shadow(0 0 3px currentColor); }
@@ -436,6 +458,20 @@
 .folo-sheet header.fixed .dark\:bg-bone,
 .sundial-sheet header.fixed .dark\:bg-bone {
   background-color: var(--pa-ink);
+}
+/* The rules above paint every nav button and span in ink, which would put the filled pill's
+   label on its own ink background. */
+.plan-a-paper header.fixed .filled-pill,
+.plan-a-paper header.fixed .filled-pill *,
+.flocc-sheet header.fixed .filled-pill,
+.flocc-sheet header.fixed .filled-pill *,
+.folo-sheet header.fixed .filled-pill,
+.folo-sheet header.fixed .filled-pill *,
+.sundial-sheet header.fixed .filled-pill,
+.sundial-sheet header.fixed .filled-pill *,
+.research-sheet header.fixed .filled-pill,
+.research-sheet header.fixed .filled-pill * {
+  color: var(--pa-ground);
 }
 /* The nav is fixed at top-5 and about 44px tall, so the masthead starts below it. */
 .plan-a-paper .pa-masthead {

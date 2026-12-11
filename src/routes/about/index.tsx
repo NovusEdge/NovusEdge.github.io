@@ -9,18 +9,25 @@ import { projects, type Project } from '../../content/projects'
 import { revealCards } from '../../lib/reveals'
 import { useLocalePath } from '../../i18n/use-locale-path'
 import { StagePet } from '../../components/pet/stage-pet'
+import { FloatingPill } from '../../components/inline-blips'
+import { LangMark } from '../../components/project-header'
+import gsap from 'gsap'
+import { prefersReducedMotion } from '../../lib/motion'
 
 const building = projects.filter((p) => p.phase === 'building')
 
-const PHOTOS = ['/photos/profile1.JPG', '/photos/profile2.JPG', '/photos/profile3.JPG','/photos/profile5.JPG', '/photos/profile6.jpg', '/photos/profile7.jpg']
+const PHOTOS = [
+  { src: '/photos/profile1.JPG', alt: 'Aliasgar Khimani holding a big red plush bear', aspect: 'aspect-square', focus: '50% 40%', tilt: 'md:-rotate-2' },
+  { src: '/photos/profile5.JPG', alt: 'Aliasgar Khimani reading a printout', aspect: 'aspect-[4/5]', focus: '50% 30%', tilt: 'md:rotate-[1.5deg]' },
+  { src: '/photos/profile6.jpg', alt: 'Aliasgar Khimani in a beanie, headphones round the neck', aspect: 'aspect-[4/5]', focus: '50% 25%', tilt: 'md:-rotate-1' },
+]
 
 const DOSSIER_KEYS = [
   { keyI18n: 'about.dossier.codingSince', val: '2013' },
   { keyI18n: 'about.dossier.based', valI18n: 'about.dossier.basedVal' },
   { keyI18n: 'about.dossier.timeZone', val: 'EET (UTC+2/+3)' },
   { keyI18n: 'about.dossier.focus', valI18n: 'about.dossier.focusVal' },
-  { keyI18n: 'about.dossier.stack', val: 'Python, Go, TypeScript' },
-  { keyI18n: 'about.dossier.cats', valI18n: 'about.dossier.catsVal' },
+  { keyI18n: 'about.dossier.stack', langs: ['Python', 'Go', 'TypeScript'] },
   { keyI18n: 'about.dossier.status', valI18n: 'about.dossier.statusVal', redacted: true },
 ]
 
@@ -81,7 +88,7 @@ function NappingStoat() {
       onPointerLeave={doze}
       onClick={pet}
     >
-      <StagePet clip={clip} scale={9} flip onEnd={() => setClip((c) => (c === 'wake' || c === 'happy' ? 'sit' : c))} />
+      <StagePet clip={clip} scale={5} flip onEnd={() => setClip((c) => (c === 'wake' || c === 'happy' ? 'sit' : c))} />
       {hearts.map((h) => (
         <svg key={h.id} viewBox="0 0 7 6" shapeRendering="crispEdges" aria-hidden className="about-heart" style={{ left: `${h.x}%` }}>
           <path fill="#e2566f" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" />
@@ -105,36 +112,45 @@ function iconFor(href: string) {
   return Globe
 }
 
-function PhotoCarousel() {
-  const { t } = useTranslation()
-  const [idx, setIdx] = useState(0)
-  const n = PHOTOS.length
+// Three stills stacked down the right of the bio, each tipped a little so the column reads as
+// prints laid on the page rather than a gallery. On phones they sit in a row under the bio.
+function PhotoStack() {
+  const root = useRef<HTMLDivElement>(null)
 
+  // The prints drop onto the page one after another and settle into their tilt. GSAP owns `transform` here while the Tailwind tilt and hover use
+  // the separate `rotate`/`scale` properties, so the two never fight; that is also why the
+  // transition below lists rotate and scale and not transform.
   useEffect(() => {
-    const id = setInterval(() => setIdx((i) => (i + 1) % n), 3500)
-    return () => clearInterval(id)
-  }, [n])
+    const el = root.current
+    if (!el || prefersReducedMotion()) return
+    const prints = el.querySelectorAll('[data-print]')
+    const tl = gsap.timeline({ delay: 0.25 })
+    tl.from(prints, {
+      y: -48,
+      rotation: (i) => (i % 2 ? 9 : -9),
+      scale: 1.08,
+      opacity: 0,
+      duration: 0.9,
+      ease: 'back.out(1.6)',
+      stagger: 0.16,
+    })
+    return () => {
+      tl.kill()
+      gsap.set(prints, { clearProps: 'transform,opacity' })
+    }
+  }, [])
 
   return (
-    <div data-card className="relative h-80 w-80 shrink-0 self-start overflow-hidden rounded border border-charcoal/10 dark:border-bone/10">
-      <RegMarks />
-      {PHOTOS.map((src, i) => (
-        <img
-          key={src}
-          src={src}
-          alt={i === idx ? 'Aliasgar Khimani' : ''}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${i === idx ? 'opacity-100' : 'opacity-0'}`}
-        />
-      ))}
-      {/* dots */}
-      <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5">
-        {PHOTOS.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setIdx(i)}
-            aria-label={t('about.showPhoto', { n: i + 1 })}
-            className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-4 bg-gold' : 'w-1.5 bg-bone/50 hover:bg-bone/80'}`}
-          />
+    <div ref={root}>
+      <div className="flex gap-3 md:flex-col md:gap-5 md:pt-1">
+        {PHOTOS.map((p, i) => (
+          <figure
+            key={p.src}
+            data-print
+            className={`relative min-w-0 flex-1 overflow-hidden rounded-[10px] border border-charcoal/10 shadow-[0_10px_24px_-14px_rgba(26,26,26,.45)] transition-[rotate,scale,box-shadow] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:rotate-0 hover:scale-[1.03] hover:shadow-[0_18px_36px_-16px_rgba(26,26,26,.55)] md:flex-none dark:border-bone/10 ${p.tilt}`}
+          >
+            <img src={p.src} alt={p.alt} loading={i === 0 ? 'eager' : 'lazy'} className={`w-full object-cover ${p.aspect}`} style={{ objectPosition: p.focus }} />
+          </figure>
         ))}
       </div>
     </div>
@@ -210,25 +226,30 @@ export default function AboutPage() {
 
         {/* 00 - Header */}
         <div className="flex flex-col gap-6">
-          <div className="relative">
-            <SectionNumber n="00" label={t('about.sectionLabel')} />
-            <div className="relative mt-3 w-fit">
-              <div className="absolute -left-10 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-2 lg:flex">
-                <JPLabel>私</JPLabel>
-                <span aria-hidden className="h-4 w-px bg-gold/50" />
+          <div className="relative flex items-end gap-6 sm:gap-8">
+            <div className="min-w-0 pb-1">
+              <SectionNumber n="00" label={t('about.sectionLabel')} />
+              <div className="relative mt-3 w-fit">
+                <div className="absolute inset-y-0 -left-10 hidden flex-col items-center gap-2 lg:flex">
+                  <JPLabel>私</JPLabel>
+                  <span aria-hidden className="w-px flex-1 bg-gold/50" />
+                </div>
+                <h1 className="font-display text-5xl font-black text-charcoal dark:text-bone">
+                  <DecryptedText text={t('about.title')} speed={50} delay={100} />
+                </h1>
               </div>
-              <h1 className="font-display text-5xl font-black text-charcoal dark:text-bone">
-                <DecryptedText text={t('about.title')} speed={50} delay={100} />
-              </h1>
-              <p className="mt-2 font-mono text-sm text-charcoal/50 dark:text-bone/50">Aliasgar Khimani · @NovusEdge</p>
+            </div>
+            {/* -mb-10 cancels the header gap and the rule's margin, so the stoat naps on the rule. */}
+            <div className="-mb-10 ml-auto hidden self-end md:block">
+              <NappingStoat />
             </div>
           </div>
           <Rule className="mt-4" />
         </div>
 
-        {/* 01 - Bio + Photo + Dossier */}
-        <div className="mt-12 grid gap-8 md:grid-cols-[1fr_auto]">
-          <div data-card className="space-y-4 text-lg leading-relaxed text-charcoal/80 dark:text-bone/80">
+        {/* 01 - Bio + Photos + Dossier */}
+        <div className="mt-12 grid gap-10 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-14">
+          <div data-card className="max-w-3xl space-y-4 text-lg leading-relaxed text-charcoal/80 dark:text-bone/80">
             <p>
               <Trans i18nKey="about.bio.intro" components={{ strong: <strong className="text-charcoal dark:text-bone" /> }} />
             </p>
@@ -264,20 +285,23 @@ export default function AboutPage() {
               />
             </p>
           </div>
-
-          {/* Photo carousel */}
-          <div className="flex flex-col">
-            <PhotoCarousel />
-            <NappingStoat />
-          </div>
+          <PhotoStack />
         </div>
 
         {/* Dossier strip */}
         <div data-card className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-y border-charcoal/10 py-4 font-mono text-sm dark:border-bone/10">
           {DOSSIER_KEYS.map((d) => (
-            <span key={d.keyI18n} className="text-charcoal/60 dark:text-bone/60">
-              <span className="text-charcoal/40 dark:text-bone/40">{t(d.keyI18n)}:</span>{' '}
-              <span className={d.redacted ? 'text-gold' : ''}>{d.valI18n ? t(d.valI18n) : d.val}</span>
+            <span key={d.keyI18n} className="inline-flex items-center gap-1.5 text-charcoal/60 dark:text-bone/60">
+              <span className="text-charcoal/40 dark:text-bone/40">{t(d.keyI18n)}:</span>
+              {d.langs ? (
+                <span className="inline-flex items-center gap-2">
+                  {d.langs.map((l) => (
+                    <LangMark key={l} lang={l} size="h-4 w-4" />
+                  ))}
+                </span>
+              ) : (
+                <span className={d.redacted ? 'text-gold' : ''}>{d.valI18n ? t(d.valI18n) : d.val}</span>
+              )}
             </span>
           ))}
         </div>
@@ -384,6 +408,8 @@ export default function AboutPage() {
           </span>
         </a>
       </section>
+      {/* Only where the right gutter clears the photo column. */}
+      <FloatingPill showFrom="min-[1600px]:block" />
     </>
   )
 }
