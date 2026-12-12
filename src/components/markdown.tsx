@@ -10,6 +10,7 @@ import { CodeCompare } from './code-compare'
 import { HueDiagram } from './hue-diagram'
 import { GraphTable } from './graph-table'
 import { AgentFigure } from './agent-figures'
+import { ContinuityFigure } from './continuity-figures'
 import { Spoiler } from './spoiler'
 import { withSlash } from '../i18n/paths'
 
@@ -133,6 +134,9 @@ const components: Components = {
     if (lang === 'agent-figure') {
       return <AgentFigure name={nodeText(code).trim()} />
     }
+    if (lang === 'continuity-figure') {
+      return <ContinuityFigure name={nodeText(code).trim()} />
+    }
     if (lang === 'compare') {
       const src = nodeText(code)
       const [leftBlock, rightBlock] = src.split(/\n---\n/)
@@ -184,7 +188,7 @@ const components: Components = {
 export function Markdown({ children }: { children: string }) {
   return (
     <div className="prose prose-neutral max-w-none dark:prose-invert prose-headings:font-display prose-a:text-paper-deep prose-a:no-underline hover:prose-a:underline dark:prose-a:text-paper prose-code:font-mono prose-code:before:content-none prose-code:after:content-none prose-code:font-normal prose-img:rounded-sm">
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeHighlight, rehypeKatex]} components={components}>
+      <ReactMarkdown skipHtml remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeHighlight, rehypeKatex]} components={components}>
         {children}
       </ReactMarkdown>
     </div>

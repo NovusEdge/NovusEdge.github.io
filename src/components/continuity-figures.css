@@ -1,0 +1,341 @@
+/* Figures for "True Intelligence Needs Continuity" (continuity-figures.tsx). The component sets
+   data-beat and the state classes; every change between beats is a transition here, so a figure
+   that is not stepping (off screen, reduced motion) is a finished drawing. */
+.cf {
+  --cf-page: var(--color-bone);
+  --cf-blue: var(--color-paper-deep);
+  --cf-gold: var(--graph-accent);
+  --cf-red: #b5443a;
+  --cf-faint: color-mix(in oklab, currentColor 12%, transparent);
+  --cf-line: color-mix(in oklab, currentColor 40%, transparent);
+}
+.dark .cf {
+  --cf-page: var(--color-charcoal);
+  --cf-blue: var(--color-paper);
+  --cf-red: #e0705f;
+}
+.cf-bad { color: var(--cf-red); }
+
+/* A row of equal blocks: one per moment in the first figure, one per hearing in the third. */
+.cf-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 6px;
+}
+.cf-track > i {
+  height: 1.3em;
+  background: var(--cf-faint);
+  transition: background-color 0.3s, box-shadow 0.3s;
+}
+.cf-track > .cf-on { background: color-mix(in oklab, currentColor 62%, transparent); }
+.cf-track > .cf-gold { background: var(--cf-gold); }
+.cf-track > .cf-blue { background: var(--cf-blue); }
+.cf-track > .cf-outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--cf-gold);
+}
+
+/* Snapshot vs stream. --x-cut is the middle of the gap after the cutoff block: 6px is the track's
+   gap, and the percentage resolves against the track where it is used. */
+.cf-stream {
+  --x-cut: calc(var(--cut) / var(--n) * (100% + 6px) - 3px);
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1.2em;
+  gap: 0.8em 1em;
+  align-items: center;
+}
+.cf-cutlabel {
+  grid-area: 1 / 2;
+  justify-self: start;
+  position: relative;
+  left: var(--x-cut);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.cf-lines {
+  grid-area: 2 / 2 / 4 / 3;
+  align-self: stretch;
+  position: relative;
+  pointer-events: none;
+  container-type: inline-size;
+}
+.cf-cutline {
+  position: absolute;
+  top: -0.7em;
+  bottom: -3px;
+  left: calc(var(--x-cut) - 1px);
+}
+.cf-snapshot {
+  position: absolute;
+  inset: -3px auto -3px -3px;
+  width: calc(var(--x-cut) + 3px);
+  border: 1px solid var(--cf-blue);
+}
+/* The same point as --x-cut, for the block after "now". A percentage in a transform is the line's
+   own width, so the track's width comes from .cf-lines as a container (100cqw). 650ms is one beat
+   of STREAM_MS, so the line never stops between two moments. */
+.cf-now {
+  position: absolute;
+  inset: -3px auto -3px 0;
+  border-left: 1px solid var(--cf-gold);
+  transform: translateX(calc(var(--now) / var(--n) * (100cqw + 6px) - 3px));
+  transition: transform 650ms linear;
+}
+.cf-now span {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  padding-top: 0.4em;
+  transform: translateX(-50%);
+  font-weight: 400;
+  color: var(--cf-gold);
+}
+/* Under the row labels, left of anywhere the "now" label gets to. */
+.cf-chat-key {
+  grid-area: 4 / 1 / 5 / 3;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  white-space: nowrap;
+}
+.cf-chat-key i {
+  width: 1em;
+  height: 1em;
+  box-shadow: inset 0 0 0 1.5px var(--cf-gold);
+}
+/* A block fills as the line gets to it, not when the line sets off. */
+.cf-stream .cf-track > :is(.cf-gold, .cf-outline) { transition-delay: 0.4s; }
+/* The loop restarts by cutting back to the cutoff. */
+.cf-stream[data-beat='0'] .cf-now { transition: none; }
+
+/* The shuffle. A document is its box; the date hangs below it. The batched row holds copies that
+   start on top of the originals and travel to their slots. */
+.cf-shuffle {
+  --gap: 6px;
+  --date: 1.9em;
+  --mid: 3.2em;
+}
+.cf-docs {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--gap);
+}
+/* Mixed with the page, not with transparent: a copy resting on its original must not darken it. */
+.cf-docs li {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--cf-blue);
+  background: color-mix(in oklab, var(--cf-blue) var(--tone), var(--cf-page));
+}
+.cf-docs li::before {
+  content: '';
+  position: absolute;
+  inset: 24% 34% 30% 14%;
+  background: repeating-linear-gradient(to bottom, color-mix(in oklab, currentColor 34%, transparent) 0 1.5px, transparent 1.5px 5px);
+}
+.cf-docs li span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  line-height: var(--date);
+}
+.cf-written { margin-bottom: var(--date); }
+.cf-mid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  height: var(--mid);
+}
+/* A copy is hidden until it leaves: resting on its original it would sit a fraction of a pixel
+   off and blur it. */
+.cf-batched li {
+  transition: transform 1.1s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.25s;
+  transition-delay: calc(var(--i) * 60ms);
+}
+.cf-shuffle:not([data-beat='2']) .cf-batched li { opacity: 0; }
+.cf-shuffle[data-beat='0'] .cf-batched li { transition: opacity 0.4s; }
+/* Back onto the originals in one step. The offsets are one column per place moved, and one row
+   up: the box (100%), the date line and the arrow line. */
+.cf-shuffle[data-beat='1'] .cf-batched li {
+  transform: translate(calc(var(--dx) * (100% + var(--gap))), calc(-100% - var(--date) - var(--mid)));
+  transition: none;
+}
+/* A copy's date shows only while it falls off. */
+.cf-batched li span { opacity: 0; }
+.cf-shuffle[data-beat='2'] .cf-batched li span { animation: cf-date-falls 0.6s calc(var(--i) * 60ms + 80ms); }
+@keyframes cf-date-falls {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translate(-50%, 1em) rotate(8deg); }
+}
+.cf-batches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  margin-top: 5px;
+  text-align: center;
+}
+.cf-batches span::before {
+  content: '';
+  display: block;
+  height: 5px;
+  margin-bottom: 0.3em;
+  border: 1px solid var(--cf-line);
+  border-top: 0;
+}
+
+/* Two numbers per memory. */
+.cf-heard {
+  display: grid;
+  grid-template-columns: 12ch minmax(0, 1fr) 2ch;
+  gap: 0.8em 1em;
+  align-items: center;
+}
+.cf-heard .cf-track > span {
+  text-align: center;
+  transition: opacity 0.3s;
+}
+.cf-heard .cf-new-source { color: var(--cf-blue); font-weight: 700; }
+.cf-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Contradiction needs time. */
+.cf-claims {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.4em 0.8em;
+  align-items: center;
+}
+.cf-key {
+  width: 0.8em;
+  height: 0.8em;
+}
+.cf-alice { background: var(--cf-blue); }
+.cf-bob { background: var(--cf-gold); }
+.cf-spans {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin-top: 1.4em;
+}
+.cf-spans > i { height: 1.3em; }
+.cf-spans > .cf-alice { margin-right: calc(100% - var(--alice-to)); }
+/* Laid out at its longest and scaled back from the "now" end, so its start moves without a reflow. */
+.cf-spans > .cf-bob {
+  margin-left: var(--clash-from);
+  transform: scaleX(var(--bob-scale));
+  transform-origin: right;
+  transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cf-clash {
+  position: absolute;
+  inset: -5px auto -5px var(--clash-from);
+  width: calc(var(--alice-to) - var(--clash-from));
+  border: 1px solid var(--cf-red);
+  background: repeating-linear-gradient(135deg, var(--cf-red) 0 1.5px, transparent 1.5px 6px);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+/* The overlap is marked, and the verdict under the figure changes, once Bob's bar has reached it. */
+.cf-when[data-beat='1'] .cf-clash {
+  opacity: 1;
+  transition: opacity 0.6s 0.8s;
+}
+.cf-when[data-beat='1'] ~ .cf-verdict .sp-swap > * { transition: visibility 0s 0.8s; }
+.cf-years {
+  position: relative;
+  height: 1.6em;
+  margin-top: 0.9em;
+}
+.cf-years span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.cf-years span:first-child { transform: none; }
+.cf-years span:last-child { transform: translateX(-100%); }
+
+/* Narrow in, broad out. A dot is its grid cell scaled down, so the offsets below are shares of
+   the cell and hold at any width. */
+.cf-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+.cf-grid > i {
+  --dx: 0%;
+  --dy: 0%;
+  --turn: 0deg;
+  aspect-ratio: 1;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scale(0.34);
+  /* Ink and the flaw colour are never mixed: on the way back the dot fades first and switches
+     colour after; on the way out (below) it switches first, while it is still faint. */
+  transition: background-color 0s 0.4s, opacity 0.4s, transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+/* How far a dot sits out of line once the flaw has reached it. Cycles of 5, 7 and 3 only repeat
+   together every 105 dots, which is enough to look unordered. */
+.cf-grid > i:nth-child(5n + 1) { --dx: 26%; }
+.cf-grid > i:nth-child(5n + 2) { --dx: -32%; }
+.cf-grid > i:nth-child(5n + 3) { --dx: 10%; }
+.cf-grid > i:nth-child(5n + 4) { --dx: -16%; }
+.cf-grid > i:nth-child(5n) { --dx: 36%; }
+.cf-grid > i:nth-child(7n + 1) { --dy: -28%; }
+.cf-grid > i:nth-child(7n + 2) { --dy: 14%; }
+.cf-grid > i:nth-child(7n + 3) { --dy: 34%; }
+.cf-grid > i:nth-child(7n + 4) { --dy: -12%; }
+.cf-grid > i:nth-child(7n + 5) { --dy: 24%; }
+.cf-grid > i:nth-child(7n + 6) { --dy: -36%; }
+.cf-grid > i:nth-child(3n + 1) { --turn: 14deg; }
+.cf-grid > i:nth-child(3n + 2) { --turn: -11deg; }
+.cf-grid[data-beat='1'] > i[data-flaw],
+.cf-grid[data-beat='2'] > i,
+.cf-grid[data-beat='3'] > i:not([data-patch]) {
+  background: var(--cf-red);
+  opacity: 0.78;
+  transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(0.58);
+  transition: background-color 0s, opacity 0.5s, transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+/* The colour gets a 90ms head start: it changes on the main thread and the other two on the
+   compositor, so on a busy page a dot would otherwise move off in ink before it turned. */
+.cf-grid[data-beat='2'] > i { transition-delay: var(--d), calc(var(--d) + 90ms), calc(var(--d) + 90ms); }
+.cf-grid[data-beat='3'] > i[data-patch] {
+  background: var(--cf-blue);
+  opacity: 1;
+  transform: scale(0.5);
+  transition: background-color 0.4s, opacity 0.4s, transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+/* The page-coloured outline keeps a ring clear of the dots that have drifted up against it. */
+.cf-ring {
+  position: absolute;
+  outline: 2px solid var(--cf-page);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.cf-ring-flaw { border: 1.5px solid var(--cf-red); }
+.cf-ring-patch { border: 1.5px solid var(--cf-blue); }
+.cf-grid:not([data-beat='0']) > .cf-ring-flaw,
+.cf-grid[data-beat='3'] > .cf-ring-patch { opacity: 1; }
+.cf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 2em;
+  margin-top: 1.2em;
+}
+.cf-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.cf-legend i {
+  width: 0.9em;
+  height: 0.9em;
+}

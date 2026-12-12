@@ -30,6 +30,7 @@ import { TextTonePage } from './text-tone-page'
 import { MillenniumPage } from './millennium-page'
 import { SpatialPage } from './spatial-page'
 import { VibePage } from './vibe-page'
+import { ContinuityPage } from './continuity-page'
 import { isMeaningSlug } from '../../lib/meaning-data'
 import { OPENJEV_SLUG } from '../../lib/openjev-data'
 import { useLocale } from '../../i18n/context'
@@ -144,6 +145,10 @@ function PostBody() {
 
   // Written as a research note, so it takes the paper template with looping figures.
   if (post.slug === 'on-vibe-researching') return <VibePage post={post} image={image} />
+
+  // An essay with no hero image: a text header with one word of the title in gold, and
+  // looping figures in the prose.
+  if (post.slug === 'true-intelligence-needs-continuity') return <ContinuityPage post={post} image={image} />
 
   return (
     <>

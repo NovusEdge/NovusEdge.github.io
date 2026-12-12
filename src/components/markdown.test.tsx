@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Markdown } from './markdown'
+import continuityPost from '../content/blog/true-intelligence-needs-continuity.md?raw'
 
 const render = (md: string) => renderToStaticMarkup(<Markdown>{md}</Markdown>)
 
@@ -40,5 +41,21 @@ describe('Markdown', () => {
     expect(html).toContain('+0.3')
     expect(html).toContain('−0.4')
     expect(html).not.toContain('<pre>')
+  })
+
+  it('renders a continuity-figure fence as the named figure, on its last beat and with a text alternative', () => {
+    const html = render(['```continuity-figure', 'two-numbers', '```'].join('\n'))
+    expect(html).toContain('[ two numbers per memory ]')
+    expect(html).toMatch(/class="sr-only">A claim is heard eight times/)
+    // All eight hearings are in: availability counts each one, belief only the two sources.
+    expect(html).toMatch(/cf-count">8<.*cf-count">2</)
+    expect(html).not.toContain('<pre>')
+  })
+
+  // A fence that names no figure renders nothing, so a typo in the post would drop a figure silently.
+  it('resolves every continuity-figure fence in the continuity post', () => {
+    const fences = continuityPost.match(/^```continuity-figure$/gm) ?? []
+    expect(fences.length).toBeGreaterThan(0)
+    expect(render(continuityPost).match(/class="graph-frame/g)).toHaveLength(fences.length)
   })
 })

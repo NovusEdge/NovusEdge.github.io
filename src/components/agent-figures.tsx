@@ -13,7 +13,7 @@ const reveal = (on: boolean) => `transition duration-300 ease-out ${on ? 'opacit
 
 // Steps through one beat per entry of `ms`, looping while the figure is on screen. The first render
 // and reduced motion both show the last beat, which is the whole figure.
-function useBeats(ms: number[]) {
+export function useBeats(ms: number[]) {
   const ref = useRef<HTMLElement>(null)
   const [beat, setBeat] = useState(ms.length - 1)
   const { motion: moves, running, paused, toggle } = useAutoplay(ref)
