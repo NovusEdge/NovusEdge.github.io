@@ -132,6 +132,10 @@
       "title": "ToolsRus Writeup",
       "description": "Haitallisen WAR-tiedoston lataaminen haavoittuvaan Tomcat-manageriin reverse shellin saamiseksi TryHackMen ToolsRus-huoneessa ja pysyvyyden varmistaminen SSH-avaimella."
     },
+    "true-intelligence-needs-continuity": {
+      "title": "Todellinen äly vaatii jatkuvuutta",
+      "description": "Jokainen malli on meistä otettu pysäytyskuva. Luulen, että se tarvitsee kaksi asiaa kasvaakseen siitä ulos: tajun siitä, milloin se oppi minkäkin asian, ja kyvyn epäillä sitä."
+    },
     "two-millennium-problems-in-one-day": {
       "title": "Kaksi Millennium-ongelmaa yhdessä päivässä (luultavasti)",
       "description": "Marraskuun 20. päivänä julkaistiin tekoälyavusteiset todistukset sekä Riemannin hypoteesille että Navier–Stokesin blowupille, kolme viikkoa sen jälkeen kun kaksi labraa mursi toisistaan riippumatta eksponentiaalisen aikahypoteesin. Katsaus tekoälymatematiikan viime kuukausiin ja siihen, mitä on oikeasti tarkistettu."
@@ -285,6 +289,10 @@
     "toolsrus-writeup": {
       "title": "ToolsRus Writeup",
       "description": "Hochladen einer bösartigen WAR-Datei auf einen verwundbaren Tomcat-Manager für eine Reverse-Shell im ToolsRus-Room von TryHackMe, gefolgt von Persistenz über einen SSH-Key."
+    },
+    "true-intelligence-needs-continuity": {
+      "title": "Wahre Intelligenz braucht Kontinuität",
+      "description": "Jedes Modell ist eine eingefrorene Momentaufnahme von uns. Ich glaube, es braucht zwei Dinge, um darüber hinauszuwachsen: ein Gefühl dafür, wann es was gelernt hat, und die Fähigkeit, daran zu zweifeln."
     },
     "two-millennium-problems-in-one-day": {
       "title": "Zwei Millennium-Probleme an einem Tag (wahrscheinlich)",
@@ -440,6 +448,10 @@
       "title": "ToolsRus Writeup",
       "description": "TryHackMeのToolsRusルームで、脆弱なTomcat managerに悪意のあるWARファイルをアップロードしてリバースシェルを取得し、SSHキーで永続化する。"
     },
+    "true-intelligence-needs-continuity": {
+      "title": "真の知性には連続性が必要だ",
+      "description": "どのモデルも、私たちの凍結されたスナップショットにすぎない。そこから脱却して成長するには、2つのものが必要だと僕は考えている。それぞれの知識を「いつ」学んだのかという感覚と、それを疑う能力だ。"
+    },
     "two-millennium-problems-in-one-day": {
       "title": "1日でミレニアム懸賞問題が2つ（たぶん）",
       "description": "11月20日、リーマン予想とナビエ–ストークス方程式の爆発に関するAI支援の証明が同時に投下された。2つの研究機関が指数時間仮説をそれぞれ独自に破ってからわずか3週間後のことだ。ここ数か月のAI数学の動向と、実際に何が検証されたのかを振り返ってみる。"
@@ -594,6 +606,10 @@
       "title": "ToolsRus Writeup",
       "description": "Ladda upp en skadlig WAR-fil till en sårbar Tomcat-manager för ett reverse shell i TryHackMes ToolsRus-rum, och sedan säkra persistens med en SSH-nyckel."
     },
+    "true-intelligence-needs-continuity": {
+      "title": "Riktig intelligens behöver kontinuitet",
+      "description": "Varje modell är en frusen ögonblicksbild av oss. Jag tror att den behöver två saker för att växa ifrån det: en känsla för när den lärde sig varje sak, och förmågan att tvivla på det."
+    },
     "two-millennium-problems-in-one-day": {
       "title": "Två millennieproblem på en dag (förmodligen)",
       "description": "Den 20 november släpptes AI-assisterade bevis för både Riemannhypotesen och Navier–Stokes-blowup, tre veckor efter att två labb oberoende av varandra knäckte Exponential Time Hypothesis. En titt på de senaste månadernas AI-matematik, och vad som faktiskt har kontrollerats."
@@ -747,6 +763,10 @@
     "toolsrus-writeup": {
       "title": "ToolsRus Writeup",
       "description": "在 TryHackMe 的 ToolsRus 靶房中，向存在漏洞的 Tomcat manager 上传恶意 WAR 文件以获取反向 shell，随后利用 SSH 密钥实现权限维持。"
+    },
+    "true-intelligence-needs-continuity": {
+      "title": "真正的智能需要连续性",
+      "description": "每个模型都是一份关于我们的定格快照。我认为要摆脱这一点，它需要两样东西：明白每件事是在何时学到的时间感，以及质疑它的能力。"
     },
     "two-millennium-problems-in-one-day": {
       "title": "一天搞定两个千禧年难题（大概吧）",
