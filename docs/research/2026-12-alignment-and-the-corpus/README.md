@@ -2,7 +2,7 @@
 
 Started 2026-12-07 for two drafts:
 
-- `src/content/blog/true-intelligence-needs-continuity.md` (main home; its notes block has the short version with links)
+- `src/content/blog/true-intelligence-needs-continuity.md` (main home; its notes, with links, are in `continuity-post-notes.md` here)
 - `src/content/blog/the-locus-of-human-culture.md` (elders' stories and family microcultures)
 
 ## The argument so far (owner's ideas)
