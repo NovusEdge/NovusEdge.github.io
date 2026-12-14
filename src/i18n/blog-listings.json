@@ -12,6 +12,10 @@
       "title": "Huono koodi on todellakin kallista",
       "description": "”Älä optimoi liian aikaisin” oli neuvo ihmisille, jotka kirjoittavat jo valmiiksi kelvollista koodia. Rantti startupeista, jotka skaalaavat ostamalla isompia koneita, polttavat tokeneita kuin ne olisivat ilmaisia ja shippaavat markdown-tiedoston ydin-IP:nään."
     },
+    "broken-incentives-and-pe": {
+      "title": "Vääristyneet kannustimet ja PE",
+      "description": "Paikkamerkki. Vääristyneet kannustimet ja PE."
+    },
     "building-vs-creating": {
       "title": "Rakentaminen vs. luominen",
       "description": "Kunhan pyörittelen yhtä satunnaista ajatusta, joka heräsi hiljattain"
@@ -120,6 +124,10 @@
       "title": "Teksti != sävy",
       "description": "Seitsemän sanaa, jotka tarkoittavat seitsemää eri asiaa riippuen siitä, mitä niistä painotat. Tekstin kirjoittaminen tekoälylle heittää tuon osan roskiin, ja sillä on paljon enemmän väliä nyt, kun tekoäly toimii kirjoittamamme perusteella."
     },
+    "the-locus-of-human-culture": {
+      "title": "Ihmiskulttuurin polttopiste",
+      "description": "Paikkamerkki. Kulttuuri kehittyy jatkuvasti itsestään, lähes rekursiivisesti, ja paljon siitä häviää matkan varrella."
+    },
     "thm-blue-writeup": {
       "title": "THM Blue -writeup",
       "description": "Avoinna olevan SMB-palvelun skannaaminen ja MS17-010 EternalBlue -exploitin hyödyntäminen jalansijan saamiseksi TryHackMen Blue-huoneessa."
@@ -133,8 +141,8 @@
       "description": "Haitallisen WAR-tiedoston lataaminen haavoittuvaan Tomcat-manageriin reverse shellin saamiseksi TryHackMen ToolsRus-huoneessa ja pysyvyyden varmistaminen SSH-avaimella."
     },
     "true-intelligence-needs-continuity": {
-      "title": "Todellinen äly vaatii jatkuvuutta",
-      "description": "Jokainen malli on meistä otettu pysäytyskuva. Luulen, että se tarvitsee kaksi asiaa kasvaakseen siitä ulos: tajun siitä, milloin se oppi minkäkin asian, ja kyvyn epäillä sitä."
+      "title": "Todellinen älykkyys vaatii jatkuvuutta",
+      "description": "Jokainen malli on meistä otettu jäätynyt tilannekuva. Luulen, että siitä kasvaakseen se tarvitsee kaksi asiaa: tajun siitä, milloin se oppi minkäkin asian, ja kyvyn epäillä sitä."
     },
     "two-millennium-problems-in-one-day": {
       "title": "Kaksi Millennium-ongelmaa yhdessä päivässä (luultavasti)",
@@ -169,6 +177,10 @@
     "bad-code-is-indeed-expensive": {
       "title": "Schlechter Code ist tatsächlich teuer",
       "description": "„Don't optimize early“ war ein Ratschlag für Leute, die bereits ordentlichen Code schreiben. Ein Rant über Start-ups, die skalieren, indem sie größere Maschinen mieten, Tokens verheizen, als wären sie umsonst, und eine Markdown-Datei als ihr Core-IP shippen."
+    },
+    "broken-incentives-and-pe": {
+      "title": "Falsche Anreize und PE",
+      "description": "Platzhalter. Falsche Anreize und PE."
     },
     "building-vs-creating": {
       "title": "Bauen vs. Erschaffen",
@@ -278,6 +290,10 @@
       "title": "Text != Tonfall",
       "description": "Sieben Wörter, die sieben verschiedene Dinge bedeuten, je nachdem, welches man betont. Wenn man einer KI tippt, geht genau dieser Teil verloren, und das fällt heute viel mehr ins Gewicht, wo KIs auf Basis unserer Eingaben handeln."
     },
+    "the-locus-of-human-culture": {
+      "title": "Der Ort menschlicher Kultur",
+      "description": "Platzhalter. Kultur entwickelt sich ständig aus sich selbst heraus weiter, fast rekursiv, und vieles davon geht unterwegs verloren."
+    },
     "thm-blue-writeup": {
       "title": "THM Blue Writeup",
       "description": "Scannen eines exponierten SMB-Dienstes und Nutzen des MS17-010-EternalBlue-Exploits, um in TryHackMes Blue-Room Fuß zu fassen."
@@ -292,7 +308,7 @@
     },
     "true-intelligence-needs-continuity": {
       "title": "Wahre Intelligenz braucht Kontinuität",
-      "description": "Jedes Modell ist eine eingefrorene Momentaufnahme von uns. Ich glaube, es braucht zwei Dinge, um darüber hinauszuwachsen: ein Gefühl dafür, wann es was gelernt hat, und die Fähigkeit, daran zu zweifeln."
+      "description": "Jedes Modell ist eine eingefrorene Momentaufnahme von uns. Ich denke, es braucht zwei Dinge, um darüber hinauszuwachsen: ein Gespür dafür, wann es was gelernt hat, und die Fähigkeit, daran zu zweifeln."
     },
     "two-millennium-problems-in-one-day": {
       "title": "Zwei Millennium-Probleme an einem Tag (wahrscheinlich)",
@@ -327,6 +343,10 @@
     "bad-code-is-indeed-expensive": {
       "title": "ダメなコードはマジで高くつく",
       "description": "「早すぎる最適化は悪」というのは、もともとまともなコードが書ける人たち向けのアドバイスだった。デカいサーバーを買い足してスケールさせ、湯水のようにトークンを燃やし、ただのMarkdownファイルを自社のコアIPとして世に送り出すスタートアップに対する愚痴。"
+    },
+    "broken-incentives-and-pe": {
+      "title": "破綻したインセンティブとPE",
+      "description": "プレースホルダー。破綻したインセンティブとPE。"
     },
     "building-vs-creating": {
       "title": "Building vs. Creating",
@@ -436,6 +456,10 @@
       "title": "テキスト ≠ トーン",
       "description": "どこを強調するかによって7通りの意味になる7つの単語。AIに入力するとそのニュアンスはそぎ落とされてしまう。そしてAIがこちらの入力に基づいて実際に行動するようになった今、その問題ははるかに重要になっている。"
     },
+    "the-locus-of-human-culture": {
+      "title": "人間文化のありか",
+      "description": "プレースホルダー。文化はほとんど再帰的とも言える形で自らの中から進化し続け、その過程で多くのものが失われていく。"
+    },
     "thm-blue-writeup": {
       "title": "THM Blue Writeup",
       "description": "公開されているSMBサービスをスキャンし、MS17-010 EternalBlueエクスプロイトを使ってTryHackMeのBlueルームで足がかりを得る。"
@@ -449,8 +473,8 @@
       "description": "TryHackMeのToolsRusルームで、脆弱なTomcat managerに悪意のあるWARファイルをアップロードしてリバースシェルを取得し、SSHキーで永続化する。"
     },
     "true-intelligence-needs-continuity": {
-      "title": "真の知性には連続性が必要だ",
-      "description": "どのモデルも、私たちの凍結されたスナップショットにすぎない。そこから脱却して成長するには、2つのものが必要だと僕は考えている。それぞれの知識を「いつ」学んだのかという感覚と、それを疑う能力だ。"
+      "title": "本物の知性には連続性が必要だ",
+      "description": "どのモデルも、私たちの凍結されたスナップショットにすぎない。そこから脱却して成長するには、2つのものが必要だと考えている。それぞれの知識をいつ学んだのかという感覚と、それを疑う能力だ。"
     },
     "two-millennium-problems-in-one-day": {
       "title": "1日でミレニアム懸賞問題が2つ（たぶん）",
@@ -485,6 +509,10 @@
     "bad-code-is-indeed-expensive": {
       "title": "Dålig kod är verkligen dyrt",
       "description": "”Optimera inte i förtid” var ett råd för folk som redan skriver hyfsad kod. En rant om startups som skalar genom att köpa större maskiner, bränner tokens som om de vore gratis och skeppar en markdown-fil som sin kärn-IP."
+    },
+    "broken-incentives-and-pe": {
+      "title": "Trasiga incitament och PE",
+      "description": "Platshållare. Trasiga incitament och PE."
     },
     "building-vs-creating": {
       "title": "Bygga vs. skapa",
@@ -594,6 +622,10 @@
       "title": "Text != ton",
       "description": "Sju ord som betyder sju olika saker beroende på vilket du betonar. Att skriva till en AI slänger bort den delen, och det spelar mycket större roll nu när AI agerar utifrån vad vi skriver."
     },
+    "the-locus-of-human-culture": {
+      "title": "Den mänskliga kulturens lokus",
+      "description": "Platshållare. Kultur fortsätter att utvecklas ur sig själv, nästan rekursivt, och mycket av den går förlorad längs vägen."
+    },
     "thm-blue-writeup": {
       "title": "THM Blue Writeup",
       "description": "Skannar en exponerad SMB-tjänst och använder MS17-010 EternalBlue-exploiten för att få fotfäste i TryHackMes Blue-rum."
@@ -607,7 +639,7 @@
       "description": "Ladda upp en skadlig WAR-fil till en sårbar Tomcat-manager för ett reverse shell i TryHackMes ToolsRus-rum, och sedan säkra persistens med en SSH-nyckel."
     },
     "true-intelligence-needs-continuity": {
-      "title": "Riktig intelligens behöver kontinuitet",
+      "title": "Verklig intelligens behöver kontinuitet",
       "description": "Varje modell är en frusen ögonblicksbild av oss. Jag tror att den behöver två saker för att växa ifrån det: en känsla för när den lärde sig varje sak, och förmågan att tvivla på det."
     },
     "two-millennium-problems-in-one-day": {
@@ -643,6 +675,10 @@
     "bad-code-is-indeed-expensive": {
       "title": "烂代码确实代价高昂",
       "description": "“不要过早优化”是给那些本来就能写出体面代码的人的建议。这是一篇针对某些初创公司的吐槽：靠买更大配置的服务器来扩容，烧 token 像不要钱一样，最后把一份 markdown 文件当成自家核心 IP 交付出去。"
+    },
+    "broken-incentives-and-pe": {
+      "title": "扭曲的激励机制与 PE",
+      "description": "占位内容。扭曲的激励机制与 PE。"
     },
     "building-vs-creating": {
       "title": "Building vs. Creating（构建与创造）",
@@ -752,6 +788,10 @@
       "title": "文字 != 语气",
       "description": "同一句话里的七个词，重音落在哪个词上，意思就完全不同。把话打成字发给 AI 会把这一层信息直接扔掉，而在 AI 开始替我们采取行动的当下，这变得要命得多。"
     },
+    "the-locus-of-human-culture": {
+      "title": "人类文化的所在",
+      "description": "占位。文化不断从自身之中演化，几乎带有一种递归性，而在这个过程中很多东西都遗失了。"
+    },
     "thm-blue-writeup": {
       "title": "THM Blue Writeup",
       "description": "扫描暴露的 SMB 服务，并利用 MS17-010 EternalBlue 漏洞在 TryHackMe 的 Blue 房间中拿下初始立足点。"
@@ -766,7 +806,7 @@
     },
     "true-intelligence-needs-continuity": {
       "title": "真正的智能需要连续性",
-      "description": "每个模型都是一份关于我们的定格快照。我认为要摆脱这一点，它需要两样东西：明白每件事是在何时学到的时间感，以及质疑它的能力。"
+      "description": "每个模型都像是我们的一张凝固快照。我觉得要想摆脱这种局限，模型需要两样东西：能感知到每件事物是在何时学到的，以及去质疑它的能力。"
     },
     "two-millennium-problems-in-one-day": {
       "title": "一天搞定两个千禧年难题（大概吧）",
