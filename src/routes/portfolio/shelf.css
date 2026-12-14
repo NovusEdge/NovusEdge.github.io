@@ -207,6 +207,7 @@
 
 /* ---- the papers; the index table's swatches carry the same two colours ---- */
 .pf-swatch { flex: none; align-self: center; width: 16px; height: 9px; background: linear-gradient(90deg, var(--g) 50%, var(--acc) 50%); box-shadow: 0 0 0 1px rgba(245, 242, 235, .28); }
+.pf-swatch[data-slug='atelier'] { --g: #f2eee5; --acc: #2850c8; }
 .pf-swatch[data-slug='docket'] { --g: #1a1a1a; --acc: #d4a03c; }
 .pf-swatch[data-slug='engrammic'] { --g: #f4f0e6; --acc: #9a6f33; }
 .pf-swatch[data-slug='folo'] { --g: #f2eee5; --acc: #e0301e; }
@@ -244,6 +245,13 @@
 }
 .pf-leaf[data-slug='glowup'] { --g: #1a0b33; --ink: #f0e6ff; --mut: #9b86c9; --acc: #ff3ec8; --line: #ff3ec8; --disp: var(--font-mono); --disp-w: 700; --disp-ls: -.06em; --body: var(--font-mono); --head: 7.7cqw; --head-narrow: 8.6cqw; }
 .pf-leaf[data-slug='veil'] { --g: #1a1a1a; --ink: #f5f2eb; --mut: #a19e97; --acc: #d4a03c; --disp: var(--font-display); --disp-w: 800; --disp-ls: -.03em; --head: 11cqw; --head-narrow: 15cqw; }
+/* atelier.tngl.sh's front page: its paper, Funnel type, the blue accent, and the claim's last words in Instrument Serif italic. */
+.pf-leaf[data-slug='atelier'] {
+  --g: #f2eee5; --ink: #2b2a27; --mut: #6f6b63; --acc: #2850c8; --cta: #2b2a27;
+  --disp: 'Funnel Display', 'Helvetica Neue', sans-serif; --disp-w: 600; --disp-ls: -.035em; --body: 'Funnel Sans', 'Helvetica Neue', sans-serif;
+  --head: 5.2cqw; --head-fit: .1; --head-narrow: 8cqw; --scene-w: 300px;
+}
+.pf-leaf[data-slug='atelier'] .pf-head > span { font: italic 400 1.08em/1 'Instrument Serif', Georgia, serif; letter-spacing: 0; color: var(--acc); }
 .pf-leaf[data-slug='sundial'] .pf-blurb { font-size: 16.5px; }
 .pf-leaf[data-slug='glowup'] .pf-blurb { font-size: 13px; line-height: 1.6; }
 /* Veil's title carries its kanji, as its page does, so the meta row does not repeat it. */
@@ -251,6 +259,22 @@
 .pf-leaf[data-slug='veil'] .pf-meta i { display: none; }
 
 .pf-label { font: 500 12px/1.5 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+
+/* ---- atelier: the front page's wizard tower, with clouds crossing behind its top ---- */
+.pf-at { position: relative; isolation: isolate; height: 100%; min-height: 280px; overflow: hidden; }
+.pf-at > img { position: absolute; bottom: 0; left: 50%; height: 94%; width: auto; max-width: none; transform: translateX(-50%); mix-blend-mode: multiply; }
+.pf-at-cloud { position: absolute; left: 0; z-index: -1; overflow: visible; animation: pf-at-cross var(--cross) linear infinite paused; animation-delay: var(--from); }
+.pf-at-cloud:nth-of-type(2) { top: 8%; width: 170px; --cross: 38s; --from: -9s; }
+.pf-at-cloud:nth-of-type(3) { top: 34%; width: 110px; --cross: 52s; --from: -31s; }
+.pf-at[data-playing] .pf-at-cloud { animation-play-state: running; }
+.pf-at-puff { fill: #f2eee5; stroke: #2b2a27; stroke-width: 6; stroke-linejoin: round; }
+.pf-at-hatch { fill: none; stroke: #2b2a27; stroke-width: 4.5; stroke-linecap: round; }
+@keyframes pf-at-cross { from { transform: translateX(-110%); } to { transform: translateX(310px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pf-at-cloud { animation: none; }
+  .pf-at-cloud:nth-of-type(2) { transform: translateX(-30px); }
+  .pf-at-cloud:nth-of-type(3) { transform: translateX(200px); }
+}
 
 /* ---- docket: the three stages of the detail page's reasoning sequence ---- */
 .pf-dk { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; height: 100%; }

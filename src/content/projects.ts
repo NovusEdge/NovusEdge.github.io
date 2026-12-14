@@ -40,6 +40,25 @@ export const projects: Project[] = [
 
   // ---- building now ----
   {
+    slug: 'atelier',
+    title: 'Atelier',
+    jp: '工',
+    year: '2026',
+    lang: 'Python',
+    group: 'now',
+    phase: 'building',
+    kind: 'agent infra',
+    featured: true,
+    description:
+      'Open AI research that anyone can run and everyone owns. You ask a question, agents plan and run the experiments, and every number in the report is checked against what the jobs recorded.',
+    tech: ['Python', 'TypeScript', 'FastAPI', 'AT Protocol', 'Agent tooling'],
+    links: [
+      { label: 'site', href: 'https://atelier.tngl.sh/' },
+      { label: 'tangled', href: 'https://tangled.org/atelier.tngl.sh/atelier' },
+    ],
+    body: 'A lead agent reads the papers and proposes a plan; once you approve it, agents run the experiments in sandboxes and on a GPU. An evidence gate refuses any claim that does not trace back to a recorded job, and a finished run is a folder of files that anyone can replay in a browser. Open source under Apache-2.0 on Tangled, under construction.',
+  },
+  {
     slug: 'docket',
     image: '/assets/portfolio/docket.webp',
     title: 'docket',

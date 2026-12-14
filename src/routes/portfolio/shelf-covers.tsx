@@ -358,12 +358,51 @@ function VeilScene({ playing }: SceneProps) {
   )
 }
 
+// Two of the clouds from atelier.tngl.sh's hero, drawn there in the manner of the cloud beside the tower; the filter roughens the lines like a cut block.
+const CLOUDS = [
+  {
+    box: '0 0 370 140.8',
+    puff: 'M33.5 89.9A34.8 34.8 0 0 1 75.2 58.7A45.5 45.5 0 0 1 143.9 22.9A46.5 46.5 0 0 1 229.4 19.9A46.6 46.6 0 0 1 302.7 60.9A21.5 21.5 0 0 1 331.6 82.4A38.1 38.1 0 0 1 313.6 94.2A86.2 86.2 0 0 1 243.8 101.9A139.5 139.5 0 0 1 127 101.9A151.3 151.3 0 0 1 33.5 89.9Z',
+    hatch: 'M75.1 88.6A15.9 15.9 0 0 1 93.1 75.1M108.1 61.6A28.1 28.1 0 0 1 142.5 43.7M132.7 71.5A17.7 17.7 0 0 1 157 58.9M164.5 37.8A26 26 0 0 1 203.6 36.4M229.7 44.6A29.3 29.3 0 0 1 268.9 66.5M283.8 72A10.6 10.6 0 0 1 296.3 81.4M142.9 91.4h29.3M209.7 102.4h36.9M218.8 95.2h35.6',
+  },
+  {
+    box: '0 0 215 93.5',
+    puff: 'M25.1 56.6A16.4 16.4 0 0 1 44.4 38.4A28.2 28.2 0 0 1 86.4 21A39 39 0 0 1 143.3 26.6A30.3 30.3 0 0 1 182 48.8A18.3 18.3 0 0 1 184.1 58.5A68.7 68.7 0 0 1 141 64.9A105.5 105.5 0 0 1 84.6 65.4A56.4 56.4 0 0 1 42.3 61.3A28.2 28.2 0 0 1 25.1 56.6Z',
+    hatch: 'M59.4 57.9A7.6 7.6 0 0 1 67.8 49.9M65.2 42.1A13.4 13.4 0 0 1 85.6 33.7M75.6 46.3A10 10 0 0 1 90.4 40.1M97.3 31.6A16.2 16.2 0 0 1 121.7 34M101.3 38.8A11.7 11.7 0 0 1 119.3 40.6M131.1 43.5A12.9 12.9 0 0 1 146.3 52.2M78.2 62.7h14.1M104.1 65.2h14.4',
+  },
+]
+
+function AtelierScene({ playing }: SceneProps) {
+  return (
+    <div className="pf-at" data-playing={playing || undefined} aria-hidden="true">
+      <svg width="0" height="0" className="absolute">
+        <filter id="pf-at-cut" x="-5%" y="-10%" width="110%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" />
+          <feDisplacementMap in="SourceGraphic" scale="6" />
+        </filter>
+      </svg>
+      <img src="/assets/portfolio/atelier-tower.webp" alt="" width="600" height="951" />
+      {CLOUDS.map((c, i) => (
+        <svg key={i} className="pf-at-cloud" viewBox={c.box}>
+          <g filter="url(#pf-at-cut)"><path className="pf-at-puff" d={c.puff} /><path className="pf-at-hatch" d={c.hatch} /></g>
+        </svg>
+      ))}
+    </div>
+  )
+}
+
 const lede = (p: Project) => PROJECT_PAGES[p.slug]?.lede ?? p.description
 
 const twoPart = (slug: string) => (t: TFunction) => <>{t(`portfolio.cover.${slug}.head`)}<span>{t(`portfolio.cover.${slug}.headEnd`)}</span></>
 
 // The shelf shows these in this order.
 export const COVERS: Record<string, Cover> = {
+  atelier: {
+    layout: 'tall',
+    head: twoPart('atelier'),
+    blurb: (p) => p.description,
+    Scene: AtelierScene,
+  },
   docket: {
     layout: 'wide',
     head: twoPart('docket'),
