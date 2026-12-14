@@ -227,7 +227,7 @@ export default function AboutPage({ home = false }: { home?: boolean }) {
       {home ? (
         <Meta description="Aliasgar Khimani (NovusEdge): a founding-style engineer taking agent systems from research idea to shipped product. Projects, papers and writing from Finland." />
       ) : (
-        <Meta title={`${t('about.title')} · NovusEdge`} description="Aliasgar Khimani (NovusEdge), a founding-style engineer in Finland who takes agent systems from research idea to shipped product: docket, folo, sundial, and open-source Claude Code tools." />
+        <Meta title={`${t('about.title')} · NovusEdge`} description="Aliasgar Khimani (NovusEdge), a founding-style engineer in Finland who takes agent systems from research idea to shipped product: Atelier, docket, folo, sundial, and open-source Claude Code tools." />
       )}
       <section ref={scope} className="relative mx-auto max-w-6xl px-6 pb-24 pt-36 lg:px-10">
 
@@ -269,6 +269,7 @@ export default function AboutPage({ home = false }: { home?: boolean }) {
               <Trans
                 i18nKey="about.bio.building"
                 components={{
+                  atelier: <a href="https://atelier.tngl.sh/" target="_blank" rel="noopener noreferrer" className={BIO_LINK} />,
                   docket: <TLink to={lp('/portfolio/docket')} className={BIO_LINK} />,
                   folo: <TLink to={lp('/portfolio/folo')} className={BIO_LINK} />,
                   sundial: <TLink to={lp('/portfolio/sundial')} className={BIO_LINK} />,

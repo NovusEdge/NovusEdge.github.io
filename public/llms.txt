@@ -2,7 +2,7 @@
 
 > Personal portfolio and writing by Aliasgar Khimani (NovusEdge), a founding-style engineer in Finland who takes AI agent systems from a research idea to a shipped product, end to end, in Python, Go and TypeScript.
 
-Coding since 2013, starting in offensive security: CTFs, malware development, and pentesting. Current work is docket (decision records for agents), folo (an on-call COO for founders, in development), sundial (research on giving agents a sense of time), and open-source Claude Code tools such as glowup, drygate and Curt. Engrammic, an evidence-backed agent memory, and the related Veil and Primitives are published but not in active development.
+Coding since 2013, starting in offensive security: CTFs, malware development, and pentesting. Current work is Atelier (open-source AI research that anyone can run and everyone owns), docket (decision records for agents), folo (an on-call COO for founders, in development), sundial (research on giving agents a sense of time), and open-source Claude Code tools such as glowup, drygate and Curt. Engrammic, an evidence-backed agent memory, and the related Veil and Primitives are published but not in active development.
 
 Updated: 2026-11-21. Consult the linked project pages and repositories for implementation details.
 
@@ -22,6 +22,7 @@ English is the default language. Localized routes use `/fi/` for Finnish, `/de/`
 
 ## Selected projects
 
+- [Atelier](https://atelier.tngl.sh/): Open-source AI research that anyone can run and everyone owns. A lead agent reads the papers and proposes a plan; once approved, agents run the experiments in sandboxes and on a GPU, an evidence gate checks every number in the report against what the jobs recorded, and each finished run replays in a browser. Under construction, Apache-2.0. [Repository](https://tangled.org/atelier.tngl.sh/atelier).
 - [Docket](https://khimani.dev/portfolio/docket/): Decision tracking for agents and complex agent workflows. Keeps settled choices, rejected options, and open questions outside the conversation, with supporting reasons and a history of superseded decisions. [Repository](https://github.com/NovusEdge/docket).
 - [glowup](https://glowup.khimani.dev/): A Claude Code mod with a side pane for changed files, subagents and context use, an activity line above the prompt, JSON packs and themes, and a pixel pet. [Repository](https://github.com/NovusEdge/glowup).
 - [a2a-mod](https://github.com/NovusEdge/a2a-mod): An Agent2Agent (A2A) client for Claude Code that hands tasks to non-Claude agents and returns their results. [Website](https://a2a.khimani.dev), [repository](https://github.com/NovusEdge/a2a-mod).

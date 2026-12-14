@@ -18,11 +18,14 @@ Coding since: 2013
 
 /* WHAT I BUILD */
 Agent systems, from a research idea to a shipped product, end to end.
-Right now: docket, folo, sundial, and a pile of Claude Code tools.
+Right now: Atelier, docket, folo, sundial, and a pile of Claude Code tools.
 I also write papers on agent memory and on how models keep track of time.
 https://khimani.dev/research/
 
 /* SELECTED PROJECTS */
+Atelier: open AI research that anyone can run and everyone owns.
+https://atelier.tngl.sh/
+
 Docket: decision tracking for agents and complex agent workflows.
 https://khimani.dev/portfolio/docket/
 
