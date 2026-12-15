@@ -17,14 +17,17 @@ export function topReactions(counts: Counts, k: number) {
 
 export const totalReactions = (counts: Counts) => Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0)
 
-// Blocked storage (Safari private mode, strict settings) throws; the session then keeps its
-// state in memory, the same way accessibility-panel.tsx treats its prefs.
+// Blocked storage (Safari private mode, strict settings, full quota) throws on write, and
+// sometimes only on write while reads return null; a value that failed to persist lives in
+// memory for the session, and reads check it first so it is not lost.
 const memory = new Map<string, string>()
 function read(key: string) {
+  const held = memory.get(key)
+  if (held !== undefined) return held
   try {
     return localStorage.getItem(key)
   } catch {
-    return memory.get(key) ?? null
+    return null
   }
 }
 function write(key: string, value: string) {

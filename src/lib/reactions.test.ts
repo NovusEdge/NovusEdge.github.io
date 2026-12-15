@@ -68,6 +68,14 @@ describe('reader storage', () => {
     saveOwnReactions('a', new Set<EmojiName>(['joy']))
     expect(ownReactions('a')).toEqual(new Set(['joy']))
   })
+
+  it('keeps state in memory when only writes throw', () => {
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw new Error('quota') } })
+    const id = readerId()
+    expect(readerId()).toBe(id)
+    saveOwnReactions('q', new Set<EmojiName>(['fire']))
+    expect(ownReactions('q')).toEqual(new Set(['fire']))
+  })
 })
 
 describe('loadCounts', () => {
