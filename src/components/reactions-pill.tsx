@@ -75,6 +75,7 @@ export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
 
   useEffect(() => {
     let live = true
+    setCounts(null)
     setOwn(ownReactions(slug))
     loadCounts(slug).then((c) => live && setCounts(c))
     queue.current = createWriteQueue((emoji, add) => sendReaction(slug, emoji, add), {
@@ -100,8 +101,15 @@ export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
   // Fade in one frame after the pill first renders; motion-reduce drops the transition.
   useEffect(() => {
     if (!ready) return
-    const id = requestAnimationFrame(() => setShown(true))
-    return () => cancelAnimationFrame(id)
+    // Two frames: one to paint opacity-0, one to start the transition.
+    let second = 0
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setShown(true))
+    })
+    return () => {
+      cancelAnimationFrame(first)
+      cancelAnimationFrame(second)
+    }
   }, [ready])
 
   useEffect(() => {
@@ -151,6 +159,29 @@ export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
       style={{ '--reactions-lift': `${lift}px` } as CSSProperties}
     >
       <div className="pointer-events-auto absolute bottom-0 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
+        <button
+          ref={button}
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={t('reactions.pill', { count: total })}
+          onClick={() => setOpen((o) => !o)}
+          className={`flex min-h-11 items-center gap-2 px-3 text-sm tabular-nums ${slab}`}
+        >
+          {total === 0 ? (
+            <Emoji name="heart" play={0} size={22} />
+          ) : (
+            top.map((r, i) => (
+              // Below sm only the top emoji shows, so the pill fits between the corner buttons at 320px.
+              <span key={r.emoji} className={`items-center gap-1 ${i === 0 ? 'flex' : 'hidden sm:flex'}`}>
+                <Emoji name={r.emoji} play={plays[r.emoji] ?? 0} size={22} />
+                <span className="hidden sm:inline">{r.n}</span>
+              </span>
+            ))
+          )}
+          {total > 0 && <span className="border-l border-current/20 pl-2">{total}</span>}
+        </button>
+        {/* After the button in the DOM so Tab from the pill enters the grid; order-first draws it above. */}
         {open && (
           <div
             ref={panel}
@@ -193,28 +224,6 @@ export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
             </p>
           </div>
         )}
-        <button
-          ref={button}
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={t('reactions.pill', { count: total })}
-          onClick={() => setOpen((o) => !o)}
-          className={`flex min-h-11 items-center gap-2 px-3 text-sm tabular-nums ${slab}`}
-        >
-          {total === 0 ? (
-            <Emoji name="heart" play={0} size={22} />
-          ) : (
-            top.map((r, i) => (
-              // Below sm only the top emoji shows, so the pill fits between the corner buttons at 320px.
-              <span key={r.emoji} className={`items-center gap-1 ${i === 0 ? 'flex' : 'hidden sm:flex'}`}>
-                <Emoji name={r.emoji} play={plays[r.emoji] ?? 0} size={22} />
-                <span className="hidden sm:inline">{r.n}</span>
-              </span>
-            ))
-          )}
-          {total > 0 && <span className="border-l border-current/20 pl-2">{total}</span>}
-        </button>
         <p role="status" aria-live="polite" className="sr-only">
           {failed ? t('reactions.failed') : ''}
         </p>
