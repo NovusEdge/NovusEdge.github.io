@@ -1,0 +1,16 @@
+{
+  "name": "khimani-reactions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "cf": "^0.15.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}
