@@ -1,0 +1,3 @@
+Animated emoji: Noto by Google (https://googlefonts.github.io/noto-emoji-animation/),
+licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
+Resized to 96px PNG rest frames; Lottie files unmodified.
