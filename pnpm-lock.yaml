@@ -47,6 +47,9 @@ importers:
       katex:
         specifier: ^0.17.0
         version: 0.17.0
+      lottie-web:
+        specifier: 5.13.0
+        version: 5.13.0
       lucide-react:
         specifier: ^1.31.0
         version: 1.31.0(react@19.2.8)

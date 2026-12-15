@@ -1,0 +1,102 @@
+// Grid order, chosen by the owner. The names are the API's values: renaming one is a data
+// migration in workers/reactions, and reactions.test.ts checks both lists match.
+export const EMOJI = ['clap', 'heart', 'mindblown', 'joy', 'sob', 'sparkles', 'dancer', 'wilted', 'thinking', 'skull', 'moai', 'fire', 'party'] as const
+export type EmojiName = (typeof EMOJI)[number]
+export type Counts = Partial<Record<EmojiName, number>>
+
+const API = import.meta.env.VITE_REACTIONS_API ?? 'https://api.khimani.dev'
+const READER_KEY = 'reactions:reader'
+const OWN_KEY = (slug: string) => `reactions:own:${slug}`
+
+export function topReactions(counts: Counts, k: number) {
+  return EMOJI.map((emoji) => ({ emoji, n: counts[emoji] ?? 0 }))
+    .filter((r) => r.n > 0)
+    .sort((a, b) => b.n - a.n) // stable sort keeps grid order on ties
+    .slice(0, k)
+}
+
+export const totalReactions = (counts: Counts) => Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0)
+
+// Blocked storage (Safari private mode, strict settings) throws; the session then keeps its
+// state in memory, the same way accessibility-panel.tsx treats its prefs.
+const memory = new Map<string, string>()
+function read(key: string) {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return memory.get(key) ?? null
+  }
+}
+function write(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    memory.set(key, value)
+  }
+}
+
+export function readerId() {
+  const existing = read(READER_KEY)
+  if (existing) return existing
+  const id = crypto.randomUUID()
+  write(READER_KEY, id)
+  return id
+}
+
+export function ownReactions(slug: string): Set<EmojiName> {
+  try {
+    const parsed: unknown = JSON.parse(read(OWN_KEY(slug)) ?? '[]')
+    return new Set(Array.isArray(parsed) ? parsed.filter((e): e is EmojiName => EMOJI.includes(e)) : [])
+  } catch {
+    return new Set()
+  }
+}
+
+export const saveOwnReactions = (slug: string, own: Set<EmojiName>) => write(OWN_KEY(slug), JSON.stringify([...own]))
+
+function known(counts: Record<string, number>): Counts {
+  return Object.fromEntries(Object.entries(counts).filter(([e]) => (EMOJI as readonly string[]).includes(e)))
+}
+
+// No custom header: a simple CORS request, so a view costs one Worker request and no preflight.
+export async function loadCounts(slug: string): Promise<Counts | null> {
+  try {
+    const res = await fetch(`${API}/reactions/${slug}`)
+    if (!res.ok) return null
+    return known(((await res.json()) as { counts: Record<string, number> }).counts)
+  } catch {
+    return null
+  }
+}
+
+export async function sendReaction(slug: string, emoji: EmojiName, add: boolean): Promise<Counts> {
+  const res = await fetch(`${API}/reactions/${slug}/${emoji}`, {
+    method: add ? 'PUT' : 'DELETE',
+    headers: { 'X-Reader': readerId() },
+  })
+  if (!res.ok) throw new Error(`reaction ${res.status}`)
+  return known(((await res.json()) as { counts: Record<string, number> }).counts)
+}
+
+// One write in flight per post. Server counts are applied only once the queue drains, so a
+// late response to an earlier write never overwrites the optimistic state of a later one.
+export function createWriteQueue(
+  send: (emoji: EmojiName, add: boolean) => Promise<Counts>,
+  on: { settled: (counts: Counts) => void; failed: (emoji: EmojiName, add: boolean) => void },
+) {
+  let tail: Promise<void> = Promise.resolve()
+  let pending = 0
+  return (emoji: EmojiName, add: boolean) => {
+    pending++
+    tail = tail.then(async () => {
+      let counts: Counts | null = null
+      try {
+        counts = await send(emoji, add)
+      } catch {
+        on.failed(emoji, add)
+      }
+      pending--
+      if (pending === 0 && counts) on.settled(counts)
+    })
+  }
+}
