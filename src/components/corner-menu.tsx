@@ -1,8 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Accessibility, PawPrint, Share2, Sparkles, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { arcPositions } from '../lib/corner-menu'
 import { prefersReducedMotion } from '../lib/motion'
 import { a11ySide } from '../lib/pet/corners'
 import { usePersona } from '../lib/pet/persona'
@@ -13,15 +12,13 @@ import { useHydrated } from '../lib/use-hydrated'
 import { AccessibilityControls, useApplyStoredPrefs } from './accessibility-panel'
 import { Emoji, ReactionsGrid, useReactions } from './reactions-grid'
 import { slab } from './surfaces'
+import { Wheel, type WheelItem } from './corner-menu/wheel'
 
-const RADIUS = 92
-const DISC = 140
 const COPIED_MS = 1500
-const SPRING = { type: 'spring', stiffness: 520, damping: 30 } as const
 const PANEL_SPRING = { type: 'spring', stiffness: 420, damping: 32 } as const
 
 type Open = 'none' | 'wheel' | 'reactions' | 'a11y'
-type Item = { id: string; label: string; icon: ReactNode; onSelect: () => void }
+type Item = WheelItem & { onSelect: () => void }
 
 const lucide = (Icon: LucideIcon) => <Icon className="h-5 w-5 text-charcoal dark:text-bone" />
 
@@ -136,9 +133,8 @@ export function CornerMenu() {
     },
     { id: 'share', label: t('menu.share'), icon: lucide(Share2), onSelect: share },
   ]
-  const positions = arcPositions(items.length, RADIUS, left ? 'left' : 'right')
   const wheelOpen = open === 'wheel'
-  const chip = copied ? t('menu.copied') : hovered
+  const chip = copied ? t('menu.copied') : wheelOpen ? hovered : null
   const isOpen = open !== 'none'
 
   const focusItem = (i: number) => {
@@ -185,75 +181,24 @@ export function CornerMenu() {
           onClick={() => setOpen(isOpen ? 'none' : 'wheel')}
           className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-charcoal/20 bg-bone shadow-lg dark:border-bone/20 dark:bg-charcoal"
         >
-          <motion.span
-            key={String(isOpen)}
-            initial={reduce ? false : { opacity: 0, rotate: isOpen ? -90 : 90 }}
-            animate={{ opacity: 1, rotate: 0, transition: reduce ? instant : { duration: 0.18 } }}
-            className="flex"
-          >
-            {lucide(isOpen ? X : Sparkles)}
-          </motion.span>
+          {lucide(isOpen ? X : Sparkles)}
         </button>
-        <AnimatePresence>
-          {wheelOpen && (
-            <>
-              <motion.div
-                aria-hidden
-                className={`pointer-events-none absolute bottom-6 ${left ? 'left-6 rounded-tr-full' : 'right-6 rounded-tl-full'} bg-bone/85 backdrop-blur-sm dark:bg-charcoal/85`}
-                style={{ width: DISC, height: DISC, transformOrigin: `bottom ${side}` }}
-                initial={reduce ? false : { scale: 0 }}
-                animate={{ scale: 1, transition: reduce ? instant : SPRING }}
-                exit={{ scale: 0, transition: reduce ? instant : { duration: 0.14 } }}
-              />
-              <div id={panelId} role="menu" aria-label={t('menu.open')} onKeyDown={onWheelKey}>
-                {items.map((item, i) => (
-                  <motion.button
-                    key={item.id}
-                    ref={(el) => {
-                      itemRefs.current[i] = el
-                    }}
-                    type="button"
-                    role="menuitem"
-                    aria-label={item.label}
-                    tabIndex={i === active ? 0 : -1}
-                    onClick={item.onSelect}
-                    onPointerEnter={() => setHovered(item.label)}
-                    onPointerLeave={() => setHovered(null)}
-                    onFocus={() => {
-                      setActive(i)
-                      setHovered(item.label)
-                    }}
-                    onBlur={() => setHovered(null)}
-                    initial={reduce ? false : { x: 0, y: 0, scale: 0.4, opacity: 0 }}
-                    animate={{ ...positions[i], scale: 1, opacity: 1, transition: reduce ? instant : { ...SPRING, delay: i * 0.035 } }}
-                    exit={{ x: 0, y: 0, scale: 0.4, opacity: 0, transition: reduce ? instant : { duration: 0.12, delay: (items.length - 1 - i) * 0.02 } }}
-                    whileHover={reduce ? undefined : { scale: 1.12 }}
-                    whileFocus={reduce ? undefined : { scale: 1.12 }}
-                    whileTap={reduce ? undefined : { scale: 0.94 }}
-                    className="absolute left-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-full border border-charcoal/20 bg-bone shadow-lg ring-2 ring-transparent hover:ring-gold focus-visible:outline-none focus-visible:ring-gold dark:border-bone/20 dark:bg-charcoal"
-                  >
-                    <span className="relative flex">{item.icon}</span>
-                  </motion.button>
-                ))}
-              </div>
-            </>
-          )}
-        </AnimatePresence>
-        {/* Sits past the outermost item so the level one never covers it. */}
-        <AnimatePresence mode="wait">
-          {(wheelOpen || copied) && chip && (
-            <motion.span
-              key={chip}
-              aria-hidden
-              className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md px-2 py-1 font-mono text-xs uppercase tracking-wider ${slab} ${left ? 'left-[calc(24px+114px+8px)]' : 'right-[calc(24px+114px+8px)]'}`}
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1, transition: reduce ? instant : { duration: 0.12 } }}
-              exit={{ opacity: 0, transition: reduce ? instant : { duration: 0.08 } }}
-            >
-              {chip}
-            </motion.span>
-          )}
-        </AnimatePresence>
+        <Wheel
+          items={items}
+          activeIndex={active}
+          open={wheelOpen}
+          side={left ? 'left' : 'right'}
+          caption={chip}
+          menuId={panelId}
+          menuLabel={t('menu.open')}
+          itemRef={(i) => (el) => {
+            itemRefs.current[i] = el
+          }}
+          onSelect={(id) => items.find((item) => item.id === id)?.onSelect()}
+          onActivate={setActive}
+          onHover={setHovered}
+          onKeyDown={onWheelKey}
+        />
       </div>
 
       <AnimatePresence>
