@@ -44,7 +44,13 @@ export async function prerender(data: { url: string }) {
   const locale = localeFromPath(pathname)
   const slug = /^\/blog\/([^/]+)$/.exec(stripLocale(pathname))?.[1]
   const post = slug ? await getPost(slug, locale.code) : undefined
-  const canonicalPath = post && post.contentLocale !== locale.code ? `/blog/${post.slug}` : pathname
+  // Project pages and the stack sub-views have no translated body, only translated chrome, and
+  // Search Console folded the locale copies into the English page as duplicates. Keep in step
+  // with ENGLISH_ONLY in scripts/postbuild.mjs, which leaves them out of the sitemap.
+  const englishOnly = /^\/(portfolio\/[^/]+|stack\/(editorial|graph))$/.test(stripLocale(pathname))
+  const canonicalPath = post && post.contentLocale !== locale.code
+    ? `/blog/${post.slug}`
+    : englishOnly ? stripLocale(pathname) : pathname
   const canonical = `${origin}${canonicalPath === '/' ? '/' : `${canonicalPath}/`}`
   const elements: { type: string; props: Record<string, string>; children?: string }[] = [
     { type: 'link', props: { rel: 'canonical', href: canonical } },

@@ -100,6 +100,15 @@ describe('blog prerendering', () => {
     expect([...page.head.elements].some((element) => element.props.type === 'application/ld+json')).toBe(false)
   })
 
+  it('points locale copies of untranslated project and stack pages at the English page', async () => {
+    for (const [url, english] of [['/de/portfolio/docket', '/portfolio/docket/'], ['/ja/stack/graph', '/stack/graph/']]) {
+      const page = await prerender({ url })
+      expect([...page.head.elements]).toContainEqual({ type: 'link', props: { rel: 'canonical', href: `https://khimani.dev${english}` } })
+    }
+    const index = await prerender({ url: '/de/portfolio' })
+    expect([...index.head.elements]).toContainEqual({ type: 'link', props: { rel: 'canonical', href: 'https://khimani.dev/de/portfolio/' } })
+  })
+
   it('waits for translated content and records the locale metadata', async () => {
     const page = await prerender({ url: '/fi/blog/hello-world' })
 

@@ -111,13 +111,18 @@ function split(route) {
 
 // vite.config prerenders no draft route, so draftPaths only guards the sitemap
 // against a stale dist/ from an earlier build.
+// Locale copies of these canonicalize to the English page (src/main.tsx), so they stay out of the sitemap.
+const ENGLISH_ONLY = /^\/(portfolio\/[^/]+|stack\/(editorial|graph))$/
+
 const shippedRoutes = findPageDirs(dist)
   .filter((r) => !r.startsWith('/posts/') && !r.endsWith('/404'))
   .filter((r) => !draftPaths.has(split(r).bare) && split(r).bare !== '/about')
   .filter((r) => {
     const { locale, bare } = split(r)
+    if (locale.default) return true
+    if (ENGLISH_ONLY.test(bare)) return false
     const slug = /^\/blog\/([^/]+)$/.exec(bare)?.[1]
-    return !slug || locale.default || existsSync(`src/content/blog/translations/${locale.code}/${slug}.md`)
+    return !slug || existsSync(`src/content/blog/translations/${locale.code}/${slug}.md`)
   })
   .sort()
 
