@@ -21,7 +21,9 @@ export const EMOJI = ['clap', 'heart', 'mindblown', 'joy', 'sob', 'sparkles', 'd
 
 const SLUG = /^[a-z0-9-]{1,100}$/
 const READER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-const DAILY_WRITES = 60
+// Per address, post and emoji, so reacting across many posts is never refused. A few for a
+// shared address or a reader who toggles; fresh X-Reader ids from one address stop here.
+const DAILY_ADDS = 3
 const FEED_TTL = 10 * 60_000
 // A new post gets shared while GitHub Pages still serves the old feed.
 const FEED_MISS_RETRY = 60_000
@@ -66,17 +68,21 @@ async function sha256(text: string) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-// Over the limit returns false. Check and count are one statement so two racing writes can't both pass.
-async function countWrite(db: Db, ip: string | null) {
+// Over the limit returns false. Check and count are one statement so two racing adds can't both
+// pass, and a refused add writes no row: the upsert's WHERE fails and RETURNING yields nothing.
+async function countAdd(db: Db, ip: string | null, slug: string, emoji: string) {
   const day = today()
   await db.prepare('INSERT OR IGNORE INTO salts (day, salt) VALUES (?, ?)').bind(day, crypto.randomUUID()).run()
   const row = await db.prepare('SELECT salt FROM salts WHERE day = ?').bind(day).first<{ salt: string }>()
   const hash = await sha256(row!.salt + addressKey(ip))
-  const { n } = (await db
-    .prepare('INSERT INTO ip_writes (day, ip_hash, n) VALUES (?, ?, 1) ON CONFLICT (day, ip_hash) DO UPDATE SET n = n + 1 RETURNING n')
-    .bind(day, hash)
-    .first<{ n: number }>())!
-  return n <= DAILY_WRITES
+  const counted = await db
+    .prepare(
+      `INSERT INTO add_limits (day, ip_hash, slug, emoji, n) VALUES (?, ?, ?, ?, 1)
+       ON CONFLICT (day, ip_hash, slug, emoji) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n`,
+    )
+    .bind(day, hash, slug, emoji, DAILY_ADDS)
+    .first<{ n: number }>()
+  return counted !== null
 }
 
 async function counts(db: Db, slug: string) {
@@ -129,9 +135,11 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (!published) return reply(404, { error: 'not found' })
   }
 
-  if (!(await countWrite(env.DB, request.headers.get('CF-Connecting-IP')))) return reply(429, { error: 'too many writes' })
-
+  // A DELETE needs no limit: it only removes the sender's own reaction, and a miss writes no row.
   if (request.method === 'PUT') {
+    if (!(await countAdd(env.DB, request.headers.get('CF-Connecting-IP'), slug, emoji))) {
+      return reply(429, { error: 'too many reactions' })
+    }
     await env.DB.prepare('INSERT OR IGNORE INTO reactions (slug, emoji, reader, created_at) VALUES (?, ?, ?, ?)')
       .bind(slug, emoji, reader, Date.now())
       .run()
@@ -145,7 +153,7 @@ export default {
   fetch: handle,
   async scheduled(_event: unknown, env: Env) {
     const day = today()
-    await env.DB.prepare('DELETE FROM ip_writes WHERE day < ?').bind(day).run()
+    await env.DB.prepare('DELETE FROM add_limits WHERE day < ?').bind(day).run()
     await env.DB.prepare('DELETE FROM salts WHERE day < ?').bind(day).run()
   },
 }

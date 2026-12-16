@@ -3,7 +3,9 @@ import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Db, Env } from './index'
 
-const SCHEMA = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8')
+const SCHEMA = ['0001_init.sql', '0002_add_limits.sql']
+  .map((file) => readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'))
+  .join('\n')
 const ORIGIN = 'https://khimani.dev'
 const FEED = 'https://khimani.dev/feed.xml'
 const READER_A = '0b0e7d6c-6f1e-4c55-9d2f-0f6c3c0f9a01'
@@ -33,6 +35,7 @@ function fakeD1(): { db: Db; raw: DatabaseSync } {
 
 let worker: typeof import('./index').default
 let addressKey: typeof import('./index').addressKey
+let EMOJI: string[]
 let env: Env
 let raw: DatabaseSync
 let feedBody: string
@@ -41,7 +44,7 @@ let feedFetches: number
 beforeEach(async () => {
   // The slug cache is module state; a fresh module per test keeps tests independent.
   vi.resetModules()
-  ;({ default: worker, addressKey } = await import('./index'))
+  ;({ default: worker, addressKey, EMOJI } = await import('./index'))
   const fake = fakeD1()
   raw = fake.raw
   env = { DB: fake.db, ALLOWED_ORIGIN: ORIGIN, FEED_URL: FEED }
@@ -184,40 +187,58 @@ describe('feed check', () => {
 })
 
 describe('rate limit', () => {
-  const putMany = async (n: number, ip: string) => {
-    let last: Response | undefined
-    for (let i = 0; i < n; i++) {
-      const emoji = i % 2 ? 'heart' : 'fire'
-      last = await req(i % 2 ? 'PUT' : 'DELETE', `/reactions/hello-world/${emoji}`, { reader: READER_A, ip })
-    }
-    return last!
+  const put = (path: string, ip = '203.0.113.7', reader: string = crypto.randomUUID()) =>
+    req('PUT', `/reactions/${path}`, { reader, ip })
+  const putTimes = async (n: number, path: string, ip?: string) => {
+    for (let i = 0; i < n; i++) await put(path, ip)
   }
 
-  it('refuses the 61st write of a day with 429, and resets the next day', async () => {
-    expect((await putMany(60, '203.0.113.7')).status).toBe(200)
-    expect((await putMany(1, '203.0.113.7')).status).toBe(429)
+  it('refuses the 4th add of one emoji on one post from one address, and resets the next day', async () => {
+    await putTimes(3, 'hello-world/heart')
+    expect((await put('hello-world/heart')).status).toBe(429)
+    expect(await body(await req('GET', '/reactions/hello-world'))).toEqual({ counts: { heart: 3 } })
     vi.setSystemTime(new Date('2026-12-17T00:00:01Z'))
-    expect((await putMany(1, '203.0.113.7')).status).toBe(200)
+    expect((await put('hello-world/heart')).status).toBe(200)
+  })
+
+  it('never refuses a reader reacting with every emoji across many posts', async () => {
+    const slugs = Array.from({ length: 10 }, (_, i) => `post-${i}`)
+    feedBody = `<rss>${slugs.map((s) => `<link>https://khimani.dev/blog/${s}/</link>`).join('')}</rss>`
+    for (const slug of slugs) {
+      for (const emoji of EMOJI) expect((await put(`${slug}/${emoji}`, undefined, READER_A)).status).toBe(200)
+    }
+  })
+
+  it('writes no row for a refused add', async () => {
+    await putTimes(3, 'hello-world/heart')
+    const before = raw.prepare('SELECT n FROM add_limits').all()
+    await putTimes(5, 'hello-world/heart')
+    expect(raw.prepare('SELECT n FROM add_limits').all()).toEqual(before)
+    expect(before).toEqual([{ n: 3 }])
+  })
+
+  it('does not limit DELETE', async () => {
+    await putTimes(3, 'hello-world/heart')
+    for (let i = 0; i < 5; i++) {
+      expect((await req('DELETE', '/reactions/hello-world/heart', { reader: READER_A })).status).toBe(200)
+    }
   })
 
   it('shares one limit across a /64', async () => {
-    await putMany(60, '2001:db8:1:2:aaaa::1')
-    expect((await putMany(1, '2001:db8:1:2:bbbb:cccc:dddd:eeee')).status).toBe(429)
-    expect((await putMany(1, '2001:db8:1:3::1')).status).toBe(200)
+    await putTimes(3, 'hello-world/heart', '2001:db8:1:2:aaaa::1')
+    expect((await put('hello-world/heart', '2001:db8:1:2:bbbb:cccc:dddd:eeee')).status).toBe(429)
+    expect((await put('hello-world/heart', '2001:db8:1:3::1')).status).toBe(200)
   })
 
   it('agrees on one salt when two first writes of a day race', async () => {
-    await Promise.all([
-      req('PUT', '/reactions/hello-world/heart', { reader: READER_A }),
-      req('PUT', '/reactions/hello-world/fire', { reader: READER_B }),
-    ])
+    await Promise.all([put('hello-world/heart', undefined, READER_A), put('hello-world/heart', undefined, READER_B)])
     expect(raw.prepare('SELECT count(*) AS c FROM salts').get()).toEqual({ c: 1 })
-    expect(raw.prepare('SELECT n FROM ip_writes').all()).toEqual([{ n: 2 }])
+    expect(raw.prepare('SELECT n FROM add_limits').all()).toEqual([{ n: 2 }])
   })
 
   it('stores a hash, never the address', async () => {
-    await req('PUT', '/reactions/hello-world/heart', { reader: READER_A })
-    const { ip_hash } = raw.prepare('SELECT ip_hash FROM ip_writes').get() as { ip_hash: string }
+    await put('hello-world/heart')
+    const { ip_hash } = raw.prepare('SELECT ip_hash FROM add_limits').get() as { ip_hash: string }
     expect(ip_hash).toMatch(/^[0-9a-f]{64}$/)
   })
 })
@@ -240,7 +261,7 @@ describe('cron', () => {
     await req('PUT', '/reactions/hello-world/heart', { reader: READER_A })
     vi.setSystemTime(new Date('2026-12-17T00:05:00Z'))
     await worker.scheduled({} as never, env)
-    expect(raw.prepare('SELECT count(*) AS c FROM ip_writes').get()).toEqual({ c: 0 })
+    expect(raw.prepare('SELECT count(*) AS c FROM add_limits').get()).toEqual({ c: 0 })
     expect(raw.prepare('SELECT count(*) AS c FROM salts').get()).toEqual({ c: 0 })
     expect(raw.prepare('SELECT count(*) AS c FROM reactions').get()).toEqual({ c: 1 })
   })
