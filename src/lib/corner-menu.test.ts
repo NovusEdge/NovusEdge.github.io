@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { arcPositions } from './corner-menu'
+import { arcPositions, shareUrl } from './corner-menu'
+
+describe('shareUrl', () => {
+  it('tags a post link with the slug and drops earlier tags and the hash', () => {
+    expect(shareUrl('https://khimani.dev/blog/one-in-fifty/?utm_source=x#ch2', 'copy', 'one-in-fifty')).toBe(
+      'https://khimani.dev/blog/one-in-fifty/?utm_source=site_share&utm_medium=copy&utm_campaign=one-in-fifty',
+    )
+  })
+  it('falls back to the path, and to home on the root', () => {
+    expect(shareUrl('https://khimani.dev/fi/portfolio/', 'native', null)).toContain('utm_campaign=fi%2Fportfolio')
+    expect(shareUrl('https://khimani.dev/', 'native', null)).toContain('utm_medium=native&utm_campaign=home')
+  })
+})
 
 describe('arcPositions', () => {
   it.each([3, 4])('sweeps %i items from straight up to level, inward', (count) => {

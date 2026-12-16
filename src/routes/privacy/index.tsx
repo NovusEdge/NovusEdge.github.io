@@ -74,6 +74,11 @@ export default function Privacy() {
             The legal basis is legitimate interests (Article 6(1)(f) of the GDPR): counting reactions honestly and
             keeping the counter usable.
           </p>
+          <p>
+            Links made with the share button carry three tags (utm_source, utm_medium and utm_campaign) that name the
+            page and whether the link was shared or copied. They say nothing about who shared it. Cabin counts visits
+            that arrive through such a link.
+          </p>
 
           <h2>Other services your browser contacts</h2>
           <p>

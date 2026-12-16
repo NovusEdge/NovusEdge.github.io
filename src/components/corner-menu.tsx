@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Accessibility, PawPrint, Share2, Sparkles, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { shareUrl } from '../lib/corner-menu'
 import { prefersReducedMotion } from '../lib/motion'
 import { a11ySide } from '../lib/pet/corners'
 import { usePersona } from '../lib/pet/persona'
@@ -85,7 +86,8 @@ export function CornerMenu() {
   }
 
   const share = () => {
-    const data = { title: document.title, url: location.href }
+    const method = 'share' in navigator ? 'native' : 'copy'
+    const data = { title: document.title, url: shareUrl(location.href, method, slug) }
     if (navigator.share) {
       setOpen('none')
       trigger.current?.focus()
