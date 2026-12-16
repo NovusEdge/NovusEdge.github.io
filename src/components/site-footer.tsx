@@ -134,7 +134,7 @@ export function SiteFooter({ word = 'Creation' }: { word?: string }) {
       <div className="absolute inset-x-4 bottom-3 z-10 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 font-mono text-[11px] tracking-wider">
         {/* the notice is English-only and unprefixed, so every locale links to the same path */}
         <a
-          href="/privacy/outreach/"
+          href="/privacy/"
           className="text-bone/60 underline decoration-bone/20 underline-offset-2 transition-colors hover:text-rose-400"
         >
           {t('footer.privacy')}

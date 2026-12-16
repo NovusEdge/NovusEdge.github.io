@@ -393,8 +393,6 @@
   "reactions.group": "React to this post",
   "reactions.item": "{{name}}, {{count}}",
   "reactions.failed": "Couldn't save that, try again",
-  "reactions.credit": "Animated emoji: <0>Noto</0> by Google, <1>CC BY 4.0</1>, resized",
-  "reactions.privacy": "Reacting stores a random ID on this device. To limit spam, a scrambled form of your IP address is kept for up to a day, and in backups for a week.",
   "reactions.name.clap": "Clap",
   "reactions.name.heart": "Heart",
   "reactions.name.mindblown": "Mind blown",

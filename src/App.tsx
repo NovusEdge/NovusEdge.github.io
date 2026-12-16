@@ -11,6 +11,7 @@ import ProjectPage from './routes/portfolio/project'
 import ResearchIndex from './routes/research/index'
 import StackPage from './routes/stack/index'
 import BlipsPage from './routes/blips/index'
+import Privacy from './routes/privacy'
 import OutreachPrivacy from './routes/privacy/outreach'
 import NotFound from './routes/not-found'
 import { SiteFooter } from './components/site-footer'
@@ -105,6 +106,7 @@ function LocaleTree({ locale }: { locale: Locale }) {
               />
             )}
             <Route path="blips" element={<BlipsPage />} />
+            <Route path="privacy" element={<Privacy />} />
             <Route path="privacy/outreach" element={<OutreachPrivacy />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

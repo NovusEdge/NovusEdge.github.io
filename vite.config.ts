@@ -54,7 +54,8 @@ export default defineConfig({
               .filter((r) => !(l.default && r === '/'))
               .map((r) => (r === '/' ? l.prefix : `${l.prefix}${r}`)),
           ),
-          // English-only legal page, so no locale copies (see src/routes/privacy/outreach.tsx)
+          // English-only legal pages, so no locale copies (see src/routes/privacy/outreach.tsx)
+          '/privacy',
           '/privacy/outreach',
         ]
       })(),

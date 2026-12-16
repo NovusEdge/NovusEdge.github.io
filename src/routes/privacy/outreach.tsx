@@ -3,7 +3,7 @@ import { Rule, MonoTag, JPLabel } from '../../components/motifs'
 
 // English only on purpose: a legal notice should not go through the machine translation
 // the rest of the UI uses, so this route is prerendered for the default locale alone.
-const UPDATED = '21 November 2026'
+const UPDATED = '16 December 2026'
 const EMAIL = 'aliasgar@khimani.dev'
 
 export default function OutreachPrivacy() {
@@ -35,8 +35,10 @@ export default function OutreachPrivacy() {
 
           <h2>Who I am</h2>
           <p>
-            Aliasgar Khimani, a self-employed web accessibility auditor and software developer based in Finland. I am the data controller. You can
-            reach me at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+            Aliasgar Khimani, a software developer based in Finland. Alongside my work I offer fixed-price accessibility
+            checks of public websites, and this outreach is part of that. I am the data controller. You can reach me at{' '}
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. For everything else on this site, see the{' '}
+            <a href="/privacy/">site privacy notice</a>.
           </p>
 
           <h2>What I hold about you</h2>
