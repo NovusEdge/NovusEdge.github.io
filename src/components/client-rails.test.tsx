@@ -7,6 +7,7 @@ import { TableOfContents } from './table-of-contents'
 import { FloatingPill } from './inline-blips'
 import { GridIndex } from './grid-index'
 import { SeasonalSnow } from './seasonal-snow'
+import { ReactionsPill } from './reactions-pill'
 
 const CONTENT = '## One\n\n## Two\n\n## Three\n'
 const HEADS = [{ id: 'one', n: '01', text: 'One', line: 1 }, { id: 'two', n: '02', text: 'Two', line: 3 }]
@@ -19,6 +20,7 @@ const rails: [string, ReactNode][] = [
   ['FloatingPill', <FloatingPill />],
   ['GridIndex', <GridIndex heads={HEADS} />],
   ['SeasonalSnow', <SeasonalSnow />],
+  ['ReactionsPill', <ReactionsPill slug="x" lift={0} />],
 ]
 
 const render = (node: ReactNode) => renderToString(<StaticRouter location="/blog/x/">{node}</StaticRouter>)
