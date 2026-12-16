@@ -114,7 +114,10 @@ export default function Privacy() {
             <li>
               YouTube, only on posts with an embedded video, through its privacy-enhanced mode (youtube-nocookie.com).
             </li>
-            <li>Cloudflare, which runs the reactions service described above.</li>
+            <li>
+              Cloudflare, which runs the reactions service described above. Its Web Analytics also counts page views
+              and measures how fast pages load, without cookies and without storing your IP address.
+            </li>
           </ul>
           <p>
             Some of these companies are based in the United States. Their transfers rely on the EU-US Data Privacy
