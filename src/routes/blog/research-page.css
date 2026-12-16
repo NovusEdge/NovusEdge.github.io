@@ -35,7 +35,6 @@
   --eg-fast: 140ms;
   --pa-ink: var(--eg-text);
   --pa-ground: var(--eg-paper);
-  --pa-footer: #ece8de;
   --pa-ox: var(--eg-green);
   color-scheme: light;
 }
@@ -74,7 +73,6 @@
   --eg-hi-1: #5c3b1d;
   --eg-hi-2: #1f3d5c;
   --eg-focus: #7cc49a;
-  --pa-footer: #151513;
   color-scheme: dark;
 }
 

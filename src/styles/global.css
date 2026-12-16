@@ -305,7 +305,6 @@
 .pa {
   --pa-ink: #111111;
   --pa-ground: #fffff8;
-  --pa-footer: #f7f4e8;
   --pa-ox: #93392a;
   --pa-ox-mark: #c0522f;
   --pa-rule: color-mix(in srgb, var(--pa-ink) 22%, transparent);
@@ -314,7 +313,6 @@
 .dark .pa {
   --pa-ink: #e9e5da;
   --pa-ground: #1c1b18;
-  --pa-footer: #171613;
   --pa-ox: #e49c85;
   --pa-ox-mark: #df896a;
 }
@@ -332,14 +330,12 @@
 .flocc-sheet {
   --pa-ink: #141414;
   --pa-ground: #f3efe4;
-  --pa-footer: #e8e2d3;
   --pa-ox: #141414;
   color-scheme: light;
 }
 .flocc-sheet.dark {
   --pa-ink: #eef3f8;
   --pa-ground: #163a63;
-  --pa-footer: #10304f;
   --pa-ox: #eef3f8;
   color-scheme: dark;
 }
@@ -348,21 +344,18 @@
 .folo-sheet.dark {
   --pa-ink: #2b2a27;
   --pa-ground: #f2eee5;
-  --pa-footer: #e9e4d9;
   --pa-ox: #e0301e;
   color-scheme: light;
 }
 .sundial-sheet {
   --pa-ink: #2a2118;
   --pa-ground: #f3ead6;
-  --pa-footer: #eadfc4;
   --pa-ox: #b8761a;
   color-scheme: light;
 }
 .sundial-sheet.dark {
   --pa-ink: #ece4d2;
   --pa-ground: #14161f;
-  --pa-footer: #0e1017;
   --pa-ox: #d9c58f;
   color-scheme: dark;
 }
@@ -373,7 +366,7 @@
 .folo-sheet .site-footer,
 .sundial-sheet .site-footer,
 .research-sheet .site-footer {
-  background-color: var(--pa-footer);
+  background-color: var(--pa-ground);
   color: var(--pa-ink);
 }
 .plan-a-paper .site-footer .footer-word,
