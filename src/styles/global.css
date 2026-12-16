@@ -1537,7 +1537,7 @@ html:has(.oj-dialog[open]) {
   background-color: var(--op-ground);
   color: var(--op-ink);
 }
-/* The corner buttons (accessibility, reactions, pet) read --corner-lift, so they sit above the
+/* The corner menu and its panels read --corner-lift, so they sit above the
    position strip instead of on it. Matches the strip height, restated in the 720px query. */
 .op-portal {
   --corner-lift: 2.75rem;

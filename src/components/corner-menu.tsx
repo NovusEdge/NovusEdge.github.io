@@ -68,6 +68,9 @@ export function CornerMenu() {
   }, [open])
 
   useEffect(() => {
+    // A copied-link timer from an earlier opening would otherwise close this one.
+    clearTimeout(copiedTimer.current)
+    setCopied(false)
     if (open !== 'wheel') return
     setActive(0)
     itemRefs.current[0]?.focus()
@@ -96,6 +99,7 @@ export function CornerMenu() {
       copiedTimer.current = setTimeout(() => {
         setCopied(false)
         setOpen('none')
+        trigger.current?.focus()
       }, COPIED_MS)
     }, () => {})
   }
@@ -144,7 +148,10 @@ export function CornerMenu() {
     itemRefs.current[next]?.focus()
   }
   const onWheelKey = (e: KeyboardEvent) => {
-    const step = ({ ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 } as Record<string, number>)[e.key]
+    // The arc sweeps from straight up towards the screen centre, so "left" means next on the right corner.
+    const inward = side === 'right' ? 'ArrowLeft' : 'ArrowRight'
+    const outward = side === 'right' ? 'ArrowRight' : 'ArrowLeft'
+    const step = ({ ArrowUp: -1, ArrowDown: 1, [outward]: -1, [inward]: 1 } as Record<string, number>)[e.key]
     if (step === undefined && e.key !== 'Home' && e.key !== 'End') return
     e.preventDefault()
     focusItem(e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : active + step!)

@@ -33,6 +33,7 @@ function read(key: string) {
 function write(key: string, value: string) {
   try {
     localStorage.setItem(key, value)
+    memory.delete(key)
   } catch {
     memory.set(key, value)
   }
