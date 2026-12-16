@@ -1515,7 +1515,6 @@ html:has(.oj-dialog[open]) {
 .op {
   --op-ground: #eceee9;
   --op-panel: #f6f7f4;
-  --op-footer: #e3e6e0;
   --op-ink: #1b2a33;
   --op-teal: #2f6b63;
   --op-rule: color-mix(in srgb, var(--op-ink) 18%, transparent);
@@ -1528,7 +1527,6 @@ html:has(.oj-dialog[open]) {
 .dark .op {
   --op-ground: #192226;
   --op-panel: #202c30;
-  --op-footer: #151d21;
   --op-ink: #e0e7e2;
   --op-teal: #94c1b1;
   --op-alarm: #e88d6c;
@@ -1542,9 +1540,8 @@ html:has(.oj-dialog[open]) {
 /* Both ends of the page have to be repainted or the grey column reads as a
    card floating on the site's charcoal. */
 .op-portal .site-footer {
-  background-color: var(--op-footer);
+  background-color: var(--op-ground);
   color: var(--op-ink);
-  border-top: 1px solid var(--op-rule);
 }
 .op-portal .site-footer .footer-word {
   color: color-mix(in srgb, var(--op-ink) 7%, transparent);
@@ -2723,7 +2720,6 @@ html:has(.oj-dialog[open]) {
   --op-dim: color-mix(in srgb, var(--op-ink) 68%, transparent);
   --op-faint: color-mix(in srgb, var(--op-ink) 60%, transparent);
   --op-ground: #fffff8;
-  --op-footer: #f7f4e8;
   color-scheme: light;
 }
 .dark .oj-strip {
@@ -2731,7 +2727,6 @@ html:has(.oj-dialog[open]) {
   --op-ink: #e9e5da;
   --op-teal: #e49c85;
   --op-ground: #1c1b18;
-  --op-footer: #171613;
   color-scheme: dark;
 }
 
