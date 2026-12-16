@@ -1537,6 +1537,11 @@ html:has(.oj-dialog[open]) {
   background-color: var(--op-ground);
   color: var(--op-ink);
 }
+/* The corner buttons (accessibility, reactions, pet) read --corner-lift, so they sit above the
+   position strip instead of on it. Matches the strip height, restated in the 720px query. */
+.op-portal {
+  --corner-lift: 2.75rem;
+}
 /* Both ends of the page have to be repainted or the grey column reads as a
    card floating on the site's charcoal. */
 .op-portal .site-footer {
@@ -2007,11 +2012,14 @@ html:has(.oj-dialog[open]) {
     padding-block: 0.55rem;
     padding-left: 0.75rem;
   }
-  /* The accessibility button (bottom-6 left-6, 48px) would cover the panel's
-     lower-left corner at full width, so the panel sits above it instead. */
+  .op-portal {
+    --corner-lift: 2.4rem;
+  }
+  /* The corner buttons would cover the panel's lower corners at full width,
+     so the panel sits above them instead. */
   .op-contents {
     --op-strip: 2.4rem;
-    bottom: 5.25rem;
+    bottom: calc(5.25rem + var(--corner-lift));
     max-height: calc(100vh - 12rem);
   }
   .op-contents a {

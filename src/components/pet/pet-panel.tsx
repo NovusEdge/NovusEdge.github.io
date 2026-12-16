@@ -36,7 +36,7 @@ export function PetPanel() {
           aria-expanded={open}
           data-pet-paw
           onClick={() => (open ? closePetPanel() : openPetPanel())}
-          className={`fixed bottom-6 ${paw} z-50 flex h-12 w-12 items-center justify-center rounded-full border border-charcoal/20 bg-bone shadow-lg transition-transform hover:scale-105 dark:border-bone/20 dark:bg-charcoal`}
+          className={`fixed bottom-[calc(1.5rem+var(--corner-lift,0px))] ${paw} z-50 flex h-12 w-12 items-center justify-center rounded-full border border-charcoal/20 bg-bone shadow-lg transition-transform hover:scale-105 dark:border-bone/20 dark:bg-charcoal`}
         >
           <PawPrint className="h-5 w-5 text-charcoal dark:text-bone" />
         </button>
@@ -47,7 +47,7 @@ export function PetPanel() {
           <div
             role="dialog"
             aria-label={t('pet.title')}
-            className={`fixed bottom-32 ${panel} z-50 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-charcoal/20 bg-bone p-4 shadow-xl dark:border-bone/20 dark:bg-charcoal`}
+            className={`fixed bottom-[calc(8rem+var(--corner-lift,0px))] ${panel} z-50 w-64 max-w-[calc(100vw-2rem)] rounded-lg border border-charcoal/20 bg-bone p-4 shadow-xl dark:border-bone/20 dark:bg-charcoal`}
           >
             <div className="flex items-center justify-between">
               <h2 className="font-mono text-sm font-semibold uppercase tracking-wider">{t('pet.title')}</h2>
