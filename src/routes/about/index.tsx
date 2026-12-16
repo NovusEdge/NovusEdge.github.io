@@ -17,9 +17,10 @@ import { prefersReducedMotion } from '../../lib/motion'
 const building = projects.filter((p) => p.phase === 'building')
 
 const PHOTOS = [
-  { src: '/photos/profile1.JPG', alt: 'Aliasgar Khimani holding a big red plush bear', aspect: 'aspect-square', focus: '50% 40%', tilt: 'md:-rotate-2' },
-  { src: '/photos/profile5.JPG', alt: 'Aliasgar Khimani reading a printout', aspect: 'aspect-[4/5]', focus: '50% 30%', tilt: 'md:rotate-[1.5deg]' },
-  { src: '/photos/profile6.jpg', alt: 'Aliasgar Khimani in a beanie, headphones round the neck', aspect: 'aspect-[4/5]', focus: '50% 25%', tilt: 'md:-rotate-1' },
+  // 720 px WebP copies of the originals in public/photos: the column shows them at about 240 CSS px.
+  { src: '/photos/profile1-720.webp', alt: 'Aliasgar Khimani holding a big red plush bear', aspect: 'aspect-square', focus: '50% 40%', tilt: 'md:-rotate-2' },
+  { src: '/photos/profile5-720.webp', alt: 'Aliasgar Khimani reading a printout', aspect: 'aspect-[4/5]', focus: '50% 30%', tilt: 'md:rotate-[1.5deg]' },
+  { src: '/photos/profile6-720.webp', alt: 'Aliasgar Khimani in a beanie, headphones round the neck', aspect: 'aspect-[4/5]', focus: '50% 25%', tilt: 'md:-rotate-1' },
 ]
 
 const DOSSIER_KEYS = [
@@ -224,7 +225,7 @@ export default function AboutPage() {
   return (
     <>
       <Meta description="Aliasgar Khimani (NovusEdge): a founding-style engineer taking agent systems from research idea to shipped product. Projects, papers and writing from Finland." />
-      <section ref={scope} className="relative mx-auto max-w-6xl px-6 pb-24 pt-36 lg:px-10">
+      <main ref={scope} className="relative mx-auto max-w-6xl px-6 pb-24 pt-36 lg:px-10">
 
         {/* 00 - Header */}
         <div className="flex flex-col gap-6">
@@ -387,6 +388,7 @@ export default function AboutPage() {
                 {o.prs && (
                   <a
                     href={o.prs}
+                    aria-label={`${t('about.viewPRs')}: ${o.project}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 font-mono text-sm text-charcoal/50 transition-colors hover:text-gold dark:text-bone/50"
@@ -417,7 +419,7 @@ export default function AboutPage() {
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </span>
         </a>
-      </section>
+      </main>
       {/* Only where the right gutter clears the photo column. */}
       <FloatingPill showFrom="min-[1600px]:block" />
     </>

@@ -4,15 +4,6 @@ import { I18nextProvider } from 'react-i18next'
 import { Header } from './components/header'
 import GrainShader from './components/react-bits/GrainShader'
 import AboutPage from './routes/about/index'
-import BlogIndex from './routes/blog/index'
-import BlogPost from './routes/blog/post'
-import PortfolioIndex from './routes/portfolio/index'
-import ProjectPage from './routes/portfolio/project'
-import ResearchIndex from './routes/research/index'
-import StackPage from './routes/stack/index'
-import BlipsPage from './routes/blips/index'
-import Privacy from './routes/privacy'
-import OutreachPrivacy from './routes/privacy/outreach'
 import NotFound from './routes/not-found'
 import { SiteFooter } from './components/site-footer'
 import { CornerMenu } from './components/corner-menu'
@@ -24,6 +15,7 @@ import { DEFAULT_LOCALE, PREFIXED_LOCALES, stripLocale, type Locale } from './i1
 import { LocaleContext } from './i18n/context'
 import { i18nFor } from './i18n'
 import { headState } from './lib/meta'
+import { ensurePageFonts, needsPageFonts } from './lib/page-fonts'
 import { OPENJEV_SLUG } from './lib/openjev-data'
 
 // import.meta.env.DEV is replaced at build time, so the whole branch (and the package) drops out of production
@@ -32,6 +24,18 @@ const Agentation = import.meta.env.DEV
   : null
 
 const StackGraphV2 = import.meta.env.DEV ? lazy(() => import('./routes/stack/graph-v2')) : null
+
+// Only the home page ships in the entry chunk. The post figures pull in three.js, KaTeX and
+// the shader packages, which made the home page download 1.35 MB of script it never ran.
+const BlogIndex = lazy(() => import('./routes/blog/index'))
+const BlogPost = lazy(() => import('./routes/blog/post'))
+const PortfolioIndex = lazy(() => import('./routes/portfolio/index'))
+const ProjectPage = lazy(() => import('./routes/portfolio/project'))
+const ResearchIndex = lazy(() => import('./routes/research/index'))
+const StackPage = lazy(() => import('./routes/stack/index'))
+const BlipsPage = lazy(() => import('./routes/blips/index'))
+const Privacy = lazy(() => import('./routes/privacy'))
+const OutreachPrivacy = lazy(() => import('./routes/privacy/outreach'))
 
 const FriendsLayer = lazy(() => import('./components/pet/friends-layer').then((m) => ({ default: m.FriendsLayer })))
 
@@ -66,6 +70,10 @@ function LocaleTree({ locale }: { locale: Locale }) {
     document.head.appendChild(link)
   }, [locale.code])
 
+  useEffect(() => {
+    if (needsPageFonts(bare)) ensurePageFonts()
+  }, [bare])
+
   // remount + replay the fade-up per route; collapse /stack so its sub-views keep their own slide
   const key = bare.startsWith('/stack') ? '/stack' : pathname
 
@@ -77,6 +85,7 @@ function LocaleTree({ locale }: { locale: Locale }) {
         {bare !== '/blog/plan-a-ai' && bare !== `/blog/${OPENJEV_SLUG}` && bare !== '/blog/text-is-not-tone' && <GrainShader />}
         <div key={key} className="page-enter">
           {/* nested Routes match against the remainder of the parent path, so these are relative */}
+          <Suspense fallback={null}>
           <Routes>
             <Route path="" element={<AboutPage />} />
             <Route path="blog" element={<BlogIndex />} />
@@ -109,6 +118,7 @@ function LocaleTree({ locale }: { locale: Locale }) {
             <Route path="privacy/outreach" element={<OutreachPrivacy />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </div>
         {/* universal footer; /stack carries its own colophon (editorial) or runs immersive (graph) */}
         {!bare.startsWith('/stack') && <SiteFooter />}

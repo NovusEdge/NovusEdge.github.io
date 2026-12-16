@@ -28,6 +28,7 @@ export default function ClickSpark({
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sparksRef = useRef<Spark[]>([])
+  const startLoopRef = useRef<() => void>(() => {})
   const [enabled, setEnabled] = useState(false)
 
   // Browser capabilities are unknown during prerendering. Keep the canvas out
@@ -85,7 +86,9 @@ export default function ClickSpark({
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
 
-    let raf: number
+    // The loop runs only while sparks are on screen; an idle full-viewport clear every
+    // frame showed up as main-thread time in PageSpeed.
+    let raf = 0
     const draw = (now: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       sparksRef.current = sparksRef.current.filter((s) => {
@@ -106,10 +109,15 @@ export default function ClickSpark({
         ctx.stroke()
         return true
       })
-      raf = requestAnimationFrame(draw)
+      raf = sparksRef.current.length ? requestAnimationFrame(draw) : 0
     }
-    raf = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(raf)
+    startLoopRef.current = () => {
+      if (!raf) raf = requestAnimationFrame(draw)
+    }
+    return () => {
+      cancelAnimationFrame(raf)
+      startLoopRef.current = () => {}
+    }
   }, [enabled, sparkColor, sparkSize, sparkRadius, duration, ease, extraScale])
 
   const onClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -120,6 +128,7 @@ export default function ClickSpark({
     for (let i = 0; i < sparkCount; i++) {
       sparksRef.current.push({ x, y, angle: (2 * Math.PI * i) / sparkCount, startTime: now })
     }
+    startLoopRef.current()
   }
 
   return (

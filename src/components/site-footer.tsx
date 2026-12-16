@@ -139,7 +139,7 @@ export function SiteFooter({ word = 'Creation' }: { word?: string }) {
         >
           {t('footer.privacy')}
         </a>
-        <p className="ml-auto text-bone/40">
+        <p className="ml-auto text-bone/60">
           {t('footer.faviconCredit')}{' '}
           <a
             href="https://numbpill.tumblr.com/post/779519954636685312/rare-obscure-hard-to-find-favicons-round-of"

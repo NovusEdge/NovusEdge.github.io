@@ -3,7 +3,9 @@ import { prerender } from './main'
 import { getPost } from './lib/posts'
 import { OPENJEV_SLUG } from './lib/openjev-data'
 
-describe('blog prerendering', () => {
+// The first test pays the cold import of the lazy post route and its figure packages,
+// which runs past the 5 s default when the whole suite is loading in parallel.
+describe('blog prerendering', { timeout: 20_000 }, () => {
   it.each(['plan-a-ai', 'googles-13-billion-in-finland', 'what-did-we-all-miss'])('publishes article metadata for %s', async (slug) => {
     const page = await prerender({ url: `/blog/${slug}/` })
     const post = await getPost(slug, 'en')

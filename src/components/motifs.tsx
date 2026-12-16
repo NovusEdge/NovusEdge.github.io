@@ -10,7 +10,7 @@ export function Rule({ className = '' }: { className?: string }) {
 
 export function SectionNumber({ n, label }: { n: string; label: string }) {
   return (
-    <span className="font-mono text-xs font-medium uppercase tracking-[0.25em] text-charcoal/50 dark:text-bone/50">
+    <span className="font-mono text-xs font-medium uppercase tracking-[0.25em] text-charcoal/65 dark:text-bone/50">
       {n} / {label}
     </span>
   )
