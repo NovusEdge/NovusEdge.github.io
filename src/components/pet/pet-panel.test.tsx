@@ -20,7 +20,7 @@ describe('PetPanel', () => {
 
   it('has its labels in English', () => {
     const t = i18nFor('en').t
-    expect(t('pet.settings')).toBe('Pixel friends settings')
+    expect(t('pet.title')).toBe('Pixel friends')
     expect(t('pet.friends')).toBe('Pixel friends')
   })
 })

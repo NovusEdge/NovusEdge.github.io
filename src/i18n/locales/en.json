@@ -58,7 +58,6 @@
   "pet.snow": "Snow",
   "a11y.settings": "Accessibility settings",
   "a11y.title": "Accessibility",
-  "a11y.close": "Close",
   "a11y.fontSize": "Font Size",
   "a11y.lineSpacing": "Line Spacing",
   "a11y.normal": "Normal",
@@ -387,7 +386,6 @@
   "blog.planA.caption.8": "The uncounted part starts to organise itself.",
   "blog.planA.caption.9": "A fixed chip count does not necessarily imply a fixed level of capability.",
   "about.petStoat": "Pet the stoat",
-  "reactions.pill": "Reactions: {{count}}",
   "reactions.group": "React to this post",
   "reactions.item": "{{name}}, {{count}}",
   "reactions.failed": "Couldn't save that, try again",
@@ -403,5 +401,11 @@
   "reactions.name.skull": "Skull",
   "reactions.name.moai": "Moai",
   "reactions.name.fire": "Fire",
-  "reactions.name.party": "Party popper"
+  "reactions.name.party": "Party popper",
+  "menu.open": "Open menu",
+  "menu.close": "Close menu",
+  "menu.reactions": "Reactions",
+  "menu.share": "Share this page",
+  "menu.copied": "Link copied",
+  "menu.friends": "Pixel friends"
 }

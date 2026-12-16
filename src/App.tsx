@@ -15,7 +15,7 @@ import Privacy from './routes/privacy'
 import OutreachPrivacy from './routes/privacy/outreach'
 import NotFound from './routes/not-found'
 import { SiteFooter } from './components/site-footer'
-import { AccessibilityPanel } from './components/accessibility-panel'
+import { CornerMenu } from './components/corner-menu'
 import { PetPanel } from './components/pet/pet-panel'
 import { StagePet } from './components/pet/stage-pet'
 import { SeasonalSnow } from './components/seasonal-snow'
@@ -112,7 +112,7 @@ function LocaleTree({ locale }: { locale: Locale }) {
         </div>
         {/* universal footer; /stack carries its own colophon (editorial) or runs immersive (graph) */}
         {!bare.startsWith('/stack') && <SiteFooter />}
-        <AccessibilityPanel />
+        <CornerMenu />
         <Suspense fallback={null}>
           <FriendsLayer />
         </Suspense>

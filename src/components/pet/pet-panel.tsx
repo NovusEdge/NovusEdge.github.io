@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PawPrint, X } from 'lucide-react'
-import { closePetPanel, openPetPanel, usePetPanelOpen } from '../../lib/pet/panel-store'
+import { X } from 'lucide-react'
+import { closePetPanel, usePetPanelOpen } from '../../lib/pet/panel-store'
 import { deskSide } from '../../lib/pet/corners'
 import { usePersona } from '../../lib/pet/persona'
 import { usePetPrefs } from '../../lib/pet/prefs-store'
@@ -13,7 +13,6 @@ export function PetPanel() {
   const [prefs, setPrefs] = usePetPrefs()
   const persona = usePersona()
   const onLeft = deskSide(persona) === 'left'
-  const paw = onLeft ? 'left-6' : 'right-6'
   const panel = onLeft ? 'left-4' : 'right-4'
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -28,19 +27,6 @@ export function PetPanel() {
   if (!mounted) return null
   return (
     <>
-      {/* with the friends off there is no desk to click, so a paw stands in for it */}
-      {!prefs.on && (
-        <button
-          type="button"
-          aria-label={t('pet.settings')}
-          aria-expanded={open}
-          data-pet-paw
-          onClick={() => (open ? closePetPanel() : openPetPanel())}
-          className={`fixed bottom-[calc(1.5rem+var(--corner-lift,0px))] ${paw} z-50 flex h-12 w-12 items-center justify-center rounded-full border border-charcoal/20 bg-bone shadow-lg transition-transform hover:scale-105 dark:border-bone/20 dark:bg-charcoal`}
-        >
-          <PawPrint className="h-5 w-5 text-charcoal dark:text-bone" />
-        </button>
-      )}
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={closePetPanel} />

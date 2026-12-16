@@ -15,8 +15,8 @@ export const openPetPanel = () => {
 }
 export const closePetPanel = () => {
   set(false)
-  // switching the friends off unmounts the desk button that opened the panel
-  ;(opener?.isConnected ? opener : document.querySelector<HTMLElement>('[data-pet-paw]'))?.focus()
+  // the corner menu's wheel item (or the desk button, with the friends switched off) is gone by now
+  ;(opener?.isConnected ? opener : document.querySelector<HTMLElement>('[data-corner-menu]'))?.focus()
   opener = null
 }
 

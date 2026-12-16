@@ -11,7 +11,7 @@ import { Markdown } from '../../components/markdown'
 import { Rule } from '../../components/motifs'
 import { PostSignoff } from '../../components/post-signoff'
 import { ListenBar } from '../../components/listen-bar'
-import { ReactionsPill } from '../../components/reactions-pill'
+import { usePublishReactionsSlug } from '../../lib/reactions-slot'
 import { SideFlourish } from '../../components/side-flourish'
 import { TableOfContents } from '../../components/table-of-contents'
 import { BlogDecorations } from '../../components/blog-decorations'
@@ -67,13 +67,6 @@ const POST_HERO: Record<string, number> = {
   'your-agents-are-lazy': 4, // grain, so the thumbnail video plays; the dither shader only takes a still
 }
 
-// Extra bottom offset (px) for pages whose own controls use the bottom centre, or 'hidden'.
-// Filled in from the browser pass.
-const REACTIONS_PLACEMENT: Record<string, number | 'hidden'> = {}
-
-// Clears the listen bar's open state (waveform shown) so the pill doesn't jump when it opens.
-const LISTEN_BAR_LIFT = 102
-
 export default function BlogPost() {
   return (
     <>
@@ -99,11 +92,8 @@ function PostReactions() {
   const { slug } = useParams()
   const locale = useLocale()
   const post = slug ? use(getPost(slug, locale.code)) : undefined
-  if (!post || post.draft) return null
-  const placement = REACTIONS_PLACEMENT[post.slug] ?? 0
-  if (placement === 'hidden') return null
-  const narrated = Boolean(post.audio) && post.contentLocale === 'en'
-  return <ReactionsPill key={post.slug} slug={post.slug} lift={placement + (narrated ? LISTEN_BAR_LIFT : 0)} />
+  usePublishReactionsSlug(post && !post.draft ? post.slug : null)
+  return null
 }
 
 function PostBody() {
