@@ -1,5 +1,6 @@
+import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { prefersReducedMotion } from '../lib/motion'
 import { useHydrated } from '../lib/use-hydrated'
 import {
@@ -21,8 +22,37 @@ const src = (name: EmojiName, ext: 'png' | 'json') => `/assets/reactions/${name}
 // Lottie code and each animation load on the first play, never for a reader who doesn't touch the pill.
 const animations = new Map<EmojiName, Promise<unknown>>()
 const animationData = (name: EmojiName) => {
-  if (!animations.has(name)) animations.set(name, fetch(src(name, 'json')).then((r) => r.json()))
+  if (!animations.has(name)) {
+    const request = fetch(src(name, 'json')).then((r) => {
+      if (!r.ok) throw new Error(`${r.status} ${src(name, 'json')}`)
+      return r.json()
+    })
+    // A failed load must not stay cached, or every later play would reuse the rejection.
+    request.catch(() => animations.delete(name))
+    animations.set(name, request)
+  }
   return animations.get(name)!
+}
+
+// Old value slides up and out, new one rises in; the clip box and tabular digits keep the layout still.
+function RollingNumber({ value, reduce }: { value: number; reduce: boolean }) {
+  if (reduce) return <span aria-hidden>{value}</span>
+  return (
+    <span aria-hidden className="relative inline-block overflow-hidden align-bottom tabular-nums">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={value}
+          className="inline-block"
+          initial={{ y: '60%', opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: '-60%', opacity: 0 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+        >
+          {value}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  )
 }
 
 function Emoji({ name, play, size }: { name: EmojiName; play: number; size: number }) {
@@ -42,6 +72,8 @@ function Emoji({ name, play, size }: { name: EmojiName; play: number; size: numb
         anim = undefined
         if (live) setPlaying(false)
       })
+    }).catch(() => {
+      // Offline or blocked: the emoji stays on its PNG.
     })
     return () => {
       live = false
@@ -57,6 +89,50 @@ function Emoji({ name, play, size }: { name: EmojiName; play: number; size: numb
   )
 }
 
+type CellProps = {
+  emoji: EmojiName
+  index: number
+  mine: boolean
+  count: number
+  label: string
+  play: number
+  pop: number
+  reduce: boolean
+  onToggle: () => void
+  onPlay: () => void
+}
+
+function GridCell({ emoji, index, mine, count, label, play, pop, reduce, onToggle, onPlay }: CellProps) {
+  const pulse = useAnimationControls()
+  useEffect(() => {
+    if (pop && !reduce) pulse.start({ scale: [1, 1.18, 1], transition: { duration: 0.26 } })
+  }, [pop, reduce, pulse])
+
+  return (
+    <motion.button
+      type="button"
+      aria-pressed={mine}
+      aria-label={label}
+      onClick={onToggle}
+      onPointerEnter={onPlay}
+      onFocus={onPlay}
+      initial={reduce ? false : { opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0, transition: { duration: 0.14, delay: reduce ? 0 : index * 0.015 } }}
+      whileTap={reduce ? undefined : { scale: 0.9 }}
+      className={`relative flex min-h-11 min-w-11 flex-col items-center justify-center rounded-md py-1 text-xs tabular-nums ring-2 transition-shadow duration-150 ${mine ? 'ring-gold' : 'ring-transparent'} hover:bg-charcoal/5 dark:hover:bg-bone/10`}
+    >
+      <motion.span animate={pulse} className="inline-flex">
+        <Emoji name={emoji} play={play} size={28} />
+      </motion.span>
+      <RollingNumber value={count} reduce={reduce} />
+      <span
+        aria-hidden
+        className={`absolute right-1 top-1 size-1 rounded-full bg-charcoal transition-opacity duration-150 dark:bg-bone ${mine ? 'opacity-100' : 'opacity-0'}`}
+      />
+    </motion.button>
+  )
+}
+
 export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
   const { t } = useTranslation()
   const hydrated = useHydrated()
@@ -64,9 +140,10 @@ export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
   const [own, setOwn] = useState<Set<EmojiName>>(new Set())
   const [open, setOpen] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [shown, setShown] = useState(false)
   // A per-emoji play counter: bumping it replays that emoji once.
   const [plays, setPlays] = useState<Partial<Record<EmojiName, number>>>({})
+  // Bumped only when a reaction is added, so removing one gives no pop.
+  const [pops, setPops] = useState<Partial<Record<EmojiName, number>>>({})
   const button = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const panelId = useId()
@@ -76,6 +153,7 @@ export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
   useEffect(() => {
     let live = true
     setCounts(null)
+    setOpen(false)
     setOwn(ownReactions(slug))
     loadCounts(slug).then((c) => live && setCounts(c))
     queue.current = createWriteQueue((emoji, add) => sendReaction(slug, emoji, add), {
@@ -97,20 +175,6 @@ export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
       live = false
     }
   }, [slug])
-
-  // Fade in one frame after the pill first renders; motion-reduce drops the transition.
-  useEffect(() => {
-    if (!ready) return
-    // Two frames: one to paint opacity-0, one to start the transition.
-    let second = 0
-    const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => setShown(true))
-    })
-    return () => {
-      cancelAnimationFrame(first)
-      cancelAnimationFrame(second)
-    }
-  }, [ready])
 
   useEffect(() => {
     if (!open) return
@@ -134,6 +198,8 @@ export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
 
   if (!ready || !counts) return null
 
+  const reduce = prefersReducedMotion()
+
   const play = (emoji: EmojiName) => setPlays((p) => ({ ...p, [emoji]: (p[emoji] ?? 0) + 1 }))
   const toggle = (emoji: EmojiName) => {
     const add = !own.has(emoji)
@@ -144,22 +210,39 @@ export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
     saveOwnReactions(slug, next)
     setCounts({ ...counts, [emoji]: Math.max(0, (counts[emoji] ?? 0) + (add ? 1 : -1)) })
     setFailed(false)
-    if (add) play(emoji)
+    if (add) {
+      play(emoji)
+      setPops((p) => ({ ...p, [emoji]: (p[emoji] ?? 0) + 1 }))
+    }
     queue.current?.(emoji, add)
   }
 
   const total = totalReactions(counts)
   const top = topReactions(counts, 3)
+  // Top-three entries fade and scale in and out; layout="position" keeps them from stretching while the pill resizes.
+  const fade = reduce
+    ? {}
+    : {
+        layout: 'position' as const,
+        initial: { opacity: 0, scale: 0.8 },
+        animate: { opacity: 1, scale: 1 },
+        exit: { opacity: 0, scale: 0.8 },
+        transition: { duration: 0.18 },
+      }
 
   return (
     // Zero-height sticky wrapper in the page flow: floats while the article is on screen,
     // rests at its end, and keeps tab order article, pill, footer.
-    <div
-      className={`pointer-events-none sticky z-30 h-0 bottom-[calc(5.25rem+var(--reactions-lift))] sm:bottom-[calc(1.5rem+var(--reactions-lift))] transition-opacity duration-300 motion-reduce:transition-none ${shown ? 'opacity-100' : 'opacity-0'}`}
+    <motion.div
+      className="pointer-events-none sticky z-30 h-0 bottom-[calc(5.25rem+var(--reactions-lift))] sm:bottom-[calc(1.5rem+var(--reactions-lift))]"
       style={{ '--reactions-lift': `${lift}px` } as CSSProperties}
+      initial={reduce ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
     >
       <div className="pointer-events-auto absolute bottom-0 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
-        <button
+        <motion.button
+          layout={!reduce}
           ref={button}
           type="button"
           aria-expanded={open}
@@ -168,66 +251,68 @@ export function ReactionsPill({ slug, lift }: { slug: string; lift: number }) {
           onClick={() => setOpen((o) => !o)}
           className={`flex min-h-11 items-center gap-2 px-3 text-sm tabular-nums ${slab}`}
         >
-          {total === 0 ? (
-            <Emoji name="heart" play={0} size={22} />
-          ) : (
-            top.map((r, i) => (
-              // Below sm only the top emoji shows, so the pill fits between the corner buttons at 320px.
-              <span key={r.emoji} className={`items-center gap-1 ${i === 0 ? 'flex' : 'hidden sm:flex'}`}>
-                <Emoji name={r.emoji} play={plays[r.emoji] ?? 0} size={22} />
-                <span className="hidden sm:inline">{r.n}</span>
-              </span>
-            ))
+          <AnimatePresence mode="popLayout" initial={false}>
+            {total === 0 ? (
+              <motion.span key="heart" {...fade} className="flex">
+                <Emoji name="heart" play={0} size={22} />
+              </motion.span>
+            ) : (
+              top.map((r, i) => (
+                // Below sm only the top emoji shows, so the pill fits between the corner buttons at 320px.
+                <motion.span key={r.emoji} {...fade} className={`items-center gap-1 ${i === 0 ? 'flex' : 'hidden sm:flex'}`}>
+                  <Emoji name={r.emoji} play={plays[r.emoji] ?? 0} size={22} />
+                  <span className="hidden sm:inline">
+                    <RollingNumber value={r.n} reduce={reduce} />
+                  </span>
+                </motion.span>
+              ))
+            )}
+          </AnimatePresence>
+          {total > 0 && (
+            <span className="border-l border-current/20 pl-2">
+              <RollingNumber value={total} reduce={reduce} />
+            </span>
           )}
-          {total > 0 && <span className="border-l border-current/20 pl-2">{total}</span>}
-        </button>
+        </motion.button>
         {/* After the button in the DOM so Tab from the pill enters the grid; order-first draws it above. */}
-        {open && (
-          <div
-            ref={panel}
-            id={panelId}
-            role="group"
-            aria-label={t('reactions.group')}
-            className={`order-first max-h-[min(26rem,60vh)] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto p-3 ${slab}`}
-          >
-            <div className="grid grid-cols-5 gap-1">
-              {EMOJI.map((emoji) => {
-                const mine = own.has(emoji)
-                return (
-                  <button
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              ref={panel}
+              id={panelId}
+              role="group"
+              aria-label={t('reactions.group')}
+              className={`order-first max-h-[min(26rem,60vh)] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto p-3 ${slab}`}
+              style={{ transformOrigin: 'bottom center' }}
+              initial={reduce ? false : { opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0, transition: reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 32 } }}
+              exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.97, y: 4, transition: { duration: 0.12, ease: 'easeOut' } }}
+            >
+              <div className="grid grid-cols-5 gap-1">
+                {EMOJI.map((emoji, index) => (
+                  <GridCell
                     key={emoji}
-                    type="button"
-                    aria-pressed={mine}
-                    aria-label={t('reactions.item', { name: t(`reactions.name.${emoji}`), count: counts[emoji] ?? 0 })}
-                    onClick={() => toggle(emoji)}
-                    onPointerEnter={() => play(emoji)}
-                    onFocus={() => play(emoji)}
-                    className={`relative flex min-h-11 min-w-11 flex-col items-center justify-center rounded-md py-1 text-xs tabular-nums ${mine ? 'ring-2 ring-gold' : ''} hover:bg-charcoal/5 dark:hover:bg-bone/10`}
-                  >
-                    <Emoji name={emoji} play={plays[emoji] ?? 0} size={28} />
-                    <span>{counts[emoji] ?? 0}</span>
-                    {mine && <span aria-hidden className="absolute bottom-0.5 size-1 rounded-full bg-charcoal dark:bg-bone" />}
-                  </button>
-                )
-              })}
-            </div>
-            {failed && <p className="mt-2 text-xs">{t('reactions.failed')}</p>}
-            <p className="mt-3 text-[0.7rem] leading-snug opacity-70">
-              <Trans
-                i18nKey="reactions.credit"
-                components={[
-                  <a href="https://googlefonts.github.io/noto-emoji-animation/" className="underline" />,
-                  <a href="https://creativecommons.org/licenses/by/4.0/legalcode" className="underline" />,
-                ]}
-              />{' '}
-              {t('reactions.privacy')}
-            </p>
-          </div>
-        )}
+                    emoji={emoji}
+                    index={index}
+                    mine={own.has(emoji)}
+                    count={counts[emoji] ?? 0}
+                    label={t('reactions.item', { name: t(`reactions.name.${emoji}`), count: counts[emoji] ?? 0 })}
+                    play={plays[emoji] ?? 0}
+                    pop={pops[emoji] ?? 0}
+                    reduce={reduce}
+                    onToggle={() => toggle(emoji)}
+                    onPlay={() => play(emoji)}
+                  />
+                ))}
+              </div>
+              {failed && <p className="mt-2 text-xs">{t('reactions.failed')}</p>}
+            </motion.div>
+          )}
+        </AnimatePresence>
         <p role="status" aria-live="polite" className="sr-only">
           {failed ? t('reactions.failed') : ''}
         </p>
       </div>
-    </div>
+    </motion.div>
   )
 }
