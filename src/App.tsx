@@ -27,15 +27,62 @@ const StackGraphV2 = import.meta.env.DEV ? lazy(() => import('./routes/stack/gra
 
 // Only the home page ships in the entry chunk. The post figures pull in three.js, KaTeX and
 // the shader packages, which made the home page download 1.35 MB of script it never ran.
-const BlogIndex = lazy(() => import('./routes/blog/index'))
-const BlogPost = lazy(() => import('./routes/blog/post'))
-const PortfolioIndex = lazy(() => import('./routes/portfolio/index'))
-const ProjectPage = lazy(() => import('./routes/portfolio/project'))
-const ResearchIndex = lazy(() => import('./routes/research/index'))
-const StackPage = lazy(() => import('./routes/stack/index'))
-const BlipsPage = lazy(() => import('./routes/blips/index'))
-const Privacy = lazy(() => import('./routes/privacy'))
-const OutreachPrivacy = lazy(() => import('./routes/privacy/outreach'))
+const routeChunks = {
+  blogIndex: () => import('./routes/blog/index'),
+  blogPost: () => import('./routes/blog/post'),
+  portfolioIndex: () => import('./routes/portfolio/index'),
+  project: () => import('./routes/portfolio/project'),
+  research: () => import('./routes/research/index'),
+  stack: () => import('./routes/stack/index'),
+  blips: () => import('./routes/blips/index'),
+  privacy: () => import('./routes/privacy'),
+  outreach: () => import('./routes/privacy/outreach'),
+}
+const BlogIndex = lazy(routeChunks.blogIndex)
+const BlogPost = lazy(routeChunks.blogPost)
+const PortfolioIndex = lazy(routeChunks.portfolioIndex)
+const ProjectPage = lazy(routeChunks.project)
+const ResearchIndex = lazy(routeChunks.research)
+const StackPage = lazy(routeChunks.stack)
+const BlipsPage = lazy(routeChunks.blips)
+const Privacy = lazy(routeChunks.privacy)
+const OutreachPrivacy = lazy(routeChunks.outreach)
+
+function chunkFor(bare: string) {
+  if (bare === '/blog') return routeChunks.blogIndex
+  if (bare.startsWith('/blog/')) return routeChunks.blogPost
+  if (bare === '/portfolio') return routeChunks.portfolioIndex
+  if (bare.startsWith('/portfolio/')) return routeChunks.project
+  if (bare === '/research') return routeChunks.research
+  if (bare.startsWith('/stack')) return routeChunks.stack
+  if (bare === '/blips') return routeChunks.blips
+  if (bare === '/privacy/outreach') return routeChunks.outreach
+  if (bare === '/privacy') return routeChunks.privacy
+}
+
+// A route's chunk starts downloading when the pointer or focus reaches a link to it, so a click
+// usually finds it loaded. The import() promise is cached, so lazy() reuses the same download.
+function usePreloadOnIntent() {
+  useEffect(() => {
+    const onIntent = (e: Event) => {
+      const link = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (!link || link.origin !== location.origin) return
+      void chunkFor(stripLocale(link.pathname).replace(/\/+$/, '') || '/')?.()
+    }
+    document.addEventListener('pointerover', onIntent)
+    document.addEventListener('focusin', onIntent)
+    return () => {
+      document.removeEventListener('pointerover', onIntent)
+      document.removeEventListener('focusin', onIntent)
+    }
+  }, [])
+}
+
+const routeLoading = (
+  <div className="flex min-h-screen items-center justify-center">
+    <StagePet clip="chase_tail" scale={3} />
+  </div>
+)
 
 const FriendsLayer = lazy(() => import('./components/pet/friends-layer').then((m) => ({ default: m.FriendsLayer })))
 
@@ -45,6 +92,8 @@ function LocaleTree({ locale }: { locale: Locale }) {
 
   // the prerender pass reads headState after render and writes lang onto <html>
   headState.lang = locale.htmlLang
+
+  usePreloadOnIntent()
 
   // block body, not an implicit-return arrow: a browser that patches scrollTo to
   // return a Promise (Brave, smooth-scroll extensions) would otherwise feed it to
@@ -85,18 +134,11 @@ function LocaleTree({ locale }: { locale: Locale }) {
         {bare !== '/blog/plan-a-ai' && bare !== `/blog/${OPENJEV_SLUG}` && bare !== '/blog/text-is-not-tone' && <GrainShader />}
         <div key={key} className="page-enter">
           {/* nested Routes match against the remainder of the parent path, so these are relative */}
-          <Suspense fallback={null}>
+          <Suspense fallback={routeLoading}>
           <Routes>
             <Route path="" element={<AboutPage />} />
             <Route path="blog" element={<BlogIndex />} />
-            <Route
-              path="blog/:slug"
-              element={
-                <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><StagePet clip="chase_tail" scale={3} /></div>}>
-                  <BlogPost />
-                </Suspense>
-              }
-            />
+            <Route path="blog/:slug" element={<BlogPost />} />
             <Route path="portfolio" element={<PortfolioIndex />} />
             <Route path="portfolio/:slug" element={<ProjectPage />} />
             <Route path="research" element={<ResearchIndex />} />
