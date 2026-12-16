@@ -65,7 +65,7 @@ describe('blog prerendering', () => {
   })
 
   it('falls back to the default share image on pages without their own', async () => {
-    const page = await prerender({ url: '/about' })
+    const page = await prerender({ url: '/research' })
 
     expect([...page.head.elements]).toContainEqual({
       type: 'meta',
@@ -118,13 +118,8 @@ describe('structured data', () => {
     expect(page.head.title).toBe('Aliasgar Khimani | NovusEdge | Founding-style engineer, agent systems')
     expect(graphNode(elements, 'WebSite')).toMatchObject({ name: 'Aliasgar Khimani', url: 'https://khimani.dev/' })
     expect(graphNode(elements, 'Person')).toMatchObject({ '@id': PERSON_ID, name: 'Aliasgar Khimani', alternateName: 'NovusEdge' })
-    expect(graphNode(elements, 'WebPage')).toMatchObject({ mainEntity: { '@id': PERSON_ID } })
-    expect(graphNode(elements, 'WebPage')).not.toHaveProperty('breadcrumb')
-  })
-
-  it('marks the about page as the profile page', async () => {
-    const page = await prerender({ url: '/about' })
-    expect(graphNode([...page.head.elements], 'ProfilePage')).toMatchObject({ mainEntity: { '@id': PERSON_ID } })
+    expect(graphNode(elements, 'ProfilePage')).toMatchObject({ mainEntity: { '@id': PERSON_ID } })
+    expect(graphNode(elements, 'ProfilePage')).not.toHaveProperty('breadcrumb')
   })
 
   it('describes a project with a breadcrumb back to the portfolio', async () => {

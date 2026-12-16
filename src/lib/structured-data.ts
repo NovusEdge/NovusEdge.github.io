@@ -39,7 +39,6 @@ const PERSON = {
 }
 
 const SECTIONS: Record<string, string> = {
-  about: 'About',
   blog: 'Blog',
   blips: 'Blips',
   portfolio: 'Portfolio',
@@ -91,7 +90,7 @@ export function structuredData(page: PageInput) {
   if (child && page.pageTitle) crumbs.push({ name: page.pageTitle, url: page.canonical })
 
   const webPage: Record<string, unknown> = {
-    '@type': section === 'about' ? 'ProfilePage' : !child && (section === 'blog' || section === 'portfolio') ? 'CollectionPage' : 'WebPage',
+    '@type': page.path === '/' ? 'ProfilePage' : !child && (section === 'blog' || section === 'portfolio') ? 'CollectionPage' : 'WebPage',
     '@id': pageId,
     url: page.canonical,
     name: page.title,
@@ -99,7 +98,7 @@ export function structuredData(page: PageInput) {
     inLanguage: page.inLanguage,
     isPartOf: { '@id': WEBSITE_ID },
     ...(image ? { primaryImageOfPage: { '@type': 'ImageObject', url: image } } : {}),
-    ...(section === 'about' || page.path === '/' ? { mainEntity: { '@id': PERSON_ID } } : { about: { '@id': PERSON_ID } }),
+    ...(page.path === '/' ? { mainEntity: { '@id': PERSON_ID } } : { about: { '@id': PERSON_ID } }),
     ...(crumbs.length > 1
       ? {
           breadcrumb: {

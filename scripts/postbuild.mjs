@@ -32,15 +32,22 @@ for (const asset of draftOnlyAssets()) rmSync(join(dist, asset), { force: true }
 // 1) 404.html for GitHub Pages
 cpSync(`${dist}/404/index.html`, `${dist}/404.html`)
 
-// 2) redirect stubs for old chirpy URLs /posts/<slug>/ -> /blog/<slug>
-for (const { slug } of posts) {
-  const to = `/blog/${slug}/`
-  mkdirSync(`${dist}/posts/${slug}`, { recursive: true })
+const locales = JSON.parse(readFileSync('src/i18n/locales.json', 'utf8'))
+
+function writeRedirect(from, to) {
+  mkdirSync(`${dist}${from}`, { recursive: true })
   writeFileSync(
-    `${dist}/posts/${slug}/index.html`,
+    `${dist}${from}/index.html`,
     `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${to}"><link rel="canonical" href="${ORIGIN}${to}"><script>location.replace(${JSON.stringify(to)})</script>`,
   )
 }
+
+// 2) redirect stubs for old chirpy URLs /posts/<slug>/ -> /blog/<slug>
+for (const { slug } of posts) writeRedirect(`/posts/${slug}`, `/blog/${slug}/`)
+
+// /about/ was its own page until the about page became the home page; Search
+// Console flagged the pair as duplicates, so it now points at the home page.
+for (const { prefix } of locales) writeRedirect(`${prefix}/about`, `${prefix}/`)
 
 // 3) RSS
 const esc = (s = '') => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -75,7 +82,7 @@ ${items}
 // 4) sitemap - walk the shipped dist/ tree instead of hand-listing routes, so
 // the sitemap always matches what actually got prerendered. Every directory
 // containing an index.html becomes a URL (the dist root itself maps to '/'),
-// excluding the /posts/* redirect stubs (added above, not real pages) and /404.
+// excluding the /posts/* and /about redirect stubs (added above, not real pages) and /404.
 //
 // One feed, English only. Locale pages carry translated chrome around identical English
 // posts, so a per-locale feed would ship the same items N times.
@@ -89,7 +96,6 @@ function findPageDirs(dir, base = '') {
   return routes
 }
 
-const locales = JSON.parse(readFileSync('src/i18n/locales.json', 'utf8'))
 const byPrefix = new Map(locales.map((l) => [l.prefix, l]))
 
 // map a shipped route back to (locale, bare path) so alternates can be grouped
@@ -107,7 +113,7 @@ function split(route) {
 // against a stale dist/ from an earlier build.
 const shippedRoutes = findPageDirs(dist)
   .filter((r) => !r.startsWith('/posts/') && !r.endsWith('/404'))
-  .filter((r) => !draftPaths.has(split(r).bare))
+  .filter((r) => !draftPaths.has(split(r).bare) && split(r).bare !== '/about')
   .filter((r) => {
     const { locale, bare } = split(r)
     const slug = /^\/blog\/([^/]+)$/.exec(bare)?.[1]

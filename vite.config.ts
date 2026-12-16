@@ -43,7 +43,7 @@ export default defineConfig({
       prerenderScript: new URL('./src/main.tsx', import.meta.url).pathname,
       additionalPrerenderRoutes: (() => {
         const bare = [
-          '/', '/about', '/blog', '/portfolio', '/research', '/stack', '/stack/editorial', '/stack/graph', '/blips', '/404',
+          '/', '/blog', '/portfolio', '/research', '/stack', '/stack/editorial', '/stack/graph', '/blips', '/404',
           ...blogSlugs.map((s) => `/blog/${s}`),
           ...projectSlugs.map((s) => `/portfolio/${s}`),
         ]

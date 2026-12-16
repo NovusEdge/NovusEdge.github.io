@@ -8,8 +8,7 @@ Updated: 2026-11-21. Consult the linked project pages and repositories for imple
 
 ## Site directory
 
-- [Home](https://khimani.dev/): Introduction and selected work.
-- [About](https://khimani.dev/about/): Background, interests, and open-source contributions.
+- [Home](https://khimani.dev/): Background, current work, interests, and open-source contributions.
 - [Portfolio](https://khimani.dev/portfolio/): Projects, development status, and repository links.
 - [Research](https://khimani.dev/research/): Published papers on agent memory, epistemics, and elapsed time in language models.
 - [Stack](https://khimani.dev/stack/): Tools and technologies I use.

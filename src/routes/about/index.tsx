@@ -211,9 +211,8 @@ function FeaturedCard({ p }: { p: Project }) {
 const PROJECTS_PER_PAGE = 4
 const TOTAL_PAGES = Math.ceil(building.length / PROJECTS_PER_PAGE)
 
-// The same page serves `/` and `/about`: at the root it is titled with the name (the site's
-// default <title> and home description, which the prerender tests pin) instead of "About".
-export default function AboutPage({ home = false }: { home?: boolean }) {
+// Served at `/` only; postbuild writes /about/ as a redirect stub to the home page.
+export default function AboutPage() {
   const { t } = useTranslation()
   const scope = useRef<HTMLElement>(null)
   const [projectPage, setProjectPage] = useState(0)
@@ -224,25 +223,21 @@ export default function AboutPage({ home = false }: { home?: boolean }) {
 
   return (
     <>
-      {home ? (
-        <Meta description="Aliasgar Khimani (NovusEdge): a founding-style engineer taking agent systems from research idea to shipped product. Projects, papers and writing from Finland." />
-      ) : (
-        <Meta title={`${t('about.title')} · NovusEdge`} description="Aliasgar Khimani (NovusEdge), a founding-style engineer in Finland who takes agent systems from research idea to shipped product: Atelier, docket, folo, sundial, and open-source Claude Code tools." />
-      )}
+      <Meta description="Aliasgar Khimani (NovusEdge): a founding-style engineer taking agent systems from research idea to shipped product. Projects, papers and writing from Finland." />
       <section ref={scope} className="relative mx-auto max-w-6xl px-6 pb-24 pt-36 lg:px-10">
 
         {/* 00 - Header */}
         <div className="flex flex-col gap-6">
           <div className="relative flex items-end gap-6 sm:gap-8">
             <div className="min-w-0 pb-1">
-              <SectionNumber n="00" label={home ? t('landing.tagline') : t('about.sectionLabel')} />
+              <SectionNumber n="00" label={t('landing.tagline')} />
               <div className="relative mt-3 w-fit">
                 <div className="absolute inset-y-0 -left-10 hidden flex-col items-center gap-2 lg:flex">
                   <JPLabel>私</JPLabel>
                   <span aria-hidden className="w-px flex-1 bg-gold/50" />
                 </div>
                 <h1 className="font-display text-5xl font-black text-charcoal dark:text-bone">
-                  <DecryptedText text={home ? 'Aliasgar Khimani' : t('about.title')} speed={50} delay={100} />
+                  <DecryptedText text="Aliasgar Khimani" speed={50} delay={100} />
                 </h1>
               </div>
             </div>

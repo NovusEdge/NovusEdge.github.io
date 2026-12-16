@@ -78,8 +78,7 @@ function LocaleTree({ locale }: { locale: Locale }) {
         <div key={key} className="page-enter">
           {/* nested Routes match against the remainder of the parent path, so these are relative */}
           <Routes>
-            <Route path="" element={<AboutPage home />} />
-            <Route path="about" element={<AboutPage />} />
+            <Route path="" element={<AboutPage />} />
             <Route path="blog" element={<BlogIndex />} />
             <Route
               path="blog/:slug"
