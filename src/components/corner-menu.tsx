@@ -16,6 +16,7 @@ import { Wheel, type WheelItem } from './corner-menu/wheel'
 
 const COPIED_MS = 1500
 const PANEL_SPRING = { type: 'spring', stiffness: 420, damping: 32 } as const
+const TRIGGER_ICON = 'col-start-1 row-start-1 h-5 w-5 transition-[opacity,transform] duration-200 motion-reduce:transition-none'
 
 type Open = 'none' | 'wheel' | 'reactions' | 'a11y'
 type Item = WheelItem & { onSelect: () => void }
@@ -179,9 +180,14 @@ export function CornerMenu() {
           aria-controls={wheelOpen ? panelId : undefined}
           aria-label={isOpen ? t('menu.close') : t('menu.open')}
           onClick={() => setOpen(isOpen ? 'none' : 'wheel')}
-          className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border border-charcoal/20 bg-bone shadow-lg dark:border-bone/20 dark:bg-charcoal"
+          // The site-wide :focus-visible rule squares the corners of whatever holds focus; the ! outranks it.
+          className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full! border border-charcoal/20 bg-bone shadow-lg dark:border-bone/20 dark:bg-charcoal"
         >
-          {lucide(isOpen ? X : Sparkles)}
+          {/* Both icons share one grid cell and swap with a quarter turn. */}
+          <span className="grid text-charcoal dark:text-bone">
+            <Sparkles className={`${TRIGGER_ICON} ${isOpen ? 'rotate-90 scale-50 opacity-0' : ''}`} />
+            <X className={`${TRIGGER_ICON} ${isOpen ? '' : '-rotate-90 scale-50 opacity-0'}`} />
+          </span>
         </button>
         <Wheel
           items={items}
