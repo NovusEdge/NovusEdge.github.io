@@ -1581,6 +1581,10 @@ html:has(.oj-dialog[open]) {
 .op-portal header.fixed .dark\:bg-bone {
   background-color: var(--op-ink);
 }
+.op-portal header.fixed .filled-pill,
+.op-portal header.fixed .filled-pill * {
+  color: var(--op-ground);
+}
 
 .op {
   font-family: var(--font-prose);
@@ -2099,6 +2103,10 @@ html:has(.oj-dialog[open]) {
 .fg-frost header.fixed .bg-charcoal,
 .fg-frost header.fixed .dark\:bg-bone {
   background-color: var(--fg-ink);
+}
+.fg-frost header.fixed .filled-pill,
+.fg-frost header.fixed .filled-pill * {
+  color: var(--fg-ground);
 }
 
 .fg {

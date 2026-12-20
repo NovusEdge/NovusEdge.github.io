@@ -29,7 +29,7 @@ export default function PortfolioIndex() {
       <Meta title={t('portfolio.title')} description="Projects by Aliasgar Khimani: docket and other agent infrastructure, Claude Code tools, research code, and earlier security work." />
       <div className="mx-auto max-w-[1288px] px-4 pb-40 pt-28 md:px-6">
         <header>
-          <div className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.3em] text-bone/40">
+          <div className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.3em] text-bone/60">
             <span className="pf-section-no">01 / {t('portfolio.sectionLabel')}</span>
             <span>作品 · sakuhin</span>
           </div>

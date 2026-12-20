@@ -23,7 +23,6 @@ export const PHASE_LABEL: Record<Project['phase'], string> = {
   contributor: 'portfolio.phase.contributor',
 }
 
-const TOUR_SECONDS = 9
 const HOVER_INTENT_MS = 90
 const number = (i: number) => String(i + 1).padStart(2, '0')
 // In em, so an arrow follows the size of the text it sits in.
@@ -163,9 +162,7 @@ function Leaf({ p, index, open, playing, onPick }: { p: Project; index: number; 
 export function Shelf() {
   const { t } = useTranslation()
   const root = useRef<HTMLDivElement>(null)
-  const tourToggle = useRef<HTMLButtonElement>(null)
   const [active, setActive] = useState(0)
-  const [touring, setTouring] = useState(true)
   const [inView, setInView] = useState(true)
   const shares = useRef(flagships.map((_, i) => Number(i === 0)))
 
@@ -191,17 +188,6 @@ export function Shelf() {
     return () => seen.disconnect()
   }, [])
 
-  useEffect(() => {
-    if (!touring || !inView || prefersReducedMotion()) return
-    const id = setInterval(() => setActive((a) => (a + 1) % flagships.length), TOUR_SECONDS * 1000)
-    return () => clearInterval(id)
-  }, [touring, inView])
-
-  const pick = (i: number) => {
-    setTouring(false)
-    setActive(i)
-  }
-
   return (
     <section aria-label={t('portfolio.shelf.label', { count: flagships.length })}>
       <div className="relative">
@@ -209,17 +195,9 @@ export function Shelf() {
           ref={root}
           className="pf-shelf"
           style={{ '--n': flagships.length } as CSSProperties}
-          // Focus anywhere in the shelf stops the tour, except on the toggle itself, which would otherwise read "resume" the moment it is reached.
-          onFocusCapture={(e) => {
-            if (!tourToggle.current?.contains(e.target)) setTouring(false)
-          }}
         >
-          {/* The tour moves by itself, so it needs a pause control (WCAG 2.2.2). It is first in the shelf's tab order and shown only on keyboard focus. */}
-          <button ref={tourToggle} type="button" className="pf-tour-toggle" onClick={() => setTouring((on) => !on)}>
-            {t(touring ? 'portfolio.shelf.pauseTour' : 'portfolio.shelf.resumeTour')}
-          </button>
           {flagships.map((p, i) => (
-            <Leaf key={p.slug} p={p} index={i} open={i === active} playing={i === active && inView} onPick={pick} />
+            <Leaf key={p.slug} p={p} index={i} open={i === active} playing={i === active && inView} onPick={setActive} />
           ))}
         </div>
         <i aria-hidden="true" className="pf-crop -right-2 -top-2 border-r border-t" />
