@@ -1,10 +1,10 @@
-/* The portfolio index: a shelf of six leaves (shelf.tsx, shelf-covers.tsx), then every project by kind (kind-index.tsx). */
+/* The portfolio index: a shelf of eight leaves (shelf.tsx, shelf-covers.tsx), then every project by kind (kind-index.tsx). */
 
 /* --w is a leaf's share of the shelf's free space. The page script keeps the
    shares summing to 1, so the shelf never changes size while leaves trade places. */
 .pf-shelf {
-  --spine: 76px;
-  --n: 6;
+  --spine: 62px;
+  --n: 8;
   position: relative;
   z-index: 1;
   display: flex;
@@ -36,27 +36,6 @@
   pointer-events: none;
 }
 
-/* The tour's pause control: out of sight until a keyboard reaches it, then it sits over the shelf's top left corner. */
-.pf-tour-toggle {
-  position: absolute;
-  z-index: 8;
-  left: 10px;
-  top: 10px;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--color-gold);
-  background: var(--color-charcoal);
-  color: var(--color-gold);
-  font: 600 12px/1 var(--font-mono);
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.pf-tour-toggle:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
-/* No tour runs under reduced motion, so there is nothing to pause. */
-@media (prefers-reduced-motion: reduce) { .pf-tour-toggle { display: none; } }
-.a11y-reduced-motion .pf-tour-toggle { display: none; }
-
 .pf-spine {
   position: relative;
   z-index: 3;
@@ -77,7 +56,7 @@
   writing-mode: vertical-rl;
   font-family: var(--disp);
   font-weight: var(--disp-w, 800);
-  font-size: 30px;
+  font-size: 26px;
   line-height: 1;
   letter-spacing: var(--disp-ls, -.03em);
   white-space: nowrap;
@@ -190,9 +169,9 @@
   .pf-cta, .pf-chip { padding: 0 11px; letter-spacing: .1em; }
 }
 
-/* The shelf stands upright only while the open cover has 600px of content width beside the six spines, the width its
-   two-column layouts need; that starts at a 1148px viewport. Below that the leaves stack and the open one gets the full width. */
-@media (max-width: 1147px) {
+/* The shelf stands upright only while the open cover has 600px of content width beside the eight spines, the width its
+   two-column layouts need; that starts at an 1188px viewport. Below that the leaves stack and the open one gets the full width. */
+@media (max-width: 1187px) {
   .pf-shelf { --bar: 58px; --cover-h: 572px; flex-direction: column; height: auto; }
   .pf-leaf { flex: none; flex-direction: column; height: calc(var(--bar) + var(--cover-h) * var(--w)); }
   .pf-leaf + .pf-leaf::before { inset: 0 0 auto 0; width: auto; height: 14px; background: linear-gradient(180deg, rgba(0, 0, 0, .3), transparent); }

@@ -72,8 +72,8 @@ function Entry({ p, expanded }: { p: Project; expanded?: boolean }) {
         <span className="truncate">{p.title}</span>
         {p.slug in COVERS && <i aria-hidden="true" className="pf-swatch" data-slug={p.slug} />}
       </span>
-      <span className="font-mono text-[11px] tabular-nums text-bone/40">{p.year}</span>
-      <span aria-hidden="true" className="pf-entry-caret font-mono text-[15px] leading-none text-bone/35 lg:hidden">+</span>
+      <span className="font-mono text-[11px] tabular-nums text-bone/55">{p.year}</span>
+      <span aria-hidden="true" className="pf-entry-caret font-mono text-[15px] leading-none text-bone/55 lg:hidden">+</span>
       {/* Sighted readers get this from the preview or the expanded row; it stays in the link's name for screen readers. */}
       <span className="sr-only" lang={copyLang}>{p.description}</span>
     </ProjectLink>
