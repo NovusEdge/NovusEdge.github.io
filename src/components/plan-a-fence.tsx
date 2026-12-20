@@ -7,6 +7,7 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { prefersReducedMotion } from '../lib/motion'
+import { hasWebGL } from '../lib/webgl'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -499,7 +500,7 @@ function stateAtScroll(): number {
   return state
 }
 
-function Figure({ palette }: { palette: Palette }) {
+function Figure({ palette, still }: { palette: Palette; still: boolean }) {
   const { t } = useTranslation()
   const sim = useRef<Sim>(null!)
   if (sim.current === null) sim.current = createSim(palette)
@@ -568,7 +569,12 @@ function Figure({ palette }: { palette: Palette }) {
     <figure ref={figure} className="pa-fence">
       <p className="pa-fence-head">{t('blog.planA.counted')}</p>
       <div className="pa-fence-canvas" aria-hidden="true">
-        <Canvas
+        {still ? (
+          <>
+            <img src="/assets/fallback/plan-a-fence-light.webp" alt="" className="h-full w-full object-contain dark:hidden" />
+            <img src="/assets/fallback/plan-a-fence-dark.webp" alt="" className="hidden h-full w-full object-contain dark:block" />
+          </>
+        ) : <Canvas
           flat
           orthographic
           frameloop="demand"
@@ -580,7 +586,7 @@ function Figure({ palette }: { palette: Palette }) {
           <Fence state={sim} />
           <MarkField state={sim} />
           <Sweep state={sim} />
-        </Canvas>
+        </Canvas>}
       </div>
       <figcaption ref={caption} />
       <ul className="pa-fence-legend">
@@ -602,6 +608,7 @@ function Figure({ palette }: { palette: Palette }) {
 
 export function PlanAFence() {
   const [enabled, setEnabled] = useState(false)
+  const [still, setStill] = useState(false)
   const [palette, setPalette] = useState<Palette | null>(null)
 
   useEffect(() => {
@@ -619,10 +626,11 @@ export function PlanAFence() {
   useEffect(() => {
     const mq = matchMedia('(min-width: 1024px)')
     const sync = () => setEnabled(mq.matches)
+    setStill(!hasWebGL())
     sync()
     mq.addEventListener('change', sync)
     return () => mq.removeEventListener('change', sync)
   }, [])
 
-  return enabled && palette ? <Figure palette={palette} /> : null
+  return enabled && palette ? <Figure palette={palette} still={still} /> : null
 }

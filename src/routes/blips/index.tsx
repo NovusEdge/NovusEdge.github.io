@@ -9,6 +9,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { Meta } from '../../lib/meta'
 import { prefersReducedMotion } from '../../lib/motion'
+import { useNoWebGL } from '../../lib/webgl'
 import { blips, getBlipMediaUrl, type Blip } from '../../lib/blips'
 import { Rule, SectionNumber, JPLabel } from '../../components/motifs'
 import DecryptedText from '../../components/react-bits/DecryptedText'
@@ -31,9 +32,11 @@ function DitherBg() {
     if (!prefersReducedMotion()) setSpeed(0.1)
   }, [])
 
+  const noWebGL = useNoWebGL()
+
   return (
     <div className="pointer-events-none sticky top-0 z-0 -mb-[100lvh] h-lvh opacity-[0.06]" aria-hidden>
-      <Dithering
+      {noWebGL ? <img src="/assets/fallback/dither-warp.webp" alt="" className="h-full w-full object-cover" /> : <Dithering
         colorBack="#141414"
         colorFront="#d4a03c"
         shape="warp"
@@ -41,7 +44,7 @@ function DitherBg() {
         size={1.8}
         speed={speed}
         style={{ width: '100%', height: '100%' }}
-      />
+      />}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { Dithering, ImageDithering } from '@paper-design/shaders-react'
 import type { Post } from '../../lib/posts'
 import { RegMarks } from '../../components/motifs'
 import { prefersReducedMotion } from '../../lib/motion'
+import { useNoWebGL } from '../../lib/webgl'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -95,9 +96,16 @@ function HeroCinematic({ post, image, lang }: HeroProps) {
 function HeroDither({ post, image, lang }: HeroProps) {
   const scope = useRef<HTMLElement>(null)
   useHeroMotion(scope, false)
+  const noWebGL = useNoWebGL()
   return (
     <header ref={scope} className={BLEED}>
-      {image ? (
+      {noWebGL ? (
+        <img
+          src={image ?? '/assets/fallback/dither-swirl.webp'}
+          alt=""
+          className={`absolute inset-0 h-full w-full object-cover ${image ? 'grayscale contrast-125 brightness-90' : ''}`}
+        />
+      ) : image ? (
         <ImageDithering
           className="absolute inset-0"
           width="100%"

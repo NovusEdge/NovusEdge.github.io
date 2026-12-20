@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSPrope
 import { useTranslation } from 'react-i18next'
 import { ImageDithering } from '@paper-design/shaders-react'
 import { isMobile } from '../lib/motion'
+import { hasWebGL } from '../lib/webgl'
 
 // reusable site footer: Creation-of-Adam hands reaching toward a contact spark,
 // with a giant, dimmed, cut-off word behind. Drop it at the bottom of any page.
@@ -83,7 +84,7 @@ export function SiteFooter({ word = 'Creation' }: { word?: string }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [mobile])
 
-  const active = near && !mobile
+  const active = near && !mobile && hasWebGL()
   const at = (
     <button
       onClick={openCard}

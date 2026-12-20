@@ -166,6 +166,7 @@ function DistortCanvas({
   onGlitch?: (on: boolean) => void
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const [noWebGL, setNoWebGL] = useState(false)
   const forceRef = useRef(new Force2())
   const timeUnitRef = useRef(1)
   const activeRef = useRef(active)
@@ -200,7 +201,15 @@ function DistortCanvas({
     force.anchor.x = 1
     force.velocity.x = 1
 
-    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio, 2), alpha: false })
+    let renderer: Renderer
+    try {
+      renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio, 2), alpha: false })
+    } catch {
+      // ogl throws when WebGL is unavailable, and with no error boundary that
+      // unmounts the whole app; show the plain image instead.
+      setNoWebGL(true)
+      return
+    }
     const gl = renderer.gl
     gl.clearColor(0, 0, 0, 1)
 
@@ -331,6 +340,7 @@ function DistortCanvas({
     }
   }, [src])
 
+  if (noWebGL) return <img src={src} alt="" className="h-full w-full object-cover" />
   return <div ref={containerRef} className="absolute inset-0 [&>canvas]:h-full [&>canvas]:w-full" />
 }
 

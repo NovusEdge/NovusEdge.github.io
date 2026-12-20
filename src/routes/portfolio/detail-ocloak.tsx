@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { TLink } from '../../components/page-transition'
 import { ArrowRight } from '../../components/icons'
 import { prefersReducedMotion } from '../../lib/motion'
+import { hasWebGL } from '../../lib/webgl'
 import { techRef } from '../../lib/tech-icons'
 import TrustCollapse from '../../components/ocloak/TrustCollapse'
 import type { LayoutProps } from './layouts'
@@ -97,9 +98,13 @@ function PopEye({ slot, scrambled }: { slot: Slot; scrambled: boolean }) {
         height: slot.size,
       }}
     >
-      <Suspense fallback={null}>
-        <EvilEye {...EYE} scale={0.85} intensity={1.7} />
-      </Suspense>
+      {hasWebGL() ? (
+        <Suspense fallback={null}>
+          <EvilEye {...EYE} scale={0.85} intensity={1.7} />
+        </Suspense>
+      ) : (
+        <img src="/assets/fallback/ocloak-eye.webp" alt="" className="h-full w-full object-contain" />
+      )}
     </div>
   )
 }
@@ -213,7 +218,10 @@ export default function Ocloak({ p, c }: LayoutProps) {
             }}
           >
             <Suspense fallback={null}>
-              <Dither
+              {mounted && !hasWebGL() && (
+                <img src="/assets/fallback/ocloak-dither.webp" alt="" className="h-full w-full object-cover" />
+              )}
+              {mounted && hasWebGL() && <Dither
                 waveColor={[1, 0.435, 0.216]}
                 waveFrequency={6.3}
                 waveAmplitude={0.23}
@@ -221,7 +229,7 @@ export default function Ocloak({ p, c }: LayoutProps) {
                 colorNum={7.2}
                 enableMouseInteraction={false}
                 disableAnimation={false}
-              />
+              />}
             </Suspense>
           </div>
         )}

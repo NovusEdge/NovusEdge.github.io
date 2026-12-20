@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ImageDithering } from '@paper-design/shaders-react'
 import { isMobile } from '../lib/motion'
+import { hasWebGL } from '../lib/webgl'
 
 type Decoration = {
   id: string
@@ -62,7 +63,7 @@ export function BlogDecorations({ decorations }: { decorations: Decoration[] }) 
 
   // activate dither when any decoration is visible (lazy load WebGL)
   useEffect(() => {
-    if (mobile) return
+    if (mobile || !hasWebGL()) return
     const timer = setTimeout(() => setActive(true), 500)
     return () => clearTimeout(timer)
   }, [mobile])

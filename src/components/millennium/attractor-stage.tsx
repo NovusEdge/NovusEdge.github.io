@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Camera, Geometry, Mesh, Program, Renderer, Transform } from 'ogl'
 import { isMobile } from '../../lib/motion'
 import { buildCloud } from './attractor'
@@ -51,6 +51,7 @@ const HALO_STRIDE = 6
 
 export function AttractorStage({ scene }: { scene: Scene }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const [noWebGL, setNoWebGL] = useState(false)
 
   useEffect(() => {
     const canvas = ref.current!
@@ -59,7 +60,7 @@ export function AttractorStage({ scene }: { scene: Scene }) {
     try {
       renderer = new Renderer({ canvas, dpr: Math.min(devicePixelRatio, mobile ? 1.5 : 2), alpha: false, antialias: false, depth: false })
     } catch {
-      // No WebGL: the page is charcoal with the same content and no figure.
+      setNoWebGL(true)
       return
     }
     const gl = renderer.gl
@@ -192,7 +193,7 @@ export function AttractorStage({ scene }: { scene: Scene }) {
 
   return (
     <div className="ml-stage" aria-hidden="true">
-      <canvas ref={ref} />
+      {noWebGL ? <img src="/assets/fallback/millennium-attractor.webp" alt="" className="h-full w-full object-cover" /> : <canvas ref={ref} />}
     </div>
   )
 }
