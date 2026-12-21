@@ -1,6 +1,16 @@
 import swSource from '../../public/sw.js?raw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { VAPID_PUBLIC_KEY, applicationServerKey, isPostPath, pushSupport, shouldAsk, syncIfDue } from './notify'
+import {
+  VAPID_PUBLIC_KEY,
+  applicationServerKey,
+  isPostPath,
+  pushSupport,
+  registerSubscription,
+  registerWorker,
+  removeSubscription,
+  shouldAsk,
+  syncIfDue,
+} from './notify'
 
 const win = (standalone = false, push = true) =>
   ({ matchMedia: () => ({ matches: standalone }), ...(push ? { PushManager: {}, Notification: {} } : {}) }) as unknown as Window
@@ -56,7 +66,7 @@ describe('syncIfDue', () => {
   const store = new Map<string, string>()
   beforeEach(() => {
     store.clear()
-    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) })
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) })
   })
   afterEach(() => vi.unstubAllGlobals())
 
@@ -69,6 +79,28 @@ describe('syncIfDue', () => {
     expect(store.get('notify-synced')).toBe('2000')
     await syncIfDue('https://fcm.googleapis.com/x', 3_000)
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+  it('turning off clears the stamp so a new endpoint is not held back', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204 })))
+    store.set('notify-synced', '5')
+    const unsubscribe = vi.fn().mockResolvedValue(true)
+    await removeSubscription({ endpoint: 'https://fcm.googleapis.com/x', unsubscribe })
+    expect(unsubscribe).toHaveBeenCalled()
+    expect(store.has('notify-synced')).toBe(false)
+  })
+  it('still sends the PUT when the locale cache write rejects', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('caches', { open: () => Promise.reject(new Error('blocked')) })
+    await registerSubscription('https://fcm.googleapis.com/x', '/blog/a/', 9)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(store.get('notify-synced')).toBe('9')
+  })
+  it('registerWorker resolves with the active registration, not the installing one', async () => {
+    const installing = { active: null }
+    const active = { active: {} }
+    vi.stubGlobal('navigator', { serviceWorker: { register: vi.fn().mockResolvedValue(installing), ready: Promise.resolve(active) } })
+    expect(await registerWorker()).toBe(active)
   })
   it('re-sends after a week', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))

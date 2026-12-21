@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useHydrated } from './use-hydrated'
-import { applicationServerKey, deleteEndpoint, pushSupport, putEndpoint, rememberLocale, syncIfDue } from './notify'
+import { applicationServerKey, pushSupport, registerSubscription, registerWorker, removeSubscription, syncIfDue } from './notify'
 
 export type NotifyPhase = 'loading' | 'off' | 'asking' | 'on' | 'blocked' | 'ios-browser' | 'none'
 
@@ -17,13 +17,16 @@ export function useNotify(active: boolean) {
     if (support !== 'ok') return setPhase(support)
     if (Notification.permission === 'denied') return setPhase('blocked')
     let live = true
-    navigator.serviceWorker.getRegistration('/').then(async (existing) => {
-      const sub = await existing?.pushManager.getSubscription()
-      if (!live) return
-      if (existing) setReg(existing)
-      if (sub) void syncIfDue(sub.endpoint)
-      setPhase(sub ? 'on' : 'off')
-    })
+    navigator.serviceWorker
+      .getRegistration('/')
+      .then(async (existing) => {
+        const sub = await existing?.pushManager.getSubscription()
+        if (!live) return
+        if (existing?.active) setReg(existing)
+        if (sub) void syncIfDue(sub.endpoint)
+        setPhase(sub ? 'on' : 'off')
+      })
+      .catch(() => live && setPhase('none'))
     return () => {
       live = false
     }
@@ -31,17 +34,16 @@ export function useNotify(active: boolean) {
 
   useEffect(() => {
     if (!active || reg || phase !== 'off') return
-    navigator.serviceWorker.register('/sw.js').then(setReg, () => setPhase('none'))
+    registerWorker().then(setReg, () => setPhase('none'))
   }, [active, reg, phase])
 
   const turnOn = useCallback(() => {
     if (!reg) return
     setPhase('asking')
     reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: applicationServerKey() }).then(
-      async (sub) => {
+      (sub) => {
         setPhase('on')
-        await rememberLocale(location.pathname)
-        if (await putEndpoint(sub.endpoint)) localStorage.setItem('notify-synced', String(Date.now()))
+        return registerSubscription(sub.endpoint, location.pathname)
       },
       () => setPhase(Notification.permission === 'denied' ? 'blocked' : 'off'),
     )
@@ -49,10 +51,7 @@ export function useNotify(active: boolean) {
 
   const turnOff = useCallback(async () => {
     const sub = await reg?.pushManager.getSubscription()
-    if (sub) {
-      await deleteEndpoint(sub.endpoint)
-      await sub.unsubscribe()
-    }
+    if (sub) await removeSubscription(sub)
     setPhase('off')
   }, [reg])
 

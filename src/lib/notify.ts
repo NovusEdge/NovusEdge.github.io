@@ -57,3 +57,22 @@ export async function syncIfDue(endpoint: string, now = Date.now()) {
   if (now - last < WEEK_MS) return
   if (await putEndpoint(endpoint)) localStorage.setItem(SYNCED_KEY, String(now))
 }
+
+// A failed locale write must not skip the PUT: without the row the reader gets no pushes at all.
+export async function registerSubscription(endpoint: string, pathname: string, now = Date.now()) {
+  await rememberLocale(pathname).catch(() => {})
+  if (await putEndpoint(endpoint)) localStorage.setItem(SYNCED_KEY, String(now))
+}
+
+// The stamp must go too: it would otherwise hold back the retry for a new endpoint whose PUT failed.
+export async function removeSubscription(sub: { endpoint: string; unsubscribe: () => Promise<boolean> }) {
+  await deleteEndpoint(sub.endpoint)
+  await sub.unsubscribe()
+  localStorage.removeItem(SYNCED_KEY)
+}
+
+// register() resolves while the worker is still installing, and subscribe() rejects until it is active.
+export async function registerWorker() {
+  await navigator.serviceWorker.register('/sw.js')
+  return navigator.serviceWorker.ready
+}
