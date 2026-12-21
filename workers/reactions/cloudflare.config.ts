@@ -9,7 +9,9 @@ export default defineConfig(({ mode }) => {
       entrypoint,
       compatibilityDate: '2026-12-01',
       domains: ['api.khimani.dev'],
-      workersDev: false,
+      // The CI sender calls workers.dev: Bot Fight Mode on khimani.dev answers GitHub runner IPs with 403.
+      workersDev: true,
+      previewUrls: false,
       triggers: [triggers.scheduled({ schedule: '15 0 * * *' })],
       env: {
         DB: bindings.d1({ name: 'khimani-reactions' }),

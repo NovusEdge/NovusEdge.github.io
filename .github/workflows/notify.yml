@@ -26,5 +26,7 @@ jobs:
           node-version: 24
       - run: node scripts/notify-subscribers.mjs
         env:
+          # Bot Fight Mode on khimani.dev answers runner IPs with 403; workers.dev sits outside the zone.
+          NOTIFY_API: https://khimani-reactions.khimani.workers.dev
           NOTIFY_TOKEN: ${{ secrets.NOTIFY_TOKEN }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

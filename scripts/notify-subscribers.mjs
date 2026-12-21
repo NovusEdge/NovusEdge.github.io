@@ -4,7 +4,7 @@ import { frontmatter, publishedSlugs } from './drafts.mjs'
 import { isPushEndpoint } from '../workers/reactions/src/push-endpoint.ts'
 import { chooseAnnouncement, publicKeyFromJwk, vapidJwt } from './notify-lib.mjs'
 
-const API = 'https://api.khimani.dev'
+const API = process.env.NOTIFY_API ?? 'https://api.khimani.dev'
 const BATCH = 50
 const PRUNE_BATCH = 100
 
