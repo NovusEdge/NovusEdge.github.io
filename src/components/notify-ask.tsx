@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, BellRing, X } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { prefersReducedMotion } from '../lib/motion'
@@ -54,7 +54,14 @@ export default function NotifyAsk() {
 function Popup({ stoat, side, close }: { stoat: boolean; side: Side; close: () => void }) {
   const notify = useNotify(true)
   const state = shownFrom(notify.phase)
-  const unavailable = notify.phase === 'none' || notify.phase === 'ios-browser'
+  // An 'on' reached without passing through 'asking' means the browser was already subscribed
+  // when this mounted (subscribed during the 3 s delay); the end state is only for a click here.
+  const asked = useRef(false)
+  useEffect(() => {
+    if (notify.phase === 'asking') asked.current = true
+  }, [notify.phase])
+  const alreadyOn = notify.phase === 'on' && !asked.current
+  const unavailable = notify.phase === 'none' || notify.phase === 'ios-browser' || alreadyOn
 
   useEffect(() => {
     if (unavailable) close()
@@ -66,6 +73,7 @@ function Popup({ stoat, side, close }: { stoat: boolean; side: Side; close: () =
     return () => clearTimeout(timer)
   }, [state, close])
 
+  if (alreadyOn) return null
   const props = { state, ready: notify.ready, turnOn: notify.turnOn, close, side }
   return stoat ? <StoatAsk {...props} /> : <WheelBubble {...props} />
 }
