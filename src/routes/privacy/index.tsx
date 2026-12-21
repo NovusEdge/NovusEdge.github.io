@@ -41,8 +41,9 @@ export default function Privacy() {
 
           <h2>What stays on your device</h2>
           <p>
-            The site keeps a few settings in your browser's local storage, so they survive a reload. They never leave
-            your device, except the reactions ID described below.
+            The site keeps a few settings in your browser's local storage, so they survive a reload, and a small
+            background script if you turn on post notifications. None of it leaves your device, except the reactions ID
+            and the push address, both described below.
           </p>
           <ul>
             <li>Your light or dark theme.</li>
@@ -60,7 +61,11 @@ export default function Privacy() {
               never sent anywhere.
             </li>
           </ul>
-          <p>Clearing this site's data in your browser removes all of it.</p>
+          <p>
+            Clearing this site's data in your browser removes all of it, except the push address stored on the server.
+            That stays there until you turn notifications off from the bell in the corner menu, or until the push service
+            reports it gone.
+          </p>
 
           <h2>Reactions</h2>
           <p>
@@ -88,8 +93,8 @@ export default function Privacy() {
           <h2>Post notifications</h2>
           <p>
             If you turn on notifications for new posts, your browser asks its push service (Google for Chrome, Mozilla for
-            Firefox, Apple for Safari, Microsoft for Edge) for a push address, and sends that address to the same service at
-            api.khimani.dev. The address is all it keeps. It identifies that browser's subscription and nothing else about
+            Firefox, Apple for Safari, Microsoft for Edge) for a push address, and sends that address to the small service I run
+            at api.khimani.dev, the same one that handles reactions. The address is all it keeps. It identifies that browser's subscription and nothing else about
             you. Your browser also stores a small background script and your language setting, so a notification opens the
             post in your language.
           </p>
