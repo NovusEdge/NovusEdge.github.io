@@ -32,8 +32,9 @@ async function open(slug) {
   const tabs = await self.clients.matchAll({ type: 'window' })
   const tab = tabs.find((c) => new URL(c.url).origin === self.location.origin)
   // navigate() only works on a tab this worker controls; anything else opens a window.
-  const moved = tab ? await tab.navigate(url).catch(() => null) : null
-  if (moved) return moved.focus()
+  // Focus first: a navigate() on a background tab can resolve without the reader seeing it.
+  const moved = tab ? await tab.focus().then((focused) => focused.navigate(url)).catch(() => null) : null
+  if (moved) return moved
   return self.clients.openWindow(url)
 }
 

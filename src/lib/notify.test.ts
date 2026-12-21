@@ -50,12 +50,30 @@ describe('shouldAsk', () => {
 describe('shouldAskNow', () => {
   const withSub = (sub: unknown) => nav({ serviceWorker: { getRegistration: async () => ({ pushManager: { getSubscription: async () => sub } }) } })
   const winPerm = (permission: string) => ({ ...win(), Notification: { permission } }) as unknown as Window
+  const store = new Map<string, string>()
+  const fetchMock = vi.fn()
+  beforeEach(() => {
+    store.clear()
+    fetchMock.mockReset().mockResolvedValue(new Response(null, { status: 204 }))
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) })
+    vi.stubGlobal('fetch', fetchMock)
+  })
+  afterEach(async () => {
+    // A subscribed case starts a fire-and-forget sync; let it finish before the stubs go away.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    vi.unstubAllGlobals()
+  })
   it('asks on a post with no subscription', async () => expect(await shouldAskNow(withSub(null), winPerm('default'), '/blog/a/')).toBe(true))
-  it('does not ask once the bell subscribed this browser', async () => expect(await shouldAskNow(withSub({}), winPerm('default'), '/blog/a/')).toBe(false))
+  it('does not ask once the bell subscribed this browser', async () => expect(await shouldAskNow(withSub({ endpoint: 'https://fcm.googleapis.com/x' }), winPerm('default'), '/blog/a/')).toBe(false))
   it('asks again after the bell turned notifications off', async () => expect(await shouldAskNow(withSub(null), winPerm('granted'), '/blog/a/')).toBe(true))
   it('does not ask when blocked or off a post', async () => {
     expect(await shouldAskNow(withSub(null), winPerm('denied'), '/blog/a/')).toBe(false)
     expect(await shouldAskNow(withSub(null), winPerm('default'), '/blog/')).toBe(false)
+  })
+  it('re-sends the PUT for a subscribed browser with no stamp, on any route', async () => {
+    expect(await shouldAskNow(withSub({ endpoint: 'https://fcm.googleapis.com/x' }), winPerm('granted'), '/about/')).toBe(false)
+    await vi.waitFor(() => expect(store.has('notify-synced')).toBe(true))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
   it('asks when no worker was ever registered', async () => {
     const none = nav({ serviceWorker: { getRegistration: async () => undefined } })

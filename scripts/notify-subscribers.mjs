@@ -49,7 +49,8 @@ async function send(endpoint) {
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: { Authorization: authFor(endpoint), TTL: '86400', Urgency: 'normal', Topic: 'new-post' },
-      body: '',
+      // A string body would make Node add a Content-Type header.
+      body: new Uint8Array(0),
       // A redirect would carry the POST past the isPushEndpoint host check.
       redirect: 'manual',
       signal: AbortSignal.timeout(10_000),

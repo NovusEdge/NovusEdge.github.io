@@ -28,8 +28,11 @@ export function shouldAsk(input: { pathname: string; support: PushSupport; permi
 // Reads the subscription fresh: the bell panel can change it between posts.
 export async function shouldAskNow(nav: Navigator, win: Window, pathname: string) {
   const support = pushSupport(nav, win)
-  if (!isPostPath(pathname) || support !== 'ok') return false
+  if (support !== 'ok') return false
   const sub = await (await nav.serviceWorker.getRegistration('/'))?.pushManager.getSubscription()
+  // Runs on every route, so a subscribed reader's weekly re-PUT happens even when
+  // the bell panel never mounts; a failed first PUT would otherwise leave no server row.
+  if (sub) void syncIfDue(sub.endpoint)
   return shouldAsk({ pathname, support, permission: (win as Window & { Notification: typeof Notification }).Notification.permission, subscribed: !!sub })
 }
 

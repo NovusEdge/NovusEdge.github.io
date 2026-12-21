@@ -1,3 +1,4 @@
+// Keep this file erasable-syntax TypeScript with explicit extensions: CI imports it with plain Node type stripping.
 // The sender (scripts/notify-subscribers.mjs) imports this file too, so a row that
 // reached D1 some other way still can't point the CI runner at an arbitrary host.
 const HOSTS = ['fcm.googleapis.com']

@@ -53,7 +53,7 @@ export default function Privacy() {
             <li>
               If you turn on post notifications, a small background script (a service worker) and your language
               setting, so a notification opens the post in your language. Your browser also holds the push address
-              its push service issued.
+              its push service issued, and a small timestamp of when it last confirmed that address to the server.
             </li>
             <li>
               On the <a href="/blog/spatial-comprehension-in-llms/">spatial comprehension post</a>, your usual scrolling and
@@ -94,7 +94,7 @@ export default function Privacy() {
           <p>
             If you turn on notifications for new posts, your browser asks its push service (Google for Chrome, Mozilla for
             Firefox, Apple for Safari, Microsoft for Edge) for a push address, and sends that address to the small service I run
-            at api.khimani.dev, the same one that handles reactions. The address is all it keeps. It identifies that browser's subscription and nothing else about
+            at api.khimani.dev, the same one that handles reactions. It keeps the address and when it was added. The address identifies that browser's subscription and nothing else about
             you. Your browser also stores a small background script and your language setting, so a notification opens the
             post in your language.
           </p>
