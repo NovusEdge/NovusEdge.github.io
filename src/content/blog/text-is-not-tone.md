@@ -16,7 +16,7 @@ Now type it. It's the same sentence all seven times, and unless I bother with it
 
 ## So... what'd get lost?
 
-The stress is one thing. Tone is the bigger one. There's a great story about the philosopher J. L. Austin giving a lecture where he said that in English a double negative can make a positive, but no language uses a double positive to make a negative. Sidney Morgenbesser, sitting in the audience, went "Yeah, *yeah*." Written down, that's two people agreeing. Out loud, he'd just disproved the whole point in two words.
+Word stress is one thing, and tone is the bigger one. There's a great story about the philosopher J. L. Austin giving a lecture where he said that in English a double negative can make a positive, but no language uses a double positive to make a negative. Sidney Morgenbesser, sitting in the audience, went "Yeah, *yeah*." On paper that looks like two people agreeing; out loud he'd just disproved the whole point in two words.
 
 And we're worse at noticing this than we think. In a [2005 study](https://pubmed.ncbi.nlm.nih.gov/16393025/) on email, people reading sarcastic or serious lines picked the right one about as often as chance, while people who *heard* the same lines got nearly three-quarters right. And the people sending had no idea: in another experiment from the same paper, senders expected their tone to land about [89%](#stat) of the time over email, and it landed about [63%](#stat).
 
@@ -56,12 +56,10 @@ Models that take audio directly should do better, right? A [2025 paper called St
 
 ## Why tho?
 
-For a while none of this was a big deal. A chatbot misread you, you got a bad answer, you rolled your eyes and asked again.
-
-That's not how it works anymore. Assistants edit code, open pull requests, send emails, and run for hours on their own. I build some of these myself, [flocc](/portfolio/flocc/) picks up an issue and works on it without me in the loop. When something like that misreads you, you don't get a bad paragraph, a file changes or an email goes out.
+For a while none of this mattered much — a chatbot misread you, you got a bad answer, you rolled your eyes and asked again. Now assistants edit code, open pull requests, send emails, and run for hours on their own. I build some of these myself: [flocc](/portfolio/flocc/) picks up an issue and works on it without me in the loop. When something like that misreads you, you don't just get a bad paragraph, a file changes or an email goes out.
 
 Say an agent asks whether it should go ahead with a big refactor and you type "ok fine". If you meant *yes*, great. If you meant "I'm too tired to argue about this", you probably wanted it to stop, and there's nothing in those two words that tells it so.
 
-I'm not saying text should go away. You can edit before you send, you can take your time, you can use it in a library. And sometimes you don't *want* a machine picking up on how you feel, which is fair.
+Text obviously isn't going away — you can edit before you send, take your time, or use it in a library, and sometimes you genuinely don't *want* a machine reading into how you feel.
 
-But if we're going to let these things act for us, they need more than the words. They need to hear *how* you said yes and not just that you said it, they need to let you cut them off early, and when they genuinely can't tell which of the seven you meant, they should do what a person would do and ask.
+Still, if we're going to let these things act for us, they need more than the words. They need to catch *how* you said yes, let you cut them off mid-sentence, and ask when they can't tell which of the seven you meant.

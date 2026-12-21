@@ -20,7 +20,7 @@ That's from a 1974 paper, [_Structured Programming with go to Statements_](https
 
 Now it's just an excuse for people to say before they resort to tokenmaxxing and not using their fucking god-given brains.
 
-The other thing that gets lost is that architecture and optimization are different jobs. Nobody's asking you to hand-tune assembly on day one. Good architecture is what makes optimizing later _possible_, it's the boundaries and the data model and knowing where the state lives, so when the slow part shows up you can fix it in one place. Slop code is code you **can't optimize at all** without rewriting it first.
+Architecture and optimization aren't the same job either. Nobody's asking you to hand-tune assembly on day one — good architecture is just the boundaries, the data model and knowing where the state lives, so when the slow part shows up you can actually fix it in one place. Slop code is code you **can't optimize at all** without rewriting it first.
 
 ## Scaling
 
@@ -30,7 +30,7 @@ Horizontal scaling isn't free either, it needs architecture too. Your services h
 
 Most startups live on cloud credits for the starting stages so it's unnoticable for quite some time, but the bill always comes due. [AWS Activate](https://aws.amazon.com/startups/credits) goes up to \$200,000 if you came in through an accelerator or a VC, [Google](https://cloud.google.com/startup/ai) offers AI startups up to \$350,000 over two years, [Microsoft](https://www.microsoft.com/en-us/startups) up to \$150,000, so for the first year or two the waste never shows up on an invoice and everything's great. Then the credits run out and wow, suddenly everyone cares about efficiency, at the _exact_ moment you have users, a team and no time to rewrite anything. Who could've seen that coming lol
 
-To be fair to the "ship fast" crowd, [Twitter](https://www.technologyreview.com/2009/04/01/214481/the-secret-behind-twitters-growth/) was a fail whale for a couple of years and survived it, it had the money and the users to rewrite parts of the backend while it was on fire. [Friendster](https://spectrum.ieee.org/social-networking-friended) had the users too, and the site got so slow (pages took as long as **40 seconds** to load, according to the [NYT](https://www.nytimes.com/2006/10/15/business/yourmoney/15friend.html) at the time) that people left for MySpace.
+And yeah, [Twitter](https://www.technologyreview.com/2009/04/01/214481/the-secret-behind-twitters-growth/) was a fail whale for a couple of years and survived it, because it had the money and the users to rewrite parts of the backend while it was on fire. [Friendster](https://spectrum.ieee.org/social-networking-friended) had the users too, and the site got so slow (pages took as long as **40 seconds** to load, according to the [NYT](https://www.nytimes.com/2006/10/15/business/yourmoney/15friend.html) at the time) that people left for MySpace.
 
 ![Design stamina: no design is faster at first, then good design overtakes it at the design payoff line](/assets/blog/bad-code-is-indeed-expensive/design-stamina.svg)
 
@@ -65,7 +65,7 @@ November alone is about **\$8,500** worth of tokens at API prices, for \$600 in 
 
 The other thing that's been driving me insane is how many startups out there, on actual venture money, are completely comfortable with a markdown file being their **entire IP**. Ofc there's SOME more stuff around it, a frontend, an auth flow, a database, but the core of the product, the part that's supposed to be the thing, is a giant prompt with no layers of abstraction underneath it.
 
-And that falls apart the second you try to grow it. A prompt has none of the stuff that makes code scale with a team. Nothing's isolated, so changing one sentence can change behavior everywhere. You can't really test it the way you'd test a function. Two features in the same file compete for the model's attention, so feature twelve is slower to ship than feature two, and nobody can steer the thing anymore without breaking something else.
+And that falls apart the second you try to grow it, because a prompt has none of the stuff that makes code scale with a team: nothing's isolated, changing one sentence breaks behavior somewhere else, and you can't test it like a function. Two features in the same file compete for the model's attention, so feature twelve is slower to ship than feature two, and nobody can steer the thing anymore without breaking something else.
 
 It's also not much of a moat. There's a [public GitHub repo](https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools) that just collects what it says are the system prompts of AI products, Cursor, Windsurf, Devin, Lovable, v0, Replit, Perplexity, Claude Code and a bunch more, and it has about 145,000 stars. If your IP is a prompt there's a decent chance it's already on GitHub, and if it isn't, the next model release might just ship your feature natively. Great moat guys xD
 
@@ -75,6 +75,6 @@ Before anyone replies "but skills and CLAUDE.md are literally markdown files", y
 
 ## At least do this
 
-None of this needs a platform team. Know what one request costs you, use the cheap model everywhere it works, check things with code wherever code can check them, keep your services stateless so "more boxes" is actually an option, and pick a data model you won't have to migrate in a panic the week you get popular. That's like, _a few days of thinking_ at the start.
+You don't need a platform team for this. Know what one request costs you, use the cheap model everywhere it works, check things with code wherever code can check them, keep your services stateless so "more boxes" is actually an option, and pick a data model you won't have to migrate in a panic the week you get popular. That's like, _a few days of thinking_ at the start.
 
 Or don't, honestly, keep shipping the slop, and in six months when the bill's growing faster than the users and every feature takes three weeks, just remember someone on the internet told you so :)

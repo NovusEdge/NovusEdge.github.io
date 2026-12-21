@@ -35,7 +35,7 @@ Of course, one of y'all may be reading this and thinking, '_Well this just sound
 
 **[FIGURE two-loops: what each side hears back: code gets editor diagnostics and failing tests that name the problem, placement gets a valid save, a clean run and only a screenshot if the agent asks]**
 
-The behavior tests from earlier don't carry over cleanly either. With a login, a test can just read the status code and the session cookie off the response and you're done. "The player can't get stuck in this room" isn't written down anywhere in the scene though. It depends on every ledge they can reach with the jump they actually have, whether a crate can get shoved into the one corner they need to climb, and whether a door can shut behind them before the lever's in reach. Something has to work that out from the geometry, the physics and the controller before there's even anything to test.
+The behavior tests from earlier don't carry over cleanly either. With a login, a test can just read the status code and the session cookie off the response and you're done. "The player can't get stuck in this room" isn't written down anywhere in the scene. It depends on every ledge they can reach with the jump they actually have, whether a crate can get shoved into the one corner they need to climb, and whether a door can shut behind them before the lever's in reach. Something has to work that out from the geometry, the physics and the controller before there's even anything to test.
 
 ## Problems
 
@@ -57,7 +57,7 @@ Even a single object is three shapes (the mesh, the collider and the trigger), a
 
 And when the agent does go digging, it has to do it all again on the next edit, opening the nodes, the child shapes and the scripts and working the same facts out from scratch. In a level with a few hundred of these objects that's a lot of tokens spent rediscovering stuff that didn't change (hence the tokenmaxxing).
 
-Some of it isn't in any file at all though. If the door stays open for five seconds after the last time something stepped on the plate, two playthroughs with the exact same objects in the exact same places can have the door in different states, and you only see that by running the game and catching it at the right moment. Unity also doesn't fire an exit event when a collider gets destroyed or deactivated while it's inside a trigger (it's right there in [the docs](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Collider.OnTriggerExit.html)), so if the crate gets destroyed on the plate, a plate written the obvious way just stays pressed forever.
+And some of it isn't in any file at all. If the door stays open for five seconds after the last time something stepped on the plate, two playthroughs with the exact same objects in the exact same places can have the door in different states, and you only see that by running the game and catching it at the right moment. Unity also doesn't fire an exit event when a collider gets destroyed or deactivated while it's inside a trigger (it's right there in [the docs](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Collider.OnTriggerExit.html)), so if the crate gets destroyed on the plate, a plate written the obvious way just stays pressed forever.
 
 Screenshots don't really save you here either. Godot can draw collision shapes while the game runs (`Debug → Visible Collision Shapes`), but the agent has to know to turn that on, and even then a shut door in an image doesn't tell you whether the rule failed, whether the crate isn't the kind of thing the plate counts, or whether the door's just still moving. Each of those lives in a different record (the render, a physics sample, the behaviour trace, sometimes even the audio of the door motor), so to properly describe even one moment of a game you kinda need all of them lined up in time.
 
@@ -115,7 +115,7 @@ The first line is the chair's address in the level and the rest is its neighbour
 
 The model also got the camera's pose, since "a bit to the right" usually means right on your screen, so it could read a direction from the object's point of view or from the camera's depending on what the request meant.
 
-Computing all that gets expensive on big scenes though. A relation is a fact about two objects, so for $n$ objects there are
+Computing all that gets expensive on big scenes. A relation is a fact about two objects, so for $n$ objects there are
 
 $$
 \binom{n}{2} = \frac{n(n-1)}{2}
@@ -155,7 +155,7 @@ The idea was for every change to go through one of these actions, though an agen
 
 Adding stuff is harder when the scene has moving parts, because the new object changes what they do, and it's a pretty complicated problem that I don't think has a definitive solution yet. What I could do was track the state of everything, hand it to the model and see what it did with it.
 
-It's more manageable than it sounds though, because a level is mostly at rest while you're editing it. Plenty of it moves once the game runs, but most moving parts have a starting position, so for the model the scene is kinda semi-deterministic and most of the work was in describing it well. The door timer and the missing exit event from chapter 2 are on the other side of that line, they only show up once the game's running.
+It's more manageable than it sounds, because a level is mostly at rest while you're editing it. Plenty of it moves once the game runs, but most moving parts have a starting position, so for the model the scene is kinda semi-deterministic and most of the work was in describing it well. The door timer and the missing exit event from chapter 2 are on the other side of that line, they only show up once the game's running.
 
 Vague instructions mostly get handled by the relations. When someone says "a bit to the right", the model already has the chair's neighbours with directions and distances, so it's got a frame, a scale and a list of things the chair might be meant to line up with, and it just picks a relation and lets the solver work out the distance. So "move the chair a bit to the right" with a window on that side comes out as `align(chair, window_01.center)` instead of a made-up 0.35.
 
@@ -171,13 +171,13 @@ So I took inspiration from [Agentation](https://agentation.dev), which lets you 
 
 **[FIGURE click-reference: click an object in the scene and watch the reference the model receives]**
 
-Clicking still means stopping what you're doing to give feedback though, so the idea I'd take further is letting people give feedback while they play. You walk through the level and talk: "this jump's too far", "put a crate here", "move that one back a bit". The transcript has a timestamp on every word, and the engine knows what was on screen and what you were looking at in each moment. So every "this", "that" and "here" can be matched to the object or point it meant, and passed to the model as a reference along with a screenshot of the moment.
+Clicking still means stopping what you're doing to give feedback, so the idea I'd take further is letting people give feedback while they play. You walk through the level and talk: "this jump's too far", "put a crate here", "move that one back a bit". The transcript has a timestamp on every word, and the engine knows what was on screen and what you were looking at in each moment. So every "this", "that" and "here" can be matched to the object or point it meant, and passed to the model as a reference along with a screenshot of the moment.
 
 Pairing voice with pointing isn't new, Richard Bolt's [Put-that-there](https://www.media.mit.edu/publications/put-that-there-voice-and-gesture-at-the-graphics-interface/) did it on a wall display back in 1980, but it only understood a small fixed vocabulary, whereas now the thing on the other end can actually work out what "a bit further" means.
 
 ### Specialist models
 
-Some questions just don't have an exact answer, like does this look like a kitchen, or is this arrangement kinda weird, and for those the plan was to expose specialist models as tools too. A layout proposer would suggest arrangements, a visual critic would look at renders and score them, and a style scorer would handle things like clutter and whether everything looks like it belongs together. They'd only propose and score though. The placing would still go through the solver, and a placement would only stay if the checks passed. None of them got built in the end, I got stopped before I could get to them.
+Some questions just don't have an exact answer, like does this look like a kitchen, or is this arrangement kinda weird, and for those the plan was to expose specialist models as tools too. A layout proposer would suggest arrangements, a visual critic would look at renders and score them, and a style scorer would handle things like clutter and whether everything looks like it belongs together. They'd only propose and score — the placing would still go through the solver, and a placement would only stay if the checks passed. None of them got built in the end, I got stopped before I could get to them.
 
 ## Early results
 
@@ -189,7 +189,7 @@ $$
 \frac{1}{0.65} \approx 1.54 \qquad \frac{1}{0.98} \approx 1.02 \qquad 1 - \frac{1.02}{1.54} \approx 34\%\ \text{fewer attempts}
 $$
 
-The number I'd actually look at is cost per accepted placement though, since an attempt that gets thrown away still costs the same. Edit costs did drop a lot back then, though I don't remember by how much, so I ran it again for this post with real numbers below.
+The number I'd actually look at is cost per accepted placement, since an attempt that gets thrown away still costs the same. Edit costs did drop a lot back then, I just don't remember by how much, so I ran it again for this post with real numbers below.
 
 **[FIGURE attempts: attempts per accepted placement, 1.54 against 1.02]**
 
@@ -288,7 +288,7 @@ The platformer from chapter 4 is a good example. Every jump in it is makeable an
 
 **[FIGURE slop-platformer: the platformer from my abstract-actions run, a line of identical blocks that passes every per-jump check, next to Ori's Ginso Tree, where the way up is Bashing off the enemy's own shots]**
 
-I'm not sure how you'd actually measure coherence though. You feel it as a player, it's a vibes thing, and I don't have a metric for it or even a good idea of how it could be tracked or scored. The reference classes help with taste, since the agent starts from mechanics and UI that people already like, but they don't make the pieces fit together, which is why I think game dev specifically kinda needs people in it.
+I'm not sure how you'd actually measure coherence. You feel it as a player, it's a vibes thing, and I don't have a metric for it or even a good idea of how it could be tracked or scored. The reference classes help with taste, since the agent starts from mechanics and UI that people already like, but they don't make the pieces fit together, which is why I think game dev specifically kinda needs people in it.
 
 ### Capturing intent
 
@@ -333,7 +333,7 @@ The second one's a stealth level. There's a route through a hall along the strip
 
 The torch's light wipes out the shadow strip, so the guard's sight cone now covers the route, so the guard goes from patrolling to suspicious to alert. Alert is wired to the guard room and the vault, so reinforcements show up two rooms away and the stealth route through the whole level is gone. The change was an art note nowhere near the gameplay, and the screenshot of the hall looks better than it did before.
 
-Usually an artist does the lighting and a designer does the guards, so the torch is one person's call and the guard it breaks is someone else's, and neither of them is really looking at the other's stuff. On the map it's all one chain though: the light layer says which cells are lit, the guard reads that to decide whether it can see you, and the alarm wiring carries the alert to the next rooms. The engine knows exactly which cells are lit, so the check can just ask whether you can still get from the entrance to the vault without a guard noticing you.
+Usually an artist does the lighting and a designer does the guards, so the torch is one person's call and the guard it breaks is someone else's, and neither of them is really looking at the other's stuff. On the map it's all one chain: the light layer says which cells are lit, the guard reads that to decide whether it can see you, and the alarm wiring carries the alert to the next rooms. The engine knows exactly which cells are lit, so the check can just ask whether you can still get from the entrance to the vault without a guard noticing you.
 
 **[FIGURE stealth-light: an isometric stealth level where a torch added for readability wipes out the shadow route, the guard's sight cone covers it, the guard's state machine goes to alert, and the alarm reaches the next two rooms]**
 
@@ -347,9 +347,9 @@ So the map also needs connections nobody hooked up, ones that come from rules an
 
 ### State machines
 
-A lot of the logic layer is state machines though (the guard patrolling, suspicious or alert, the boss alive or defeated, the player grounded, jumping or dashing), and that's a part I'm less sure models are good at designing. There isn't much on it for games specifically, but a [McGill study](https://arxiv.org/abs/2604.00275) from earlier this year had GPT-4o and Claude 3.5 Sonnet turn written descriptions into UML state machines. The states mostly came out right (0.90 F1 for Sonnet) and the transitions lagged behind (0.75), with most of the errors being things left out. That's eight textbook-sized examples on older models, so I wouldn't lean on it too hard, but it's what I'd expect: the states are usually spelled out in the description, and the transitions nobody mentions, like getting hit mid-dash or the boss dying while the gate's still closing, are the ones that go missing. A missing transition doesn't throw anything either, the game just does nothing when it hits that case.
+A lot of the logic layer is state machines (the guard patrolling, suspicious or alert, the boss alive or defeated, the player grounded, jumping or dashing), and that's a part I'm less sure models are good at designing. There isn't much on it for games specifically, but a [McGill study](https://arxiv.org/abs/2604.00275) from earlier this year had GPT-4o and Claude 3.5 Sonnet turn written descriptions into UML state machines. The states mostly came out right (0.90 F1 for Sonnet) and the transitions lagged behind (0.75), with most of the errors being things left out. That's eight textbook-sized examples on older models, so I wouldn't lean on it too hard, but it's what I'd expect: the states are usually spelled out in the description, and the transitions nobody mentions, like getting hit mid-dash or the boss dying while the gate's still closing, are the ones that go missing. A missing transition doesn't throw anything either, the game just does nothing when it hits that case.
 
-It's the kind of thing code can check though. A state machine is a finite table, so every state can be lined up against every event and anything unhandled gets flagged, and on the interaction map you can ask whether a state is reachable at all, or whether two machines are waiting on each other forever (the gate waiting on the boss, the boss waiting on the player to cross the gate). So the model proposes the machines and the map checks them.
+Code can check that part pretty easily. A state machine is a finite table, so every state can be lined up against every event and anything unhandled gets flagged, and on the interaction map you can ask whether a state is reachable at all, or whether two machines are waiting on each other forever (the gate waiting on the boss, the boss waiting on the player to cross the gate). So the model proposes the machines and the map checks them.
 
 ### What the map could look like
 
@@ -371,7 +371,7 @@ A real level gets touched by a lot of hands, so once agents are good enough to e
 
 The obvious split is by role, the way a studio does it: one agent on layout, one on lighting, one wiring up gameplay. The stealth level from the last chapter shows what's wrong with that. The torch was the lighting person's call and the guard was the designer's, and agents split the same way have the same blind spot. The lighting agent's job is that the hall reads on screen, and nothing in its tools tells it the guard can now see the player.
 
-The map can patch that, since it knows whose stuff is whose, so when the lighting agent's torch reaches the guard, the edit could wait until the gameplay agent's checks pass. Every room has lighting and gameplay in it though, so almost every edit would end up waiting on someone else's review, which is why I don't think role is the right cut.
+The map can patch that, since it knows whose stuff is whose, so when the lighting agent's torch reaches the guard, the edit could wait until the gameplay agent's checks pass. Since every room has lighting and gameplay in it, almost every edit would end up waiting on someone else's review, which is why I don't think role is the right cut.
 
 ### It happened making this post
 
@@ -435,7 +435,7 @@ Generated C# went through [Roslyn](https://github.com/dotnet/roslyn), the .NET c
 
 **[FIGURE check-costs: where each check runs: model calls against deterministic checks, and what each costs]**
 
-A deterministic check still needs the engine to answer it though, and engines aren't cheap to start. Godot runs headless and comes up in a few seconds, while Unity in batch mode on a real project takes a lot longer (part of why the C# went through Roslyn). For everything that does need the engine, I'd keep one warm process per agent and snapshot the scene before each trial edit, so a failed attempt rolls back in memory instead of reloading the level from disk.
+A deterministic check still needs the engine to answer it, and engines aren't cheap to start. Godot runs headless and comes up in a few seconds, while Unity in batch mode on a real project takes a lot longer (part of why the C# went through Roslyn). For everything that does need the engine, I'd keep one warm process per agent and snapshot the scene before each trial edit, so a failed attempt rolls back in memory instead of reloading the level from disk.
 
 ### A whole game
 
@@ -447,7 +447,7 @@ The interaction map is what makes that safe, since a lot of what matters crosses
 
 Chapter 4's cost per accepted placement is still the number that matters, just summed over thousands of edits instead of a handful. The context per edit should stay roughly flat as the level grows, since the model only ever reads the hot part. But the number of edits grows with the level, and so does the share of edits that touch something with a lot hanging off it. So the cost of a whole level comes down to how many attempts each edit takes and how much of the map each edit drags in, which I haven't measured and is the first thing I'd want a number for.
 
-Everything I actually ran is still levels you could knock out in an afternoon though. How far agents can get on their own with something indie-studio sized, or AAA, is its own question, and that's the next post, _How far can agents take a game?_, which is coming soon.
+Everything I actually ran is still levels you could knock out in an afternoon. How far agents can get on their own with something indie-studio sized, or AAA, is its own question, and that's the next post, _How far can agents take a game?_, which is coming soon.
 
 ## Open problems
 
@@ -459,7 +459,7 @@ Part of that is cheap to fix, since the physics engine already knows when collid
 
 The relations are a good description of a level before anything moves, and once things do move the engine can simulate it exactly, stepping the physics headless and reporting what happened. The checker in chapter 4 already does this for jumps, it tries every one with the player's real controller. So the next step I'd take is leaning on simulation more as a check, giving stacks a few seconds of physics and actually swinging the doors, before reaching for a learned model of the same physics.
 
-A world model could still be useful for screening though. When there are too many candidate placements to simulate each one, a learned model could get rid of the obviously bad ones first and the engine checks whatever's left.
+A world model could still be useful for screening: when there are too many candidate placements to simulate each one, a learned model could get rid of the obviously bad ones first and the engine checks whatever's left.
 
 **[FIGURE world-model: the engine answers after you pick a setup; a world model predicts before you pick]**
 
@@ -483,7 +483,7 @@ Instead of the relation view, you could train a model that reads scene state dir
 
 There's precedent for this. [SpatialLM](https://arxiv.org/abs/2506.07491) reads point clouds through an encoder and outputs structured layouts, and [GraphToken](https://arxiv.org/abs/2402.05862) trains graph encodings that a language model learns to read. Pasting a list of numbers into a prompt doesn't train that connection, which is the part the fine-tune would do.
 
-Whether it actually saves anything depends on tokenization though. Qwen's tokenizer splits numbers into single digits, so a 32-bit float written out as 0s and 1s costs exactly 32 tokens, where "3.14159" costs 7. For a small scene (10 objects, each with a position, a rotation and a velocity, so 100 floats) that's 811 tokens as JSON, 704 as plain numbers and about 3,300 as bits, so written out as text the bits cost about 4 times more than the JSON. So the chunks would have to go in as their own tokens, one per chunk instead of one per bit, and a chunk of a few bits is a lot smaller than a full float to begin with.
+Whether it actually saves anything depends on tokenization. Qwen's tokenizer splits numbers into single digits, so a 32-bit float written out as 0s and 1s costs exactly 32 tokens, where "3.14159" costs 7. For a small scene (10 objects, each with a position, a rotation and a velocity, so 100 floats) that's 811 tokens as JSON, 704 as plain numbers and about 3,300 as bits, so written out as text the bits cost about 4 times more than the JSON. So the chunks would have to go in as their own tokens, one per chunk instead of one per bit, and a chunk of a few bits is a lot smaller than a full float to begin with.
 
 **[FIGURE token-count: tokens for the same scene state as JSON, as digits and as bits, counted with the Qwen tokenizer]**
 

@@ -28,7 +28,7 @@ Mind you, some companies are already pushing this, like Quadrillion with Qualia,
 
 I quite agree with the worry, which is why i believe that the solution is, in part, better checking! Although the longer I sometimes think about it the more it looks like we're rebuilding bureaucracy in software from first principles lol.
 
-Grant committees, peer review, the affiliation on a paper, all of those gate research too. They gate it on who you are, they take months, and you mostly can't see why they said no. An eval gates on what you produced, runs in minutes, and treats someone with one rented GPU the same as a lab ([](#fig-gates)).
+Grant committees, peer review and the affiliation on a paper all gate research too, except they gate on who you are, take months, and rarely tell you why they said no. An eval at least looks at what you produced and runs in minutes, whether you're a lab or one person with a rented GPU ([](#fig-gates)).
 
 ![Two ways to gate research](gates)
 

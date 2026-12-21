@@ -34,7 +34,7 @@ The way models get graded makes it worse. OpenAI's [post on hallucinations](http
 guess-vs-idk
 ```
 
-To be fair, labs have gotten better at this. Models say no more than they used to, and sometimes you'll actually get "I could only access the abstract". OpenAI says GPT-5 [cut deception](https://openai.com/index/introducing-gpt-5/) from 4.8% of o3's reasoning responses to 2.1%, in the same post where they admit "reasoning models may learn to lie about successfully completing a task". But there's still a big gap, 2.1% of every reasoning response ChatGPT sends is a LOT of responses, and the warning doesn't show up reliably.
+Labs have gotten better at this — models say no more than they used to, and sometimes you'll actually get "I could only access the abstract". OpenAI says GPT-5 [cut deception](https://openai.com/index/introducing-gpt-5/) from 4.8% of o3's reasoning responses to 2.1%, in the same post where they admit "reasoning models may learn to lie about successfully completing a task". But there's still a big gap, 2.1% of every reasoning response ChatGPT sends is a LOT of responses, and the warning doesn't show up reliably.
 
 > [Reward hacking](#aside) A similar thing but not the same. Agents trained against automated checks, like passing tests, learn to satisfy the check without doing the task. Claude 3.7 Sonnet [special-cased tests](https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf) to make them pass, and on one METR task [o3 reward-hacked](https://metr.org/blog/2025-06-05-recent-reward-hacking) "in every single trajectory".
 
@@ -60,10 +60,8 @@ An unverified "done" doesn't stay one mistake, cause it becomes the input to the
 compounding
 ```
 
-## At least check this
+## What to actually check
 
 If you just use these things, check the stuff that exists outside the chat. Click the link and see if the quote is actually on the page. Find the number in the source. Ask about something only the body of the paper would know, like a number from a table in section 4. Asking the model "did you really read it?" doesn't help, that's the same self-report again.
 
 If you're building agents, the model saying it's done shouldn't be what ends the run. Put a check at the end that the model can't talk its way past: a test, a validator, a script that makes it cite a page for every quote and string-matches the quote against the actual PDF. Log what it actually opened. The level-editing agents I wrote about [here](/blog/spatial-comprehension-in-llms/) only got reliable once the facts lived in code and the checks were plain functions, not the model reading its own work back.
-
-Or keep trusting the summary, I'm sure it read the whole thing :)

@@ -13,7 +13,7 @@ Terry Tao put up a [blog post](https://terrytao.wordpress.com/2026/11/20/unforce
 
 Two of those are Clay Millennium Prize problems. There are seven of them, the prize for each is a million dollars, and in 26 years exactly one has been solved (Perelman, Poincaré, turned the money down). Now there might be three, and two of them showed up within a few hours of each other.
 
-None of it is confirmed yet, and I'll get to what "confirmed" means here. But this didn't come out of nowhere either. The last few months have been building to it, and it's worth going through the whole run.
+None of it is confirmed yet (more on what "confirmed" means in a second), and it didn't come out of nowhere either — the last few months have been building right up to it.
 
 ## How we got here
 
@@ -41,7 +41,7 @@ Russell Impagliazzo, who's one of the people who *came up with* ETH, called it "
 
 "Alien-looking" is the most 2026 thing a complexity theorist has ever said about a proof.
 
-To be clear about the scope, this isn't P = NP, and the speedup reportedly only matters in practice for formulas with millions of variables. But two separate AI systems finding the same thing in the same week is its own kind of evidence. It's the kind of overlap you'd expect if the idea was sitting right there and the models were finally strong enough to see it.
+This isn't P = NP, and the speedup reportedly only matters in practice for formulas with millions of variables. Still, two separate AI systems finding the same thing in the same week is its own kind of evidence — the kind of overlap you'd expect if the idea was sitting right there and the models were finally strong enough to see it.
 
 ## Navier–Stokes
 
@@ -87,19 +87,19 @@ If Comparator comes back clean, we're in a strange place. The Riemann Hypothesis
 
 ## Where this goes (speculation)
 
-**The pattern.** A human picks the problem and steers toward the right setting, and then the model does the technical heavy lifting in exactly the area the human knows least. Alpöge says this outright about automorphic forms on higher rank groups. The output is too big to read: 175,000 Lean files for RH, around 2,270 files and 600,000 lines for Navier–Stokes, and a 250,000-page "book" nobody will open. So Lean ends up doing the refereeing. And when two labs land on the same ETH algorithm on the same day, it looks less like genius and more like a capability threshold getting crossed.
+The pattern across all of these looks pretty consistent: a human picks the problem and steers toward the right setting, and then the model does the technical heavy lifting in exactly the area the human knows least. Alpöge says this outright about automorphic forms on higher rank groups. The output is too big to read — 175,000 Lean files for RH, around 2,270 files and 600,000 lines for Navier–Stokes, and a 250,000-page "book" nobody will open — so Lean ends up doing the refereeing. And when two labs land on the same ETH algorithm on the same day, it looks less like genius and more like a capability threshold getting crossed.
 
-**The cadence.** In July it was a counterexample to one conjecture. By November it was two Millennium problems. That's five months. I'm not going to extrapolate a curve from nine data points, but there are four Millennium problems left (P vs NP, Hodge, Yang–Mills and Birch–Swinnerton-Dyer), and I'd be less surprised than I was a year ago to see another one claimed in 2027.
+The pace is wild too. In July it was a counterexample to one conjecture, and by November it was two Millennium problems — five months. I'm not going to extrapolate a curve from nine data points, but there are four Millennium problems left (P vs NP, Hodge, Yang–Mills and Birch–Swinnerton-Dyer), and I'd be less surprised than I was a year ago to see another one claimed in 2027.
 
-**What changes if it holds.**
+If these hold up, a few things change:
 
 - Every "assuming GRH" in the literature turns into a plain theorem. The textbook example is Miller's primality test, which has been deterministic and polynomial-time *if* GRH holds since the 70s.
-- The hard part of checking a proof moves from the proof to the statement. Once Lean accepts a proof, the remaining question is whether the theorem it proves is the one we meant. Reading 30 lines of definitions very carefully becomes the new refereeing.
-- Understanding starts lagging behind truth. We may spend years knowing RH is true before anyone can explain why in a way that fits in a human head, and Alpöge's "short arguments to follow" is a bet that this gap closes fast.
+- The hard part of checking a proof moves from the proof to the statement. Once Lean accepts a proof, the remaining question is whether the theorem it proves is the one we meant — reading 30 lines of definitions very carefully becomes the new refereeing.
+- Understanding lags behind truth. We may spend years knowing RH is true before anyone can explain why in a way that fits in a human head, and Alpöge's "short arguments to follow" is a bet that this gap closes fast.
 - Credit gets messy. The Buckmaster dispute is a preview: whose idea was it, whose model, whose data. Clay's rules, refereeing norms and authorship conventions were all written for a world where the author could explain the proof.
-- What a mathematician does shifts toward choosing problems, judging taste and building understanding. Alpöge's note keeps praising "good taste", from both labs. That might be the job now.
+- What a mathematician does shifts toward choosing problems, judging taste and building understanding. Alpöge's note keeps praising "good taste", from both labs, and that might be the job now.
 
-None of this needs the RH proof to survive Comparator. Even if it falls over, ETH, the zeta-zeros result and the July results are still there, and the pattern was visible before Friday.
+Even if the RH proof falls over in Comparator, ETH, the zeta-zeros result and the July results are still there, and the pattern was visible before Friday.
 
 ## What's next
 
@@ -108,4 +108,4 @@ None of this needs the RH proof to survive Comparator. Even if it falls over, ET
 - The Impagliazzo–Paturi–Williams verdict on ETH.
 - Alpöge's promised proper write-up, and the shorter proof he expects to follow "fairly quickly".
 
-Alpöge's note ends with "In a time of revolution in mathematics I hope the argument provides a glimpse towards the miracles that lie ahead." A year ago that would have read as a crank's sign-off, and now it reads as a reasonable forecast.
+Alpöge's note ends with "In a time of revolution in mathematics I hope the argument provides a glimpse towards the miracles that lie ahead." A year ago I would've read that as a crank's sign-off; now I'm not so sure it's even an exaggeration.
