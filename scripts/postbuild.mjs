@@ -1,26 +1,15 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, existsSync, statSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
-import { allSlugs, draftOnlyAssets, publishedSlugs } from './drafts.mjs'
+import { allSlugs, draftOnlyAssets, frontmatter, publishedSlugs } from './drafts.mjs'
 
 const ORIGIN = 'https://khimani.dev'
 const pageUrl = (route) => `${ORIGIN}${route === '/' ? '/' : `${route.replace(/\/+$/, '')}/`}`
 const dist = 'dist'
 
-// ponytail: 15-line frontmatter re-parse — shared TS module isn't importable from a plain .mjs build script
-function fm(raw) {
-  const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw)
-  const data = {}
-  if (m) for (const line of m[1].split('\n')) {
-    const i = line.indexOf(':')
-    if (i > 0) data[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^['"]|['"]$/g, '')
-  }
-  return data
-}
-
 // Drafts drop out here for the same reason the build leaves them out of the
 // bundle: this list feeds the redirect stubs, the RSS items and the sitemap.
 const posts = publishedSlugs()
-  .map((slug) => ({ slug, ...fm(readFileSync(`src/content/blog/${slug}.md`, 'utf8')) }))
+  .map((slug) => ({ slug, ...frontmatter(readFileSync(`src/content/blog/${slug}.md`, 'utf8')) }))
   .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 
 const draftPaths = new Set(allSlugs().filter((s) => !posts.some((p) => p.slug === s)).map((s) => `/blog/${s}`))

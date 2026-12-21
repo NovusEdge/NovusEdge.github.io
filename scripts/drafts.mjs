@@ -11,7 +11,18 @@ export function isDraftSource(raw) {
   return /^draft:\s*['"]?true['"]?\s*$/m.test(head)
 }
 
-const mdFiles = (dir) =>
+// ponytail: 15-line frontmatter re-parse, because the site's TS parser isn't importable from plain .mjs scripts
+export function frontmatter(raw) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw)
+  const data = {}
+  if (m) for (const line of m[1].split('\n')) {
+    const i = line.indexOf(':')
+    if (i > 0) data[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^['"]|['"]$/g, '')
+  }
+  return data
+}
+
+const mdFiles =(dir) =>
   existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')) : []
 
 // Translations live under translations/<code>/, so every .md directly in the
