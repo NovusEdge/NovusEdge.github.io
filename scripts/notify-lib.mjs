@@ -28,6 +28,7 @@ export function chooseAnnouncement(posts, state) {
   const fresh = posts.filter((p) => !known.has(guidFor(p.slug)))
   if (fresh.length === 0) return { next: null, announce: null }
   const newest = [...fresh].sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0]
-  const announce = { slug: newest.slug, title: newest.title, description: newest.description }
+  // `description` is the notification body: a post's `notif` line, else its description.
+  const announce = { slug: newest.slug, title: newest.title, description: newest.notif || newest.description }
   return { next: { announced: [...state.announced, ...fresh.map((p) => guidFor(p.slug))], current: announce }, announce }
 }

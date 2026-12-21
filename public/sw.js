@@ -12,9 +12,13 @@ async function show() {
     const res = await fetch(`${API}/push/current`, { signal: AbortSignal.timeout(3000) })
     if (res.ok) post = await res.json()
   } catch {}
-  return self.registration.showNotification(post ? `New post: ${post.title}` : 'New post on khimani.dev', {
+  return self.registration.showNotification(post ? post.title : 'New post on khimani.dev', {
     body: post ? post.description : '',
     icon: '/apple-touch-icon.png',
+    // The share card scripts/og-images.mjs writes for every published post; iOS and Firefox ignore image.
+    image: post ? `/assets/og/${post.slug}.jpg` : undefined,
+    // Tapping the body opens the post too; the button sits beside Chrome's own Unsubscribe so readers see it.
+    actions: [{ action: 'read', title: 'Read' }],
     tag: 'new-post',
     data: { slug: post ? post.slug : null },
   })

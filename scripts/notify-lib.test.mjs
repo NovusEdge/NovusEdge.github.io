@@ -32,6 +32,10 @@ describe('chooseAnnouncement', () => {
   it('records everything and announces nothing on the first run', () => {
     expect(chooseAnnouncement([post('a', '2026-01-01')], null)).toEqual({ next: { announced: [guidFor('a')], current: null }, announce: null })
   })
+  it("uses a post's notif line as the body when it has one", () => {
+    const { announce } = chooseAnnouncement([{ ...post('a', '2026-01-01'), notif: 'Read this' }], { announced: [], current: null })
+    expect(announce.description).toBe('Read this')
+  })
   it('does nothing when no post is new', () => {
     expect(chooseAnnouncement([post('a', '2026-01-01')], { announced: [guidFor('a')], current: null })).toEqual({ next: null, announce: null })
   })

@@ -34,6 +34,7 @@ if (!announce) {
   console.log(`notify: first run, recorded ${next.announced.length} posts`)
   process.exit(0)
 }
+if (!posts.find((p) => p.slug === announce.slug).notif) console.log(`notify: ${announce.slug} has no notif line, sending its description`)
 
 const publicKey = publicKeyFromJwk(jwk)
 const authByOrigin = new Map()

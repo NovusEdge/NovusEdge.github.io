@@ -4,6 +4,7 @@ date: 2026-11-29
 tags: [startups, engineering, ai, rant]
 description: "Don't optimize early" was advice for people who already write decent code. A rant about startups that scale by buying bigger boxes, burn tokens like they're free, and ship a markdown file as their core IP.
 toc: true
+notif: If you've ever told me "don't optimize early bro", hi, this one's for you :)
 ---
 
 I'm getting tired of slop code. Like genuinely pissed at it atp. I've been seeing a lot of startup codebases with the same scaling plan, which is no plan and at best it's some shit like scaling vertically/horizontally and burning more money, and when you ask about efficiency you get the same answer every time: "don't optimize early bro" or some shit like "dont overengineer this bro". If you've ever said that to me, hi, this one's for you :)
