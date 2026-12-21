@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Accessibility, PawPrint, Share2, Sparkles, X, type LucideIcon } from 'lucide-react'
+import { Accessibility, Bell, PawPrint, Share2, Sparkles, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shareUrl } from '../lib/corner-menu'
@@ -12,6 +12,7 @@ import { useReactionsSlug } from '../lib/reactions-slot'
 import { useHydrated } from '../lib/use-hydrated'
 import { AccessibilityControls, useApplyStoredPrefs } from './accessibility-panel'
 import { Emoji, ReactionsGrid, useReactions } from './reactions-grid'
+import { NotifyPanel } from './notify-panel'
 import { slab } from './surfaces'
 import { Wheel, type WheelItem } from './corner-menu/wheel'
 
@@ -19,7 +20,7 @@ const COPIED_MS = 1500
 const PANEL_SPRING = { type: 'spring', stiffness: 420, damping: 32 } as const
 const TRIGGER_ICON = 'col-start-1 row-start-1 h-5 w-5 transition-[opacity,transform] duration-200 motion-reduce:transition-none'
 
-type Open = 'none' | 'wheel' | 'reactions' | 'a11y'
+type Open = 'none' | 'wheel' | 'reactions' | 'a11y' | 'notify'
 type Item = WheelItem & { onSelect: () => void }
 
 const lucide = (Icon: LucideIcon) => <Icon className="h-5 w-5 text-charcoal dark:text-bone" />
@@ -80,7 +81,7 @@ export function CornerMenu() {
   if (!hydrated) return null
 
   // A panel item hands focus to the trigger: the wheel unmounts, and Tab from the trigger enters the panel.
-  const openPanel = (panel: 'reactions' | 'a11y') => {
+  const openPanel = (panel: 'reactions' | 'a11y' | 'notify') => {
     setOpen(panel)
     trigger.current?.focus()
   }
@@ -138,6 +139,7 @@ export function CornerMenu() {
         openPetPanel()
       },
     },
+    { id: 'notify', label: t('notify.menu'), icon: lucide(Bell), onSelect: () => openPanel('notify') },
     { id: 'share', label: t('menu.share'), icon: lucide(Share2), onSelect: share },
   ]
   const wheelOpen = open === 'wheel'
@@ -237,6 +239,17 @@ export function CornerMenu() {
             {...panelMotion}
           >
             <AccessibilityControls />
+          </motion.div>
+        )}
+        {open === 'notify' && (
+          <motion.div
+            key="notify"
+            role="group"
+            aria-label={t('notify.menu')}
+            className={`${panelClass} w-72 rounded-lg border border-charcoal/20 bg-bone p-4 shadow-xl dark:border-bone/20 dark:bg-charcoal`}
+            {...panelMotion}
+          >
+            <NotifyPanel />
           </motion.div>
         )}
       </AnimatePresence>

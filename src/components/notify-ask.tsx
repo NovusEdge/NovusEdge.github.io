@@ -1,0 +1,139 @@
+import { AnimatePresence, motion } from 'framer-motion'
+import { Bell, BellRing, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
+import { prefersReducedMotion } from '../lib/motion'
+import { isPostPath, pushSupport, shouldAsk } from '../lib/notify'
+import { a11ySide } from '../lib/pet/corners'
+import { usePersona } from '../lib/pet/persona'
+import { usePetPrefs } from '../lib/pet/prefs-store'
+import { useHydrated } from '../lib/use-hydrated'
+import { useNotify, type NotifyPhase } from '../lib/use-notify'
+import { StagePet } from './pet/stage-pet'
+import { filledButton, slab } from './surfaces'
+
+const OPEN_DELAY_MS = 3000
+const AUTO_CLOSE_MS = 2500
+type Shown = 'idle' | 'asking' | 'on' | 'blocked'
+
+const shownFrom = (phase: NotifyPhase): Shown => (phase === 'asking' || phase === 'on' || phase === 'blocked' ? phase : 'idle')
+
+export default function NotifyAsk() {
+  const hydrated = useHydrated()
+  const { pathname } = useLocation()
+  const side = a11ySide(usePersona())
+  const [prefs] = usePetPrefs()
+  const [open, setOpen] = useState(false)
+  const notify = useNotify(open)
+  const state = shownFrom(notify.phase)
+  const phaseKnown = notify.phase !== 'loading'
+
+  // Decided once per post: the deps carry only whether the phase is known, so turning it
+  // on from the pop-up does not re-run this and close the pop-up that is showing the result.
+  useEffect(() => {
+    setOpen(false)
+    if (!hydrated || !isPostPath(pathname) || !phaseKnown) return
+    const ask = shouldAsk({
+      pathname,
+      support: pushSupport(navigator, window),
+      permission: notify.phase === 'blocked' ? 'denied' : 'default',
+      subscribed: notify.phase === 'on',
+    })
+    if (!ask) return
+    const timer = setTimeout(() => setOpen(true), OPEN_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [hydrated, pathname, phaseKnown])
+
+  useEffect(() => {
+    if (!open || (state !== 'on' && state !== 'blocked')) return
+    const timer = setTimeout(() => setOpen(false), AUTO_CLOSE_MS)
+    return () => clearTimeout(timer)
+  }, [open, state])
+
+  if (!hydrated) return null
+  const props = { state, ready: notify.ready, turnOn: notify.turnOn, close: () => setOpen(false), side }
+  return <AnimatePresence>{open && (prefs.on ? <StoatAsk key="stoat" {...props} /> : <WheelBubble key="wheel" {...props} />)}</AnimatePresence>
+}
+
+type AskProps = { state: Shown; ready: boolean; turnOn: () => void; close: () => void; side: 'left' | 'right' }
+
+function useEntrance(rise: number) {
+  if (prefersReducedMotion()) return { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+  return {
+    initial: { opacity: 0, y: rise },
+    animate: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 380, damping: 30 } },
+    exit: { opacity: 0, y: rise / 2, transition: { duration: 0.15 } },
+  } as const
+}
+
+function CloseX({ onClick, className = '' }: { onClick: () => void; className?: string }) {
+  const { t } = useTranslation()
+  return (
+    <button type="button" onClick={onClick} aria-label={t('notify.close')} className={`absolute right-2 top-2 rounded p-1 opacity-60 hover:text-gold hover:opacity-100 ${className}`}>
+      <X className="h-3.5 w-3.5" />
+    </button>
+  )
+}
+
+function WheelBubble({ state, ready, turnOn, close, side }: AskProps) {
+  const { t } = useTranslation()
+  const motionProps = useEntrance(24)
+  const Icon = state === 'on' ? BellRing : Bell
+  const line = t(`notify.wheel.${state}`)
+  return (
+    <motion.div
+      role="dialog"
+      aria-label={t('notify.menu')}
+      {...motionProps}
+      style={{ transformOrigin: `bottom ${side}` }}
+      className={`fixed bottom-[calc(5.25rem+var(--corner-lift,0px))] z-50 ${side === 'right' ? 'right-6' : 'left-6'} w-64 p-4 pr-9 ${slab}`}
+    >
+      <CloseX onClick={close} />
+      <p role="status" aria-live="polite" className="sr-only">
+        {line}
+      </p>
+      <p aria-hidden className="flex items-center gap-2 text-sm font-semibold">
+        <Icon className={`h-4 w-4 shrink-0 ${state === 'on' ? 'text-gold' : ''}`} />
+        {line}
+      </p>
+      {state === 'idle' && (
+        <button type="button" onClick={turnOn} disabled={!ready} className={`${filledButton} mt-3 px-3 py-1.5 text-sm font-semibold disabled:opacity-60`}>
+          {t('notify.wheel.yes')}
+        </button>
+      )}
+      <span className={`absolute -bottom-1.5 ${side === 'right' ? 'right-5' : 'left-5'} h-3 w-3 rotate-45 bg-bone dark:bg-charcoal`} />
+    </motion.div>
+  )
+}
+
+// The bubble sits on the screen-centre side of the stoat.
+function StoatAsk({ state, ready, turnOn, close, side }: AskProps) {
+  const { t } = useTranslation()
+  const motionProps = useEntrance(24)
+  const tail = side === 'right' ? '-right-2 border-r-2 border-t-2' : '-left-2 border-b-2 border-l-2'
+  const line = t(`notify.stoat.${state}`)
+  return (
+    <motion.div
+      role="dialog"
+      aria-label={t('notify.menu')}
+      {...motionProps}
+      className={`fixed bottom-4 z-50 ${side === 'right' ? 'right-24 flex-row-reverse' : 'left-24'} flex items-end gap-2`}
+    >
+      <StagePet clip="happy" scale={3} flip={side === 'right'} />
+      <div className="relative mb-16 w-56 border-2 border-charcoal bg-bone p-3 pr-8 font-mono text-xs text-charcoal dark:border-bone dark:bg-charcoal dark:text-bone">
+        <CloseX onClick={close} className="right-1 top-1" />
+        <p role="status" aria-live="polite" className="sr-only">
+          {line}
+        </p>
+        <p aria-hidden>{line}</p>
+        {state === 'idle' && (
+          <button type="button" onClick={turnOn} disabled={!ready} className="mt-3 border-2 border-current px-2 py-0.5 hover:bg-gold hover:text-charcoal disabled:opacity-60">
+            [ {t('notify.stoat.yes')} ]
+          </button>
+        )}
+        <span className={`absolute bottom-3 h-3 w-3 rotate-45 border-charcoal bg-bone dark:border-bone dark:bg-charcoal ${tail}`} />
+      </div>
+    </motion.div>
+  )
+}

@@ -43,14 +43,16 @@ export function useNotify(active: boolean) {
     reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: applicationServerKey() }).then(
       (sub) => {
         setPhase('on')
-        return registerSubscription(sub.endpoint, location.pathname)
+        return registerSubscription(sub.endpoint, location.pathname).catch(() => {})
       },
       () => setPhase(Notification.permission === 'denied' ? 'blocked' : 'off'),
     )
   }, [reg])
 
   const turnOff = useCallback(async () => {
-    const sub = await reg?.pushManager.getSubscription()
+    // reg is null when a subscription exists but its worker was not active at load.
+    const current = reg ?? (await navigator.serviceWorker.getRegistration('/'))
+    const sub = await current?.pushManager.getSubscription()
     if (sub) await removeSubscription(sub)
     setPhase('off')
   }, [reg])

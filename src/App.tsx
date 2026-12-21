@@ -84,6 +84,7 @@ const routeLoading = (
   </div>
 )
 
+const NotifyAsk = lazy(() => import('./components/notify-ask'))
 const FriendsLayer = lazy(() => import('./components/pet/friends-layer').then((m) => ({ default: m.FriendsLayer })))
 
 function LocaleTree({ locale }: { locale: Locale }) {
@@ -165,6 +166,9 @@ function LocaleTree({ locale }: { locale: Locale }) {
         {/* universal footer; /stack carries its own colophon (editorial) or runs immersive (graph) */}
         {!bare.startsWith('/stack') && <SiteFooter />}
         <CornerMenu />
+        <Suspense fallback={null}>
+          <NotifyAsk />
+        </Suspense>
         <Suspense fallback={null}>
           <FriendsLayer />
         </Suspense>
