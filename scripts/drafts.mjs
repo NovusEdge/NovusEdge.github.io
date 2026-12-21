@@ -22,7 +22,7 @@ export function frontmatter(raw) {
   return data
 }
 
-const mdFiles =(dir) =>
+const mdFiles = (dir) =>
   existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')) : []
 
 // Translations live under translations/<code>/, so every .md directly in the

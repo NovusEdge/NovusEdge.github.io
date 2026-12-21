@@ -50,6 +50,9 @@ async function send(endpoint) {
       method: 'POST',
       headers: { Authorization: authFor(endpoint), TTL: '86400', Urgency: 'normal', Topic: 'new-post' },
       body: '',
+      // A redirect would carry the POST past the isPushEndpoint host check.
+      redirect: 'manual',
+      signal: AbortSignal.timeout(10_000),
     })
     return res.status
   } catch {
@@ -60,6 +63,7 @@ async function send(endpoint) {
 let after = 0
 let sent = 0
 let forbidden = 0
+let answered = 0
 const gone = []
 for (;;) {
   const { subscribers } = await api(`/push/subscribers?after=${after}`)
@@ -69,6 +73,7 @@ for (;;) {
     const statuses = await Promise.all(batch.map((s) => send(s.endpoint)))
     statuses.forEach((status, j) => {
       sent++
+      if (typeof status === 'number') answered++
       if (status === 404 || status === 410) gone.push(batch[j].endpoint)
       if (status === 403) forbidden++
     })
@@ -79,8 +84,9 @@ for (let i = 0; i < gone.length; i += PRUNE_BATCH) {
   await api('/push/prune', { method: 'POST', body: JSON.stringify({ endpoints: gone.slice(i, i + PRUNE_BATCH) }) })
 }
 console.log(`notify: announced ${announce.slug} to ${sent} browsers, pruned ${gone.length}, ${forbidden} refused with 403`)
-// 403 means our VAPID key or token is wrong, not that the reader left.
-if (sent > 0 && forbidden * 2 > sent) {
+// 403 means our VAPID key or token is wrong, not that the reader left. Timeouts and
+// refused endpoints say nothing about the key, so they stay out of the ratio.
+if (answered > 0 && forbidden * 2 > answered) {
   console.error('notify: most pushes were refused with 403, check VAPID_PRIVATE_KEY against the public key in src/lib/notify.ts')
   process.exit(1)
 }
