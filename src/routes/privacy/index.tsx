@@ -3,7 +3,7 @@ import { Rule, MonoTag, JPLabel } from '../../components/motifs'
 
 // English only on purpose, like outreach.tsx: a legal notice should not go through machine translation.
 // Keep the storage list in step with src/: grep for localStorage when a feature adds a key.
-const UPDATED = '16 December 2026'
+const UPDATED = '21 December 2026'
 const EMAIL = 'aliasgar@khimani.dev'
 
 const external = { target: '_blank', rel: 'noopener noreferrer' } as const
@@ -41,8 +41,9 @@ export default function Privacy() {
 
           <h2>What stays on your device</h2>
           <p>
-            The site keeps a few settings in your browser's local storage, so they survive a reload. They never leave
-            your device, except the reactions ID described below.
+            The site keeps a few settings in your browser's local storage, so they survive a reload, and a small
+            background script if you turn on post notifications. None of it leaves your device, except the reactions ID
+            and the push address, both described below.
           </p>
           <ul>
             <li>Your light or dark theme.</li>
@@ -50,12 +51,21 @@ export default function Privacy() {
             <li>Whether the pixel friends and the winter snow are on.</li>
             <li>A random reactions ID, and which reactions you gave on each post.</li>
             <li>
+              If you turn on post notifications, a small background script (a service worker) and your language
+              setting, so a notification opens the post in your language. Your browser also holds the push address
+              its push service issued.
+            </li>
+            <li>
               On the <a href="/blog/spatial-comprehension-in-llms/">spatial comprehension post</a>, your usual scrolling and
               pointer pace, which the page's demo uses to notice when you seem stuck. It is worked out in your browser and
               never sent anywhere.
             </li>
           </ul>
-          <p>Clearing this site's data in your browser removes all of it.</p>
+          <p>
+            Clearing this site's data in your browser removes all of it, except the push address stored on the server.
+            That stays there until you turn notifications off from the bell in the corner menu, or until the push service
+            reports it gone.
+          </p>
 
           <h2>Reactions</h2>
           <p>
@@ -78,6 +88,22 @@ export default function Privacy() {
             Links made with the share button carry three tags (utm_source, utm_medium and utm_campaign) that name the
             page and whether the link was shared or copied. They say nothing about who shared it. Cabin counts visits
             that arrive through such a link.
+          </p>
+
+          <h2>Post notifications</h2>
+          <p>
+            If you turn on notifications for new posts, your browser asks its push service (Google for Chrome, Mozilla for
+            Firefox, Apple for Safari, Microsoft for Edge) for a push address, and sends that address to the small service I run
+            at api.khimani.dev, the same one that handles reactions. The address is all it keeps. It identifies that browser's subscription and nothing else about
+            you. Your browser also stores a small background script and your language setting, so a notification opens the
+            post in your language.
+          </p>
+          <p>
+            When a new post goes up, a job sends an empty message to every stored address through those push services, and
+            your browser fetches the post's title to show it. Turning notifications off from the bell in the corner menu
+            deletes your address. An address the push service reports as gone is deleted the next time a post is sent.
+            Saving an address counts against the same daily per-connection limit as reactions, kept as a scrambled hash for
+            a day. The legal basis is your consent (GDPR Art. 6(1)(a)), which you withdraw by turning notifications off.
           </p>
 
           <h2>Other services your browser contacts</h2>
@@ -117,6 +143,10 @@ export default function Privacy() {
             <li>
               Cloudflare, which runs the reactions service described above. Its Web Analytics also counts page views
               and measures how fast pages load, without cookies and without storing your IP address.
+            </li>
+            <li>
+              Only if you turn on post notifications: your browser's push service (Google, Mozilla, Apple or Microsoft),
+              which issues the push address and delivers the notifications under its own privacy policy.
             </li>
           </ul>
           <p>
