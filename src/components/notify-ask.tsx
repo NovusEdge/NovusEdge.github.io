@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, BellRing, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 import { prefersReducedMotion } from '../lib/motion'
-import { isPostPath, pushSupport, shouldAsk } from '../lib/notify'
+import { shouldAskNow } from '../lib/notify'
 import { a11ySide } from '../lib/pet/corners'
 import { usePersona } from '../lib/pet/persona'
 import { usePetPrefs } from '../lib/pet/prefs-store'
@@ -16,6 +16,7 @@ import { filledButton, slab } from './surfaces'
 const OPEN_DELAY_MS = 3000
 const AUTO_CLOSE_MS = 2500
 type Shown = 'idle' | 'asking' | 'on' | 'blocked'
+type Side = 'left' | 'right'
 
 const shownFrom = (phase: NotifyPhase): Shown => (phase === 'asking' || phase === 'on' || phase === 'blocked' ? phase : 'idle')
 
@@ -25,46 +26,75 @@ export default function NotifyAsk() {
   const side = a11ySide(usePersona())
   const [prefs] = usePetPrefs()
   const [open, setOpen] = useState(false)
-  const notify = useNotify(open)
-  const state = shownFrom(notify.phase)
-  const phaseKnown = notify.phase !== 'loading'
 
-  // Decided once per post: the deps carry only whether the phase is known, so turning it
-  // on from the pop-up does not re-run this and close the pop-up that is showing the result.
+  // The subscription is read fresh on every post: the bell panel keeps its own state and can
+  // subscribe or unsubscribe between posts.
   useEffect(() => {
     setOpen(false)
-    if (!hydrated || !isPostPath(pathname) || !phaseKnown) return
-    const ask = shouldAsk({
-      pathname,
-      support: pushSupport(navigator, window),
-      permission: notify.phase === 'blocked' ? 'denied' : 'default',
-      subscribed: notify.phase === 'on',
-    })
-    if (!ask) return
-    const timer = setTimeout(() => setOpen(true), OPEN_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [hydrated, pathname, phaseKnown])
+    if (!hydrated) return
+    let live = true
+    let timer: ReturnType<typeof setTimeout> | undefined
+    shouldAskNow(navigator, window, pathname)
+      .then((ask) => {
+        if (live && ask) timer = setTimeout(() => setOpen(true), OPEN_DELAY_MS)
+      })
+      .catch(() => {})
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
+  }, [hydrated, pathname])
 
-  useEffect(() => {
-    if (!open || (state !== 'on' && state !== 'blocked')) return
-    const timer = setTimeout(() => setOpen(false), AUTO_CLOSE_MS)
-    return () => clearTimeout(timer)
-  }, [open, state])
-
+  const close = useCallback(() => setOpen(false), [])
   if (!hydrated) return null
-  const props = { state, ready: notify.ready, turnOn: notify.turnOn, close: () => setOpen(false), side }
-  return <AnimatePresence>{open && (prefs.on ? <StoatAsk key="stoat" {...props} /> : <WheelBubble key="wheel" {...props} />)}</AnimatePresence>
+  return <AnimatePresence>{open && <Popup key="popup" stoat={prefs.on} side={side} close={close} />}</AnimatePresence>
 }
 
-type AskProps = { state: Shown; ready: boolean; turnOn: () => void; close: () => void; side: 'left' | 'right' }
+// Mounted only while open, so its useNotify state is read fresh each time it appears.
+function Popup({ stoat, side, close }: { stoat: boolean; side: Side; close: () => void }) {
+  const notify = useNotify(true)
+  const state = shownFrom(notify.phase)
+  const unavailable = notify.phase === 'none' || notify.phase === 'ios-browser'
 
-function useEntrance(rise: number) {
-  if (prefersReducedMotion()) return { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
-  return {
-    initial: { opacity: 0, y: rise },
-    animate: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 380, damping: 30 } },
-    exit: { opacity: 0, y: rise / 2, transition: { duration: 0.15 } },
-  } as const
+  useEffect(() => {
+    if (unavailable) close()
+  }, [unavailable, close])
+
+  useEffect(() => {
+    if (state !== 'on' && state !== 'blocked') return
+    const timer = setTimeout(close, AUTO_CLOSE_MS)
+    return () => clearTimeout(timer)
+  }, [state, close])
+
+  const props = { state, ready: notify.ready, turnOn: notify.turnOn, close, side }
+  return stoat ? <StoatAsk {...props} /> : <WheelBubble {...props} />
+}
+
+type AskProps = { state: Shown; ready: boolean; turnOn: () => void; close: () => void; side: Side }
+
+const RISE = {
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 380, damping: 30 } },
+  exit: { opacity: 0, y: 12, transition: { duration: 0.15 } },
+} as const
+const SCALE_IN = {
+  initial: { opacity: 0, scale: 0.6 },
+  animate: { opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 420, damping: 26 } },
+  exit: { opacity: 0, scale: 0.9, transition: { duration: 0.12 } },
+} as const
+const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+
+function RingingBell({ ring, className }: { ring: boolean; className: string }) {
+  const Icon = ring ? BellRing : Bell
+  return (
+    <motion.span
+      className="inline-flex origin-top"
+      animate={ring && !prefersReducedMotion() ? { rotate: [0, -16, 13, -9, 6, -3, 0] } : { rotate: 0 }}
+      transition={{ duration: 0.9, ease: 'easeOut' }}
+    >
+      <Icon className={`${className} ${ring ? 'text-gold' : ''}`} />
+    </motion.span>
+  )
 }
 
 function CloseX({ onClick, className = '' }: { onClick: () => void; className?: string }) {
@@ -78,14 +108,12 @@ function CloseX({ onClick, className = '' }: { onClick: () => void; className?: 
 
 function WheelBubble({ state, ready, turnOn, close, side }: AskProps) {
   const { t } = useTranslation()
-  const motionProps = useEntrance(24)
-  const Icon = state === 'on' ? BellRing : Bell
   const line = t(`notify.wheel.${state}`)
   return (
     <motion.div
       role="dialog"
       aria-label={t('notify.menu')}
-      {...motionProps}
+      {...(prefersReducedMotion() ? FADE : SCALE_IN)}
       style={{ transformOrigin: `bottom ${side}` }}
       className={`fixed bottom-[calc(5.25rem+var(--corner-lift,0px))] z-50 ${side === 'right' ? 'right-6' : 'left-6'} w-64 p-4 pr-9 ${slab}`}
     >
@@ -94,7 +122,7 @@ function WheelBubble({ state, ready, turnOn, close, side }: AskProps) {
         {line}
       </p>
       <p aria-hidden className="flex items-center gap-2 text-sm font-semibold">
-        <Icon className={`h-4 w-4 shrink-0 ${state === 'on' ? 'text-gold' : ''}`} />
+        <RingingBell ring={state === 'on'} className="h-4 w-4 shrink-0" />
         {line}
       </p>
       {state === 'idle' && (
@@ -110,14 +138,13 @@ function WheelBubble({ state, ready, turnOn, close, side }: AskProps) {
 // The bubble sits on the screen-centre side of the stoat.
 function StoatAsk({ state, ready, turnOn, close, side }: AskProps) {
   const { t } = useTranslation()
-  const motionProps = useEntrance(24)
   const tail = side === 'right' ? '-right-2 border-r-2 border-t-2' : '-left-2 border-b-2 border-l-2'
   const line = t(`notify.stoat.${state}`)
   return (
     <motion.div
       role="dialog"
       aria-label={t('notify.menu')}
-      {...motionProps}
+      {...(prefersReducedMotion() ? FADE : RISE)}
       className={`fixed bottom-4 z-50 ${side === 'right' ? 'right-24 flex-row-reverse' : 'left-24'} flex items-end gap-2`}
     >
       <StagePet clip="happy" scale={3} flip={side === 'right'} />
@@ -126,7 +153,10 @@ function StoatAsk({ state, ready, turnOn, close, side }: AskProps) {
         <p role="status" aria-live="polite" className="sr-only">
           {line}
         </p>
-        <p aria-hidden>{line}</p>
+        <p aria-hidden className="flex items-center gap-1.5">
+          {state === 'on' && <RingingBell ring className="h-3.5 w-3.5 shrink-0" />}
+          {line}
+        </p>
         {state === 'idle' && (
           <button type="button" onClick={turnOn} disabled={!ready} className="mt-3 border-2 border-current px-2 py-0.5 hover:bg-gold hover:text-charcoal disabled:opacity-60">
             [ {t('notify.stoat.yes')} ]

@@ -9,6 +9,7 @@ import {
   registerWorker,
   removeSubscription,
   shouldAsk,
+  shouldAskNow,
   syncIfDue,
 } from './notify'
 
@@ -44,6 +45,22 @@ describe('shouldAsk', () => {
     ['denied permission', { permission: 'denied' as NotificationPermission }],
     ['an existing subscription', { subscribed: true }],
   ])('does not ask on %s', (_, over) => expect(shouldAsk({ ...base, ...over })).toBe(false))
+})
+
+describe('shouldAskNow', () => {
+  const withSub = (sub: unknown) => nav({ serviceWorker: { getRegistration: async () => ({ pushManager: { getSubscription: async () => sub } }) } })
+  const winPerm = (permission: string) => ({ ...win(), Notification: { permission } }) as unknown as Window
+  it('asks on a post with no subscription', async () => expect(await shouldAskNow(withSub(null), winPerm('default'), '/blog/a/')).toBe(true))
+  it('does not ask once the bell subscribed this browser', async () => expect(await shouldAskNow(withSub({}), winPerm('default'), '/blog/a/')).toBe(false))
+  it('asks again after the bell turned notifications off', async () => expect(await shouldAskNow(withSub(null), winPerm('granted'), '/blog/a/')).toBe(true))
+  it('does not ask when blocked or off a post', async () => {
+    expect(await shouldAskNow(withSub(null), winPerm('denied'), '/blog/a/')).toBe(false)
+    expect(await shouldAskNow(withSub(null), winPerm('default'), '/blog/')).toBe(false)
+  })
+  it('asks when no worker was ever registered', async () => {
+    const none = nav({ serviceWorker: { getRegistration: async () => undefined } })
+    expect(await shouldAskNow(none, winPerm('default'), '/blog/a/')).toBe(true)
+  })
 })
 
 describe('isPostPath', () => {
