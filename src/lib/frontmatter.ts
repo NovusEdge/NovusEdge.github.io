@@ -16,11 +16,16 @@ export function parseFrontmatter(raw: string): {
       data[key] = v
         .slice(1, -1)
         .split(',')
-        .map((s) => s.trim().replace(/^['"]|['"]$/g, ''))
+        .map((s) => unquote(s.trim()))
         .filter(Boolean)
     } else {
-      data[key] = v.replace(/^['"]|['"]$/g, '')
+      data[key] = unquote(v)
     }
   }
   return { data, content: raw.slice(m[0].length) }
+}
+
+// Only a matching pair is stripped: a value that opens with a quoted phrase keeps its quotes.
+function unquote(v: string): string {
+  return v.replace(/^(['"])(.*)\1$/, '$2')
 }

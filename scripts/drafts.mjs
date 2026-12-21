@@ -17,7 +17,7 @@ export function frontmatter(raw) {
   const data = {}
   if (m) for (const line of m[1].split('\n')) {
     const i = line.indexOf(':')
-    if (i > 0) data[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^['"]|['"]$/g, '')
+    if (i > 0) data[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^(['"])(.*)\1$/, '$2')
   }
   return data
 }

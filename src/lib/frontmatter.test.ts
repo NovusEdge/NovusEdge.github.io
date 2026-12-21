@@ -12,6 +12,11 @@ describe('parseFrontmatter', () => {
     expect(content.trim()).toBe('# Body')
   })
 
+  it('keeps the quotes of a value that only opens with a quoted phrase', () => {
+    const { data } = parseFrontmatter(`---\ndescription: "Don't optimize early" was advice.\n---\n`)
+    expect(data.description).toBe(`"Don't optimize early" was advice.`)
+  })
+
   it('returns whole input as content when no frontmatter', () => {
     const { data, content } = parseFrontmatter('# just markdown')
     expect(data).toEqual({})
