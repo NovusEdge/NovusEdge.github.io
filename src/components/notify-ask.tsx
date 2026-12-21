@@ -153,10 +153,10 @@ function StoatAsk({ state, ready, turnOn, close, side }: AskProps) {
       role="dialog"
       aria-label={t('notify.menu')}
       {...(prefersReducedMotion() ? FADE : RISE)}
-      className={`fixed bottom-4 z-50 ${side === 'right' ? 'right-24 flex-row-reverse' : 'left-24'} flex items-end gap-2`}
+      className={`fixed bottom-[calc(5.25rem+var(--corner-lift,0px))] z-50 flex flex-col gap-1 sm:bottom-4 sm:flex-row sm:items-end sm:gap-2 ${side === 'right' ? 'right-4 items-end sm:right-24 sm:flex-row-reverse' : 'left-4 items-start sm:left-24'}`}
     >
       <StagePet clip="happy" scale={3} flip={side === 'right'} />
-      <div className="relative mb-16 w-56 border-2 border-charcoal bg-bone p-3 pr-8 font-mono text-xs text-charcoal dark:border-bone dark:bg-charcoal dark:text-bone">
+      <div className="relative w-56 border-2 border-charcoal bg-bone p-3 pr-8 font-mono text-xs text-charcoal dark:border-bone dark:bg-charcoal dark:text-bone sm:mb-16">
         <CloseX onClick={close} className="right-1 top-1" />
         <p role="status" aria-live="polite" className="sr-only">
           {line}
@@ -170,7 +170,7 @@ function StoatAsk({ state, ready, turnOn, close, side }: AskProps) {
             [ {t('notify.stoat.yes')} ]
           </button>
         )}
-        <span className={`absolute bottom-3 h-3 w-3 rotate-45 border-charcoal bg-bone dark:border-bone dark:bg-charcoal ${tail}`} />
+        <span className={`absolute bottom-3 hidden h-3 w-3 rotate-45 border-charcoal sm:block bg-bone dark:border-bone dark:bg-charcoal ${tail}`} />
       </div>
     </motion.div>
   )
