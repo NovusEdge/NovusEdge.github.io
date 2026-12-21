@@ -1,0 +1,2 @@
+CREATE TABLE push_subscribers (id INTEGER PRIMARY KEY, endpoint TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL);
+CREATE TABLE push_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);

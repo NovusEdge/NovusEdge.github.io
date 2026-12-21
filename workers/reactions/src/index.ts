@@ -14,7 +14,11 @@ export interface Env {
   ALLOWED_ORIGIN: string
   // Unset in local dev, where no feed exists; the slug check is skipped.
   FEED_URL?: string
+  // Bearer token for the sender routes, a Worker secret. Unset means they all refuse.
+  NOTIFY_TOKEN?: string
 }
+
+import { isPushEndpoint } from './push-endpoint'
 
 // Grid order. Renaming one is a data migration; src/lib/reactions.ts keeps the same list.
 export const EMOJI = ['clap', 'heart', 'mindblown', 'joy', 'sob', 'sparkles', 'dancer', 'wilted', 'thinking', 'skull', 'moai', 'fire', 'party']
@@ -70,7 +74,7 @@ async function sha256(text: string) {
 
 // Over the limit returns false. Check and count are one statement so two racing adds can't both
 // pass, and a refused add writes no row: the upsert's WHERE fails and RETURNING yields nothing.
-async function countAdd(db: Db, ip: string | null, slug: string, emoji: string) {
+async function countAdd(db: Db, ip: string | null, slug: string, emoji: string, limit = DAILY_ADDS) {
   const day = today()
   await db.prepare('INSERT OR IGNORE INTO salts (day, salt) VALUES (?, ?)').bind(day, crypto.randomUUID()).run()
   const row = await db.prepare('SELECT salt FROM salts WHERE day = ?').bind(day).first<{ salt: string }>()
@@ -80,7 +84,7 @@ async function countAdd(db: Db, ip: string | null, slug: string, emoji: string) 
       `INSERT INTO add_limits (day, ip_hash, slug, emoji, n) VALUES (?, ?, ?, ?, 1)
        ON CONFLICT (day, ip_hash, slug, emoji) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n`,
     )
-    .bind(day, hash, slug, emoji, DAILY_ADDS)
+    .bind(day, hash, slug, emoji, limit)
     .first<{ n: number }>()
   return counted !== null
 }
@@ -102,6 +106,104 @@ function respond(env: Env, origin: string | null, status: number, body?: unknown
   return new Response(JSON.stringify(body), { status, headers })
 }
 
+const PUSH_DAILY_WRITES = 10
+const SUBSCRIBER_PAGE = 1000
+const PRUNE_BATCH = 100
+
+type Post = { slug: string; title: string; description: string }
+type PushState = { announced: string[]; current: Post | null }
+
+async function readJson(request: Request): Promise<unknown> {
+  try {
+    return await request.json()
+  } catch {
+    return null
+  }
+}
+
+// Constant-time, so the token can't be recovered one character at a time.
+function sameSecret(given: string, expected: string) {
+  if (given.length !== expected.length) return false
+  let diff = 0
+  for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i)
+  return diff === 0
+}
+
+function isPost(value: unknown): value is Post {
+  const p = value as Post
+  return !!p && typeof p.slug === 'string' && typeof p.title === 'string' && typeof p.description === 'string'
+}
+
+function isPushState(value: unknown): value is PushState {
+  const s = value as PushState
+  return !!s && Array.isArray(s.announced) && s.announced.every((g) => typeof g === 'string') && (s.current === null || isPost(s.current))
+}
+
+async function readState(db: Db): Promise<PushState | null> {
+  const row = await db.prepare("SELECT value FROM push_state WHERE key = 'state'").first<{ value: string }>()
+  return row ? (JSON.parse(row.value) as PushState) : null
+}
+
+async function handlePush(request: Request, env: Env, route: string, reply: (status: number, body?: unknown) => Response): Promise<Response> {
+  const { method } = request
+
+  if (route === 'current' && method === 'GET') {
+    const current = (await readState(env.DB))?.current
+    return current ? reply(200, current) : reply(404, { error: 'not found' })
+  }
+
+  if (route === 'subscribers' && (method === 'PUT' || method === 'DELETE')) {
+    const origin = request.headers.get('Origin')
+    const allowed = env.ALLOWED_ORIGIN.split(',').map((o) => o.trim())
+    if (!origin || !allowed.includes(origin)) return reply(403, { error: 'forbidden' })
+    const endpoint = ((await readJson(request)) as { endpoint?: unknown } | null)?.endpoint
+    if (!isPushEndpoint(endpoint)) return reply(400, { error: 'bad endpoint' })
+    if (method === 'DELETE') {
+      await env.DB.prepare('DELETE FROM push_subscribers WHERE endpoint = ?').bind(endpoint).run()
+      return reply(204)
+    }
+    if (!(await countAdd(env.DB, request.headers.get('CF-Connecting-IP'), '_push', 'write', PUSH_DAILY_WRITES))) {
+      return reply(429, { error: 'too many requests' })
+    }
+    await env.DB.prepare('INSERT OR IGNORE INTO push_subscribers (endpoint, created_at) VALUES (?, ?)').bind(endpoint, Date.now()).run()
+    return reply(204)
+  }
+
+  const token = request.headers.get('Authorization') ?? ''
+  if (!env.NOTIFY_TOKEN || !sameSecret(token, `Bearer ${env.NOTIFY_TOKEN}`)) return reply(401, { error: 'unauthorized' })
+
+  if (route === 'subscribers' && method === 'GET') {
+    const after = Number(new URL(request.url).searchParams.get('after') ?? 0) || 0
+    const { results } = await env.DB.prepare('SELECT id, endpoint FROM push_subscribers WHERE id > ? ORDER BY id LIMIT ?')
+      .bind(after, SUBSCRIBER_PAGE)
+      .all<{ id: number; endpoint: string }>()
+    return reply(200, { subscribers: results })
+  }
+
+  if (route === 'prune' && method === 'POST') {
+    const list = ((await readJson(request)) as { endpoints?: unknown } | null)?.endpoints
+    if (!Array.isArray(list) || list.length > PRUNE_BATCH || !list.every((e) => typeof e === 'string')) return reply(400, { error: 'bad endpoints' })
+    if (list.length === 0) return reply(200, { deleted: 0 })
+    const before = await env.DB.prepare('SELECT COUNT(*) AS n FROM push_subscribers').first<{ n: number }>()
+    await env.DB.prepare(`DELETE FROM push_subscribers WHERE endpoint IN (${list.map(() => '?').join(', ')})`).bind(...list).run()
+    const after = await env.DB.prepare('SELECT COUNT(*) AS n FROM push_subscribers').first<{ n: number }>()
+    return reply(200, { deleted: before!.n - after!.n })
+  }
+
+  if (route === 'state' && method === 'GET') return reply(200, { state: await readState(env.DB) })
+
+  if (route === 'state' && method === 'PUT') {
+    const state = await readJson(request)
+    if (!isPushState(state)) return reply(400, { error: 'bad state' })
+    await env.DB.prepare("INSERT INTO push_state (key, value) VALUES ('state', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value")
+      .bind(JSON.stringify(state))
+      .run()
+    return reply(204)
+  }
+
+  return reply(404, { error: 'not found' })
+}
+
 async function handle(request: Request, env: Env): Promise<Response> {
   const origin = request.headers.get('Origin')
   const reply = (status: number, body?: unknown) => respond(env, origin, status, body)
@@ -109,12 +211,13 @@ async function handle(request: Request, env: Env): Promise<Response> {
   if (request.method === 'OPTIONS') {
     return respond(env, origin, 204, undefined, {
       'Access-Control-Allow-Methods': 'GET, PUT, DELETE',
-      'Access-Control-Allow-Headers': 'X-Reader',
+      'Access-Control-Allow-Headers': 'X-Reader, Content-Type',
       'Access-Control-Max-Age': '7200',
     })
   }
 
   const parts = new URL(request.url).pathname.split('/').filter(Boolean)
+  if (parts[0] === 'push') return handlePush(request, env, parts.slice(1).join('/'), reply)
   if (parts[0] !== 'reactions') return reply(404, { error: 'not found' })
   const [, slug, emoji] = parts
 
