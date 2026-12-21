@@ -25,6 +25,14 @@ export function shouldAsk(input: { pathname: string; support: PushSupport; permi
   return isPostPath(input.pathname) && input.support === 'ok' && input.permission !== 'denied' && !input.subscribed
 }
 
+// Reads the subscription fresh: the bell panel can change it between posts.
+export async function shouldAskNow(nav: Navigator, win: Window, pathname: string) {
+  const support = pushSupport(nav, win)
+  if (!isPostPath(pathname) || support !== 'ok') return false
+  const sub = await (await nav.serviceWorker.getRegistration('/'))?.pushManager.getSubscription()
+  return shouldAsk({ pathname, support, permission: (win as Window & { Notification: typeof Notification }).Notification.permission, subscribed: !!sub })
+}
+
 export function applicationServerKey() {
   const b64 = VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/')
   return Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (c) => c.charCodeAt(0))
