@@ -235,6 +235,13 @@
   .page-enter { animation: none; }
 }
 
+/* The notification ask shares its corner with the menu's wheel, its panels and the reactions grid,
+   and they open over the same ground. It steps aside while the menu button reports one open, and
+   comes back when that closes. */
+body:has([data-corner-menu][aria-expanded='true']) .notify-ask {
+  visibility: hidden;
+}
+
 /* neon flicker effect */
 @keyframes neon {
   0%, 100% { opacity: 1; filter: drop-shadow(0 0 3px currentColor); }
@@ -1537,9 +1544,10 @@ html:has(.oj-dialog[open]) {
   background-color: var(--op-ground);
   color: var(--op-ink);
 }
-/* The corner menu and its panels read --corner-lift, so they sit above the
-   position strip instead of on it. Matches the strip height, restated in the 720px query. */
-.op-portal {
+/* The corner menu, its panels and the reactions pill read --corner-lift, so they sit above the
+   position strip instead of on it. Keyed on the strip, which the OpenJev page uses without being
+   .op-portal. Matches the strip height, restated in the 720px query. */
+:root:has(.op-progress) {
   --corner-lift: 2.75rem;
 }
 /* Both ends of the page have to be repainted or the grey column reads as a
@@ -1859,6 +1867,16 @@ html:has(.oj-dialog[open]) {
   border: 1px solid var(--op-ink);
   box-shadow: 0 8px 28px rgb(0 0 0 / 10%);
 }
+/* The notification ask stacks above the open panel and covers its entries, so it steps aside. So
+   does the reactions pill, above 720px only: below that the panel sits clear of the corner row. */
+body:has(.op-contents) .notify-ask {
+  visibility: hidden;
+}
+@media (min-width: 721px) {
+  body:has(.op-contents) [data-reactions-pill] {
+    visibility: hidden;
+  }
+}
 .op-contents-head {
   display: flex;
   justify-content: space-between;
@@ -2016,7 +2034,7 @@ html:has(.oj-dialog[open]) {
     padding-block: 0.55rem;
     padding-left: 0.75rem;
   }
-  .op-portal {
+  :root:has(.op-progress) {
     --corner-lift: 2.4rem;
   }
   /* The corner buttons would cover the panel's lower corners at full width,
@@ -3012,8 +3030,9 @@ header.ms-col { max-width: 1400px; text-align: center; }
   border: 1px solid #e9c46a66; font: 500 12px/1 var(--font-mono); letter-spacing: 0.3em; text-transform: uppercase; color: var(--vg-gold); white-space: nowrap; opacity: 0;
 }
 .vg-mode-live .vg-title { opacity: 0; }
+/* Under the header, not in a bottom corner: the desk, the reactions pill and the corner button fill the bottom row. */
 .vg-sound {
-  position: absolute; right: 24px; bottom: 4svh; z-index: 2; padding: 0.45rem 0.9rem; border: 1px solid #e9c46a55; border-radius: 999px;
+  position: absolute; right: 24px; top: 5.25rem; z-index: 2; padding: 0.45rem 0.9rem; border: 1px solid #e9c46a55; border-radius: 999px;
   background: #05070daa; color: var(--vg-bone); font: 500 11px/1 var(--font-mono); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.65; cursor: pointer;
 }
 .vg-sound:hover, .vg-sound[aria-pressed='true'] { opacity: 1; border-color: var(--vg-gold); color: var(--vg-gold); }

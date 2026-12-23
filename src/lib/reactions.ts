@@ -15,7 +15,12 @@ export function topReactions(counts: Counts, k: number) {
     .slice(0, k)
 }
 
-export const totalReactions = (counts: Counts) => Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0)
+// The corner pill always offers k emoji, so a post with no reactions still shows something to tap:
+// the most used first, then grid order for the slots the post has not filled.
+export function pillReactions(counts: Counts, k: number): EmojiName[] {
+  const top = topReactions(counts, k).map((r) => r.emoji)
+  return [...top, ...EMOJI.filter((emoji) => !top.includes(emoji))].slice(0, k)
+}
 
 // Blocked storage (Safari private mode, strict settings, full quota) throws on write, and
 // sometimes only on write while reads return null; a value that failed to persist lives in

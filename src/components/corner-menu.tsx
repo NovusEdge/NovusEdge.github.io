@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Accessibility, Bell, PawPrint, Share2, Sparkles, X, type LucideIcon } from 'lucide-react'
+import { Accessibility, Bell, PawPrint, Plus, Share2, Sparkles, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shareUrl } from '../lib/corner-menu'
@@ -7,11 +7,10 @@ import { prefersReducedMotion } from '../lib/motion'
 import { a11ySide } from '../lib/pet/corners'
 import { usePersona } from '../lib/pet/persona'
 import { openPetPanel } from '../lib/pet/panel-store'
-import { topReactions, totalReactions } from '../lib/reactions'
 import { useReactionsSlug } from '../lib/reactions-slot'
 import { useHydrated } from '../lib/use-hydrated'
 import { AccessibilityControls, useApplyStoredPrefs } from './accessibility-panel'
-import { Emoji, ReactionsGrid, useReactions } from './reactions-grid'
+import { ReactionButtons, ReactionsGrid, useReactions } from './reactions-grid'
 import { NotifyPanel } from './notify-panel'
 import { slab } from './surfaces'
 import { Wheel, type WheelItem } from './corner-menu/wheel'
@@ -38,9 +37,11 @@ export function CornerMenu() {
   const [copied, setCopied] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const allReactions = useRef<HTMLButtonElement>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
   const copiedTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const panelId = useId()
+  const gridId = useId()
 
   useApplyStoredPrefs()
   useEffect(() => () => clearTimeout(copiedTimer.current), [])
@@ -51,12 +52,18 @@ export function CornerMenu() {
     if (!hasReactions) setOpen((o) => (o === 'reactions' ? 'none' : o))
   }, [hasReactions])
 
+  // A pill tap that fails to save has nowhere to say so; the grid carries the failure line.
+  useEffect(() => {
+    if (reactions.failed) setOpen((o) => (o === 'none' ? 'reactions' : o))
+  }, [reactions.failed])
+
   useEffect(() => {
     if (open === 'none') return
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape') return
       setOpen('none')
-      trigger.current?.focus()
+      // The grid opens from the pill's + button, which stays mounted, so focus returns there.
+      ;(open === 'reactions' ? allReactions : trigger).current?.focus()
     }
     const onDown = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpen('none')
@@ -81,7 +88,7 @@ export function CornerMenu() {
   if (!hydrated) return null
 
   // A panel item hands focus to the trigger: the wheel unmounts, and Tab from the trigger enters the panel.
-  const openPanel = (panel: 'reactions' | 'a11y' | 'notify') => {
+  const openPanel = (panel: 'a11y' | 'notify') => {
     setOpen(panel)
     trigger.current?.focus()
   }
@@ -108,27 +115,8 @@ export function CornerMenu() {
   }
 
   const counts = reactions.counts
-  const total = counts ? totalReactions(counts) : 0
-  const topEmoji = (counts && topReactions(counts, 1)[0]?.emoji) || 'heart'
 
   const items: Item[] = [
-    ...(hasReactions
-      ? [{
-          id: 'reactions',
-          label: t('menu.reactions'),
-          icon: (
-            <>
-              <Emoji name={topEmoji} play={0} size={26} />
-              {total > 0 && (
-                <span aria-hidden className="absolute -right-1 -top-1 min-w-4 rounded-full bg-gold px-1 text-center text-[10px] font-semibold leading-4 tabular-nums text-charcoal">
-                  {total}
-                </span>
-              )}
-            </>
-          ),
-          onSelect: () => openPanel('reactions'),
-        }]
-      : []),
     { id: 'a11y', label: t('a11y.settings'), icon: lucide(Accessibility), onSelect: () => openPanel('a11y') },
     {
       id: 'friends',
@@ -181,6 +169,38 @@ export function CornerMenu() {
         if (wheelOpen && next && !e.currentTarget.contains(next)) setOpen('none')
       }}
     >
+      {/* Before the trigger in the DOM, so Tab from the + button reaches the grid through the trigger's close button. */}
+      <AnimatePresence>
+        {hasReactions && counts && !wheelOpen && (
+          <motion.div
+            key="pill"
+            data-reactions-pill
+            role="group"
+            aria-label={t('menu.reactions')}
+            className={`fixed bottom-[calc(1.5rem+var(--corner-lift,0px))] ${left ? 'left-[5.25rem]' : 'right-[5.25rem]'} z-50 flex h-12 items-center gap-1.5 p-0.5 ${slab}`}
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0, transition: reduce ? instant : PANEL_SPRING }}
+            exit={{ opacity: 0, transition: reduce ? instant : { duration: 0.1 } }}
+          >
+            <span aria-hidden className="hidden pl-2.5 pr-1 font-mono text-[11px] uppercase tracking-wider sm:inline">
+              {t('menu.reactions')}
+            </span>
+            <ReactionButtons {...reactions} counts={counts} list={reactions.quick} chip />
+            <button
+              ref={allReactions}
+              type="button"
+              aria-label={t('reactions.group')}
+              aria-expanded={open === 'reactions'}
+              aria-controls={open === 'reactions' ? gridId : undefined}
+              onClick={() => setOpen(open === 'reactions' ? 'none' : 'reactions')}
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md hover:bg-charcoal/5 dark:hover:bg-bone/10"
+            >
+              <Plus className="h-5 w-5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className={`fixed bottom-[calc(1.5rem+var(--corner-lift,0px))] ${left ? 'left-6' : 'right-6'} z-50 h-12 w-12`}>
         <button
           ref={trigger}
@@ -222,6 +242,7 @@ export function CornerMenu() {
         {open === 'reactions' && counts && (
           <motion.div
             key="reactions"
+            id={gridId}
             role="group"
             aria-label={t('reactions.group')}
             className={`${panelClass} w-[min(19rem,calc(100vw-2rem))] p-3 ${slab}`}

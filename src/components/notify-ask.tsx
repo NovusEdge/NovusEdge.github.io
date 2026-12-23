@@ -123,7 +123,7 @@ function WheelBubble({ state, ready, turnOn, close, side }: AskProps) {
       aria-label={t('notify.menu')}
       {...(prefersReducedMotion() ? FADE : SCALE_IN)}
       style={{ transformOrigin: `bottom ${side}` }}
-      className={`fixed bottom-[calc(5.25rem+var(--corner-lift,0px))] z-50 ${side === 'right' ? 'right-6' : 'left-6'} w-64 p-4 pr-9 ${slab}`}
+      className={`notify-ask fixed bottom-[calc(5.25rem+var(--corner-lift,0px))] z-50 ${side === 'right' ? 'right-6' : 'left-6'} w-64 p-4 pr-9 ${slab}`}
     >
       <CloseX onClick={close} />
       <p role="status" aria-live="polite" className="sr-only">
@@ -143,7 +143,10 @@ function WheelBubble({ state, ready, turnOn, close, side }: AskProps) {
   )
 }
 
-// The bubble sits on the screen-centre side of the stoat.
+// The bubble sits on the screen-centre side of the stoat. From sm up the stoat stands on the
+// reactions pill, which takes the bottom row beside the corner button on every post.
+// Only the bubble takes taps: the container's box is larger than what it draws, and its empty part
+// lies over page controls such as the spatial post's Chapters button.
 function StoatAsk({ state, ready, turnOn, close, side }: AskProps) {
   const { t } = useTranslation()
   const tail = side === 'right' ? '-right-2 border-r-2 border-t-2' : '-left-2 border-b-2 border-l-2'
@@ -153,10 +156,10 @@ function StoatAsk({ state, ready, turnOn, close, side }: AskProps) {
       role="dialog"
       aria-label={t('notify.menu')}
       {...(prefersReducedMotion() ? FADE : RISE)}
-      className={`fixed bottom-[calc(5.25rem+var(--corner-lift,0px))] z-50 flex flex-col-reverse gap-1 sm:bottom-4 sm:flex-row sm:items-end sm:gap-2 ${side === 'right' ? 'right-4 items-end sm:right-24 sm:flex-row-reverse' : 'left-4 items-start sm:left-24'}`}
+      className={`notify-ask pointer-events-none fixed bottom-[calc(5.25rem+var(--corner-lift,0px))] z-50 flex flex-col-reverse gap-1 sm:bottom-[calc(4.5rem+var(--corner-lift,0px))] sm:flex-row sm:items-end sm:gap-2 ${side === 'right' ? 'right-4 items-end sm:right-24 sm:flex-row-reverse' : 'left-4 items-start sm:left-24'}`}
     >
       <StagePet clip="happy" scale={3} flip={side === 'right'} />
-      <div className="relative w-56 border-2 border-charcoal bg-bone p-3 pr-8 font-mono text-xs text-charcoal dark:border-bone dark:bg-charcoal dark:text-bone sm:mb-16">
+      <div className="pointer-events-auto relative w-56 border-2 border-charcoal bg-bone p-3 pr-8 font-mono text-xs text-charcoal dark:border-bone dark:bg-charcoal dark:text-bone sm:mb-16">
         <CloseX onClick={close} className="right-1 top-1" />
         <p role="status" aria-live="polite" className="sr-only">
           {line}

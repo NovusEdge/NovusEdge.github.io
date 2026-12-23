@@ -5,10 +5,10 @@ import {
   createWriteQueue,
   loadCounts,
   ownReactions,
+  pillReactions,
   readerId,
   saveOwnReactions,
   topReactions,
-  totalReactions,
   type Counts,
   type EmojiName,
 } from './reactions'
@@ -34,9 +34,19 @@ describe('topReactions', () => {
   it('leaves out zero counts', () => {
     expect(topReactions({ heart: 0, joy: 2 }, 3)).toEqual([{ emoji: 'joy', n: 2 }])
   })
+})
 
-  it('totals every count', () => {
-    expect(totalReactions({ heart: 2, joy: 3 })).toBe(5)
+describe('pillReactions', () => {
+  it('offers the first emoji in grid order on a post with no reactions', () => {
+    expect(pillReactions({}, 3)).toEqual(['clap', 'heart', 'mindblown'])
+  })
+
+  it('puts the most used first and fills the rest from grid order without repeats', () => {
+    expect(pillReactions({ skull: 2, heart: 1 }, 3)).toEqual(['skull', 'heart', 'clap'])
+  })
+
+  it('keeps only the most used when the post has more than fit', () => {
+    expect(pillReactions({ party: 3, heart: 3, fire: 5, clap: 1 }, 3)).toEqual(['fire', 'heart', 'party'])
   })
 })
 

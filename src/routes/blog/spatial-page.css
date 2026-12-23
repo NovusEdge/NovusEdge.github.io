@@ -184,6 +184,10 @@
 .spp-pill:focus-visible { outline: 2px solid var(--spp-gold); outline-offset: 3px; }
 
 .spp-top { position: fixed; bottom: 1.5rem; left: 50%; z-index: 40; translate: -50% 0; box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.25s, visibility 0s; }
+/* The reactions pill runs left from the corner button along the bottom row and reaches the centre below 1024px, so there this sits above that row. */
+@media (max-width: 1023px) {
+  .spp-top { bottom: 5.25rem; }
+}
 /* visibility, not only opacity: a hidden pill must also leave the tab order. Its switch waits for the fade out. */
 .spp-top[data-off] { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
 /* A reader the mood model reads as lost: the same pill, in gold, so the way back stands out. */
