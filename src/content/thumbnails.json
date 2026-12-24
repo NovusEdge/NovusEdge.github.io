@@ -23,7 +23,7 @@
   "on-vibe-researching": { "hero": "/assets/blog/on-vibe-researching-still.webp" },
   "one-in-fifty": { "hero": "/assets/blog/one-in-fifty-thumb.webp" },
   "plan-a-ai": { "hero": "/assets/blog/plan-a-thumb.jpeg" },
-  "porting-shadertoy-to-godot-with-an-8b-model": { "hero": "/assets/blog/postluminal-thumb.webp", "list": "/assets/portfolio/postluminal/r-paper-swirl.tile.mp4" },
+  "porting-shadertoy-to-godot-with-an-8b-model": { "hero": "/assets/blog/postluminal-thumb.webp" },
   "post-labour-post-learning": { "hero": "/assets/blog/scribble-figure.jpeg" },
   "red-writeup": { "hero": "/assets/img/writeup_assets/red/port-80.png" },
   "rsi-emergence-and-the-pope": { "hero": "/assets/pandora.jpeg" },
