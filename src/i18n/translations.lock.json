@@ -272,6 +272,7 @@
   "portfolio.kind.agentInfra": "e190569540721bdd7161e63c7c066980ee7202474d70649eee91e9aaa364d407",
   "portfolio.kind.claudeCodeTools": "55496e7c6b82ce799d162fa4c798835f46a4e7896998cb2a4b32f168c59a5cee",
   "portfolio.kind.contrib": "fc1e87ada6cfa1335e3062451e7ac9d13f17482c4660989eeee7d5ec75a620d6",
+  "portfolio.kind.models": "8edcc26c0f6c7256a71a8ede6b954ad9ec8dabf88f127c5e9d34f13cadefe11a",
   "portfolio.kind.offsec": "0f6d3bc5609a80cca9cb2bef5f65708380ce58a43629ae8afa9f5b9682a8f186",
   "portfolio.kind.offsecNote": "e5eb8c8c367ecc73d7bc6eb4c98dfc153d5d42ca0a435374a23499e3e59f6d6a",
   "portfolio.kind.systems": "f338f4c08c4eb9a62331c60091e0f301da3a8fe4b1466c2ee8b8461c82d6e0dc",
@@ -427,5 +428,11 @@
   "stack.unitsCount": "f186ffd4331876ce1ad34213588a981425aa2ccdad9b49a6b096fb6fd6db4c37",
   "stack.viewEditorial": "405b1a1fadc27ffb5aa6bb8ecd7309c6c077afb939b96013af5e95810d131083",
   "stack.viewGraph": "eef93e1d14482804277fca0172464032d1a4fdbcc338524059fa1e861454ad4d",
-  "toc.onThisPage": "b5658fc8edda24f9c94eabac9e536e0a18e3055a8ca255f9d1b8f256ea02a6cc"
+  "toc.onThisPage": "b5658fc8edda24f9c94eabac9e536e0a18e3055a8ca255f9d1b8f256ea02a6cc",
+  "wins.heading": "fa28ee531f2574843fe34f8b9ab0ecd1e7161e7ef0baed18525e7d03260d7d60",
+  "wins.howBuilt": "680df4b483e27e275d1dba0c005cbae2a8f78b24d03b0d5c0ea4b088f31508ca",
+  "wins.news": "19fba0e995b9794fc2c26217bf3b725c2f0d9eeda16719fe75e3ba23ca73bfc4",
+  "wins.project": "244210e48437b6556980a70249a99369934a352429034cef9d7bd253b3bf2c01",
+  "wins.readHow": "cdb47ce4fd879a3b4f636044eeb8879ebe1198c38d19d0d4c08e671646c6ef69",
+  "wins.toastTitle": "b6bd23af6e99162ac35d83fb857a01dba6f2bf9dd43a66fe263278b333c23f5c"
 }
