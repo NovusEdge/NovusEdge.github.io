@@ -25,6 +25,7 @@ import { CHAT_POWER_FIGURES } from '../../components/chat-power-calc'
 import { ChatPowerDots, ChatPowerRail } from '../../components/chat-power-rail'
 import { PortalPage } from './portal-page'
 import { OpenJevPage } from './openjev-page'
+import { POSTLUMINAL_SLUG, PostluminalPage } from './postluminal-page'
 import { MeaningPage } from './meaning-page'
 import { HelloWorldPage } from './hello-world-page'
 import { TextTonePage } from './text-tone-page'
@@ -122,6 +123,9 @@ function PostBody() {
   // The OpenJev release sits on Plan A's paper with a leaderboard that gets
   // revised as the post corrects its own first number.
   if (post.slug === OPENJEV_SLUG) return <OpenJevPage post={post} image={image} />
+
+  // The Postluminal post shares the black spec-sheet look of its project page.
+  if (post.slug === POSTLUMINAL_SLUG) return <PostluminalPage post={post} image={image} />
 
   // The Finland piece is about infrastructure nobody looks at, so it gets the
   // functionalist treatment rather than the shared prose shell.

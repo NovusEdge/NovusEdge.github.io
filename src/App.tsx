@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
+import { playRouteChange, startSound } from './lib/sound'
 import { Routes, Route, useLocation } from 'react-router'
 import { I18nextProvider } from 'react-i18next'
 import { Header } from './components/header'
@@ -85,6 +86,7 @@ const routeLoading = (
 )
 
 const NotifyAsk = lazy(() => import('./components/notify-ask'))
+const WinToast = lazy(() => import('./components/win-toast'))
 const FriendsLayer = lazy(() => import('./components/pet/friends-layer').then((m) => ({ default: m.FriendsLayer })))
 
 function LocaleTree({ locale }: { locale: Locale }) {
@@ -101,6 +103,17 @@ function LocaleTree({ locale }: { locale: Locale }) {
   // React as the effect cleanup, and StrictMode's teardown throws "destroy is not a function".
   useEffect(() => {
     window.scrollTo(0, 0)
+  }, [pathname])
+
+  useEffect(() => startSound(), [])
+
+  const firstPath = useRef(true)
+  useEffect(() => {
+    if (firstPath.current) {
+      firstPath.current = false
+      return
+    }
+    playRouteChange()
   }, [pathname])
 
   useEffect(() => {
@@ -168,6 +181,9 @@ function LocaleTree({ locale }: { locale: Locale }) {
         <CornerMenu />
         <Suspense fallback={null}>
           <NotifyAsk />
+        </Suspense>
+        <Suspense fallback={null}>
+          <WinToast />
         </Suspense>
         <Suspense fallback={null}>
           <FriendsLayer />

@@ -1,5 +1,9 @@
 # blips - short-form updates
 
+- date: 2026-12-22
+  text: "taught an 8B model to port shadertoy shaders to godot 4 and it placed in three tracks of the halo competition: 2nd best use of modal, 2nd best use of nebius, 3rd mistral post-training"
+  tags: [hackathon, ml, postluminal]
+
 - date: 2026-12-03
   text: "getting back together?! (NS27 - Arctic Express Hackathon)"
   media: arctic-express-reunion.jpg

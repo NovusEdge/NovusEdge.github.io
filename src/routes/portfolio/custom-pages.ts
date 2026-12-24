@@ -9,6 +9,7 @@ import Docket from './detail-docket'
 import Flocc from './detail-flocc'
 import Folo from './detail-folo'
 import Sundial from './detail-sundial'
+import Postluminal from './detail-postluminal'
 
 // Per-project fully-custom detail pages. A slug present here overrides the
 // shared Dossier layout; absent slugs keep the dossier.
@@ -17,6 +18,7 @@ export const CUSTOM_PAGES: Record<string, ComponentType<LayoutProps>> = {
   flocc: Flocc,
   folo: Folo,
   sundial: Sundial,
+  postluminal: Postluminal,
   stoat: Stoat,
   ocloak: Ocloak,
   engrammic: Engrammic,

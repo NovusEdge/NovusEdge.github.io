@@ -6,6 +6,9 @@ import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
 import { Redacted } from './redacted'
 import { ShaderCanvas } from './shader-canvas'
+import { ShaderWipe } from './shader-wipe'
+import { PostluminalResults } from './postluminal-results'
+import { PostluminalFigure } from './postluminal-figures'
 import { CodeCompare } from './code-compare'
 import { HueDiagram } from './hue-diagram'
 import { GraphTable } from './graph-table'
@@ -124,6 +127,16 @@ const components: Components = {
 
     if (lang === 'glsl-live') {
       return <ShaderCanvas fragmentShader={nodeText(code)} />
+    }
+    if (lang === 'shader-wipe') {
+      const ids = nodeText(code).split('\n').map((line) => line.trim()).filter(Boolean)
+      return <ShaderWipe ids={ids.length ? ids : undefined} />
+    }
+    if (lang === 'postluminal-results') {
+      return <PostluminalResults />
+    }
+    if (lang === 'postluminal-figure') {
+      return <PostluminalFigure name={nodeText(code).trim()} />
     }
     if (lang === 'hue-diagram') {
       return <HueDiagram />

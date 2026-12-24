@@ -33,6 +33,31 @@
   --font-mono: 'JetBrains Mono', monospace;
 }
 
+/* The vendored dither-kit charts are written against shadcn's token names. */
+@theme inline {
+  --color-foreground: var(--dk-foreground);
+  --color-muted-foreground: var(--dk-muted-foreground);
+  --color-border: var(--dk-border);
+  --color-popover: var(--dk-popover);
+  --color-popover-foreground: var(--dk-foreground);
+}
+
+:root {
+  --dk-foreground: var(--color-charcoal);
+  --dk-muted-foreground: color-mix(in srgb, var(--color-charcoal) 60%, transparent);
+  --dk-border: color-mix(in srgb, var(--color-charcoal) 15%, transparent);
+  --dk-popover: var(--color-bone);
+  --card: var(--color-bone);
+}
+
+.dark {
+  --dk-foreground: var(--color-bone);
+  --dk-muted-foreground: color-mix(in srgb, var(--color-bone) 60%, transparent);
+  --dk-border: color-mix(in srgb, var(--color-bone) 15%, transparent);
+  --dk-popover: var(--color-charcoal-tint);
+  --card: var(--color-charcoal);
+}
+
 /* Hanzi falls back per family rather than per rule, because every font utility reads these
    tokens through var(). Zen Kaku Gothic New already covers ja in --font-display. */
 :lang(zh-Hans) {
@@ -59,6 +84,12 @@
    so the bespoke world extends past the page rather than seaming into it. */
 .pal-space .site-footer {
   background-color: #05060a;
+}
+/* The Postluminal project page and post sit on pure black, footer included. */
+.pl-sheet,
+.pl-sheet body,
+.pl-sheet .site-footer {
+  background-color: #000;
 }
 /* Veil is a dark page on a bone document. color-scheme drives the scrollbars,
    the page's own and the ones inside each diagram's scroll area, which are

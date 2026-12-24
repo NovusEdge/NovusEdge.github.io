@@ -7,7 +7,7 @@ export type Project = {
   stars?: number
   group: 'now' | 'shipped' | 'ice' | 'chaos' | 'oss'
   phase: 'building' | 'shipped' | 'on-ice' | 'chaos-era' | 'contributor'
-  kind: 'agent infra' | 'claude code tools' | 'systems' | 'offsec' | 'contrib' | 'toys'
+  kind: 'agent infra' | 'claude code tools' | 'systems' | 'offsec' | 'contrib' | 'toys' | 'models'
   featured?: boolean
   description: string
   tech: string[]
@@ -264,6 +264,27 @@ export const projects: Project[] = [
       { label: 'site', href: 'https://glowup.khimani.dev/' },
     ],
     body: "glowup draws around Claude Code's transcript and prompt without moving them. The pane has tabs for the files Claude changed, their diffs, running subagents, and the task list with a context bar that marks where auto-compact will run and which sources you could trim. When the pane is closed, a one-line band above the prompt carries the same summary. Packs and themes are JSON files that can extend each other and be shared by URL.",
+  },
+  {
+    slug: 'postluminal',
+    title: 'Postluminal',
+    jp: '光',
+    year: '2026',
+    lang: 'Python',
+    group: 'shipped',
+    phase: 'shipped',
+    kind: 'models',
+    featured: true,
+    description:
+      'An 8B model that ports Shadertoy shaders to Godot 4, graded by rendering each port next to the original and comparing pixels. Placed in three tracks of the White Circle Halo Competition.',
+    tech: ['Ministral 3 8B', 'LoRA SFT', 'Halo', 'Godot 4', 'GLSL', 'Modal', 'vLLM'],
+    links: [
+      { label: 'writeup', href: 'https://huggingface.co/spaces/NovusEdge/postluminal' },
+      { label: 'model', href: 'https://huggingface.co/NovusEdge/postluminal-ministral-3-8b' },
+      { label: 'github', href: 'https://github.com/NovusEdge/halo/tree/0146f437d7a0e27e50ccf449bd2778c8ae1f62ac' },
+      { label: 'results', href: 'https://whitecircle.com/halo/competition/submissions?q=shader' },
+    ],
+    body: 'A harness and a post-trained Ministral 3 8B that port single-pass Shadertoy GLSL fragment shaders to Godot 4 `canvas_item` shaders. Every port is rendered beside the original on Mesa llvmpipe and passes only if the pixels match; compiler and render errors go back to the model for up to two retries.\n\nThe training data comes from a shader generator, a teacher model and the renderer\u2019s own verdicts: 5,610 rows, LoRA SFT with Halo, merged into the base.\n\n| Items | Base | Postluminal |\n|---|---|---|\n| 21 real shaders within the output budget | 9.5% | 81.0% |\n| All 27 real shaders | 11.1% | 66.7% |\n| 525 items from a writer it never trained on | 59.6% | 95.8% |\n| 1,800 fresh generator items | 27.3% | 99.9% |\n\nFirst attempts at temperature 0. The real shaders are the number to trust: the fresh items come from the same generator as the training rows, and a rule-based converter alone passes 62% of them.\n\n**Halo Competition 2026:** 2nd in Best use of Modal, 2nd in Best use of Nebius, 3rd in Mistral post-training. $7,000 cash and $6,250 in credits.\n\nLimits: single-pass fragment shaders only. No buffers, textures, sound or cubemaps.',
   },
   {
     slug: 'curt',

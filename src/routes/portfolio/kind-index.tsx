@@ -29,6 +29,7 @@ const KIND_INFO: Record<Kind, { place: number; label: string }> = {
   offsec: { place: 4, label: 'portfolio.kind.offsec' },
   contrib: { place: 5, label: 'portfolio.kind.contrib' },
   toys: { place: 6, label: 'portfolio.kind.toys' },
+  models: { place: 7, label: 'portfolio.kind.models' },
 }
 const KINDS = (Object.keys(KIND_INFO) as Kind[])
   .sort((a, b) => KIND_INFO[a].place - KIND_INFO[b].place)

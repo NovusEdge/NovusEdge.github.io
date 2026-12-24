@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { themes } from 'cuelume'
+import { setSound, setSoundTheme, soundEnabled, soundTheme } from '../lib/sound'
 
 type Prefs = {
   fontSize: 'default' | 'large' | 'xlarge'
@@ -55,6 +57,8 @@ export function useApplyStoredPrefs() {
 export function AccessibilityControls() {
   const { t } = useTranslation()
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs)
+  const [soundOn, setSoundOn] = useState(soundEnabled)
+  const [theme, setTheme] = useState(soundTheme)
 
   const update = <K extends keyof Prefs>(key: K, value: Prefs[K]) => {
     const next = { ...prefs, [key]: value }
@@ -145,6 +149,48 @@ export function AccessibilityControls() {
                 }`}
               >
                 {v === 'default' ? t('a11y.default') : t('a11y.reduced')}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium text-charcoal/70 dark:text-bone/70">sound</legend>
+          <div className="flex gap-2">
+            {([true, false] as const).map((on) => (
+              <button
+                key={String(on)}
+                data-cuelume-toggle
+                onClick={() => {
+                  setSound(on)
+                  setSoundOn(on)
+                }}
+                className={`flex-1 rounded border px-2 py-1.5 text-xs transition-colors ${
+                  soundOn === on
+                    ? 'border-gold bg-gold/20 text-charcoal dark:text-bone'
+                    : 'border-charcoal/20 hover:border-gold/50 dark:border-bone/20'
+                }`}
+              >
+                {on ? 'on' : 'off'}
+              </button>
+            ))}
+          </div>
+          <div className="mt-2 flex gap-2">
+            {themes.map((name) => (
+              <button
+                key={name}
+                data-cuelume-select
+                onClick={() => {
+                  setSoundTheme(name)
+                  setTheme(name)
+                }}
+                className={`flex-1 rounded border px-2 py-1.5 text-xs transition-colors ${
+                  theme === name
+                    ? 'border-gold bg-gold/20 text-charcoal dark:text-bone'
+                    : 'border-charcoal/20 hover:border-gold/50 dark:border-bone/20'
+                }`}
+              >
+                {name}
               </button>
             ))}
           </div>

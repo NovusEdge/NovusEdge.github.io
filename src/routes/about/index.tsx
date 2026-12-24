@@ -11,6 +11,7 @@ import { useLocalePath } from '../../i18n/use-locale-path'
 import { StagePet } from '../../components/pet/stage-pet'
 import { BlipsSign, FloatingPill } from '../../components/inline-blips'
 import { LangMark } from '../../components/project-header'
+import { WinsStrip } from '../../components/wins-strip'
 import gsap from 'gsap'
 import { prefersReducedMotion } from '../../lib/motion'
 
@@ -309,6 +310,8 @@ export default function AboutPage() {
             </span>
           ))}
         </div>
+
+        <WinsStrip />
 
         {/* 02 - Principles */}
         <div className="mt-12">
