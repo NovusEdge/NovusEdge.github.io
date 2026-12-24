@@ -2,12 +2,9 @@
 title: Porting Shadertoy to Godot with an 8B Model
 date: 2026-12-24
 tags: [ml, fine-tuning, shaders, godot, open-weights, hackathon]
-draft: true
 description: A walkthrough of fine-tuning Ministral 3 8B to port Shadertoy shaders to Godot 4, with a renderer as the grader. The data pipeline, the training runs, and what did not ship.
 pixel: thinking
 ---
-
-<!-- DRAFT. Every number, command and code block comes from the Postluminal repo. "yours:" comments mark where your own reasoning goes. -->
 
 Postluminal is a LoRA fine-tune of Ministral 3 8B. You give it a single-pass Shadertoy shader and it writes the Godot 4 `canvas_item` shader that draws the same picture. I built it for the [White Circle Halo Competition](https://whitecircle.com/halo/competition), where it placed 2nd in Best use of Modal, 2nd in Best use of Nebius and 3rd in Mistral post-training.
 
@@ -19,8 +16,6 @@ r-rk-loading-circle
 ```
 
 I wanted shaders to be easier to make, with a small model that can almost one-shot one. This post walks through how I got there, in the order I did it.
-
-<!-- yours: you said "with some image or given image". The shipped model takes Shadertoy code, not an image, and the text-to-shader run did not ship. Say here whether image-to-shader was the original goal or is the next step. -->
 
 ## 0x01 What a port has to change
 
@@ -137,8 +132,6 @@ I ran three small models on 100 generated shaders with the same prompt and no tr
 
 I had decided beforehand to pick the lowest scorer between 10% and 70%, since that leaves the most room to improve. gpt-oss-20b was above that range. Ministral and Qwen were tied, and I went with Ministral because more of its ports compiled and it did better with retries.
 
-<!-- yours: the track choice, in your words. -->
-
 ## 0x04 Make the training data
 
 There is no dataset of Shadertoy and Godot pairs, so I made one. A generator writes Shadertoy shaders, a converter and a teacher model port them, and the grader from the last step throws out every port that does not match.
@@ -213,8 +206,6 @@ SFT-0 passed exactly the items the converter passes. On the 220 the converter fa
 
 For the next run I kept every teacher port and added converter ports only until the hard pairs made up 60% of the port rows. Later I ran an ablation that swapped the hard pairs back out, and it scored 0.0% on converter failures again.
 
-<!-- yours: this is the main finding. Say what you make of it. -->
-
 ### Three more runs
 
 ```postluminal-figure
@@ -247,8 +238,6 @@ The pilot missed both gates I had set, so I did not run it. I reused the shader 
 I also wanted to show the model its own rendered frames when it retried. By then the shipped model had only 5 render mismatches across three eval sets, which is too few to measure anything on. Its other failures were compile errors, and an image would not help with those.
 
 The last one was SFT-D, a run that added 3,140 rows for writing shaders from a text brief, editing them, and 3D materials. It tied SFT-C on porting. To ship it I needed a judge that could tell whether a shader matched its brief, and the best one I tried accepted only 58% of frames shown next to their own brief, when I had set the bar at 90%. I had written the briefs from the shader code, and a lot of them did not describe what the shader draws.
-
-<!-- yours: which of these stung most, and what you'd do differently. -->
 
 ## 0x07 Results
 
@@ -312,5 +301,3 @@ ollama create postluminal -f Modelfile
 I also made a Godot editor addon. You paste a Shadertoy shader, it ports it through a local Ollama, and it retries when Godot reports a compile error. It cannot compare pixels, so it only checks that the port compiles.
 
 Modal carried the training, serving and scoring, about 138 USD metered by December 8. The teacher and writer models on Nebius came to about 90 USD at list prices. All of it was grant credit.
-
-<!-- yours: confirm the addon and GGUF links you want public. -->
