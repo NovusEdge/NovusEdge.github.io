@@ -5,6 +5,8 @@ import rehypeHighlight from 'rehype-highlight'
 import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
 import { ChevronRight } from 'lucide-react'
+import { common } from 'lowlight'
+import glsl from 'highlight.js/lib/languages/glsl'
 import { Redacted } from './redacted'
 import { ShaderCanvas } from './shader-canvas'
 import { ShaderWipe } from './shader-wipe'
@@ -55,10 +57,23 @@ const STATUS_TONE = {
   warn: 'border-red-700/40 bg-red-700/10 text-red-800 dark:border-red-400/40 dark:text-red-300',
 } as const
 
+// rehype-highlight's default set has no shader language.
+const HIGHLIGHTED = { ...common, glsl }
+
 const components: Components = {
   h2({ children, ...props }) {
     const text = String(children)
     const id = slugify(text)
+    // A writeup-style step number ("0x03 Pick a model") is set apart from the title; styled per page (.step-no).
+    const step = typeof children === 'string' ? /^(0x[0-9a-f]{2})\s+(.+)$/i.exec(children) : null
+    if (step) {
+      return (
+        <h2 id={id} {...props}>
+          <span className="step-no">{step[1]}</span>
+          {step[2]}
+        </h2>
+      )
+    }
     return <h2 id={id} {...props}>{children}</h2>
   },
   h3({ children, ...props }) {
@@ -225,7 +240,7 @@ const components: Components = {
 export function Markdown({ children }: { children: string }) {
   return (
     <div className="prose prose-neutral max-w-none dark:prose-invert prose-headings:font-display prose-a:text-paper-deep prose-a:no-underline hover:prose-a:underline dark:prose-a:text-paper prose-code:font-mono prose-code:before:content-none prose-code:after:content-none prose-code:font-normal prose-img:rounded-sm">
-      <ReactMarkdown skipHtml remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeHighlight, rehypeKatex]} components={components}>
+      <ReactMarkdown skipHtml remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeHighlight, { languages: HIGHLIGHTED }], rehypeKatex]} components={components}>
         {children}
       </ReactMarkdown>
     </div>

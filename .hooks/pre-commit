@@ -1,4 +1,5 @@
 #!/bin/sh
-# tsc catches type errors, test catches catalog gaps, i18n:check catches lock staleness.
-# Each fails on a different mismatch, so all three run.
-pnpm tsc --noEmit && pnpm test && pnpm i18n:check
+# tsc catches type errors, the i18n tests catch catalog gaps, i18n:check catches lock staleness.
+# Each fails on a different mismatch, so all three run. The full suite runs in CI (deploy.yml):
+# its prerender tests take minutes and time out on a loaded machine.
+pnpm tsc --noEmit && pnpm exec vitest run src/i18n && pnpm i18n:check

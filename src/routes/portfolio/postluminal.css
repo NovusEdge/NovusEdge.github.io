@@ -153,6 +153,12 @@
 .pl-article p { margin: 0 0 22px; }
 .pl-article :is(h2, h3) { margin: 64px 0 16px; font-size: 28px; line-height: 1.14; letter-spacing: -0.02em; color: var(--pl-ink); }
 .pl-article h3 { font-size: 20px; margin-top: 36px; }
+.pl .step-no { margin-right: 12px; font-family: var(--pl-mono); font-size: 0.5em; letter-spacing: 0.04em; color: var(--pl-muted); vertical-align: 0.28em; }
+.pl .hljs-keyword, .pl .hljs-type { color: #fff; }
+.pl .hljs-built_in, .pl .hljs-title { color: rgb(212 160 60); }
+.pl .hljs-number, .pl .hljs-literal { color: #9fb7d4; }
+.pl .hljs-comment, .pl .hljs-meta { color: var(--pl-muted); }
+.pl-body pre code { color: #c4c5ca; }
 .pl-article :is(ul, ol) { margin: 0 0 18px; padding-left: 22px; }
 .pl-article strong { color: var(--pl-ink); font-weight: 500; }
 
