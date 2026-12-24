@@ -4,6 +4,7 @@ import remarkMath from 'remark-math'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
+import { ChevronRight } from 'lucide-react'
 import { Redacted } from './redacted'
 import { ShaderCanvas } from './shader-canvas'
 import { ShaderWipe } from './shader-wipe'
@@ -168,6 +169,29 @@ const components: Components = {
         <Spoiler label={label}>
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
         </Spoiler>
+      )
+    }
+    // ```glsl fold: closed on load, for a long listing in the middle of an argument. Its first
+    // comment line names it in the summary. Styled per page (.code-fold).
+    const meta = (code as { data?: { meta?: string } } | undefined)?.data?.meta ?? ''
+    if (/\bfold\b/.test(meta)) {
+      const text = nodeText(code).trimEnd()
+      return (
+        <details className="code-fold">
+          <summary>
+            <span className="code-fold-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>{/^(?:#|\/\/)\s*(.+)/.exec(text)?.[1] ?? 'Code'}</span>
+            <span className="code-fold-meta">
+              {lang} · {text.split('\n').length} lines
+            </span>
+            <ChevronRight aria-hidden="true" className="code-fold-chev" />
+          </summary>
+          <pre>{children}</pre>
+        </details>
       )
     }
     return <pre>{children}</pre>

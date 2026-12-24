@@ -56,6 +56,9 @@
 .pl-body a { color: var(--pl-ink); text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.3); text-underline-offset: 4px; }
 .pl-body a:hover { text-decoration-color: #fff; }
 .pl-body code { font-family: var(--pl-mono); font-size: 0.86em; padding: 1px 6px; border-radius: 3px; background: var(--pl-card); border: 1px solid var(--pl-rule); color: var(--pl-ink); }
+.pl-body pre { margin: 24px 0; padding: 16px 18px; overflow-x: auto; border: 1px solid var(--pl-rule); border-radius: 12px; background: #0a0a0b; font-size: 13.5px; line-height: 1.7; }
+/* A block's code is not an inline chip: without this each line gets the chip's box. */
+.pl-body pre code { padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; }
 .pl-body table { width: 100%; border-collapse: collapse; font-size: 17px; margin: 8px 0 24px; color: var(--pl-ink); }
 .pl-body th { text-align: left; font-family: var(--pl-mono); font-size: 12px; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; color: var(--pl-muted); }
 .pl-body :is(th, td) { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--pl-rule); }
@@ -78,6 +81,18 @@
 .pl-fig text { font-family: var(--pl-mono); font-size: 12px; fill: var(--pl-soft); }
 .pl-fig text.hi { fill: #fff; font-size: 13px; }
 .pl-fig text.big { fill: #fff; font-size: 26px; }
+.pl .code-fold { margin: 28px 0; overflow: hidden; border: 1px solid var(--pl-rule); border-radius: 12px; background: #0a0a0b; }
+.pl .code-fold summary { display: flex; align-items: center; gap: 12px; padding: 11px 16px; cursor: pointer; list-style: none; font-family: var(--pl-mono); font-size: 13px; color: var(--pl-ink); }
+.pl .code-fold summary::-webkit-details-marker { display: none; }
+.pl .code-fold summary:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.pl .code-fold-dots { display: flex; flex: none; gap: 6px; }
+.pl .code-fold-dots i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+.pl .code-fold-dots i:nth-child(2) { background: #febc2e; }
+.pl .code-fold-dots i:nth-child(3) { background: #28c840; }
+.pl .code-fold-meta { margin-left: auto; color: var(--pl-muted); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.pl .code-fold-chev { width: 16px; height: 16px; flex: none; color: var(--pl-muted); transition: rotate 0.2s; }
+.pl .code-fold[open] .code-fold-chev { rotate: 90deg; }
+.pl .code-fold pre { margin: 0; border: 0; border-top: 1px solid var(--pl-rule); border-radius: 0; background: none; }
 .pl-grade-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .pl-grade-tiles canvas { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--pl-rule); background: #000; }
 .pl-grade-tiles span { display: block; margin-top: 8px; font-family: var(--pl-mono); font-size: 12px; color: var(--pl-soft); }
