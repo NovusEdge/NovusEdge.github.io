@@ -112,10 +112,6 @@
       "title": "Shader-seikkailut: Osa 1",
       "description": "Aloitetaan uusi sarja shaderien opettelusta ihan nollasta. Fragmentteja, verteksejä ja paljon hämmentynyttä matikan tuijottelua."
     },
-    "shader-journeys-part-2": {
-      "title": "Shader-matkat: Osa 2",
-      "description": "TODO"
-    },
     "spatial-comprehension-in-llms": {
       "title": "Kaikki liittyy kaikkeen",
       "description": "Avaruudellinen hahmotuskyky LLM-malleissa ja se, mitä agentti tarvitsee muokatakseen pelikenttää rikkomatta samalla kaikkea muuta."
@@ -277,10 +273,6 @@
     "shader-journeys-part-1": {
       "title": "Shader Journeys: Teil 1",
       "description": "Ich starte eine neue Reihe darüber, Shader von Grund auf zu lernen. Fragmente, Vertices und jede Menge verwirrtes Starren auf Mathe."
-    },
-    "shader-journeys-part-2": {
-      "title": "Shader Journeys: Teil 2",
-      "description": "TODO"
     },
     "spatial-comprehension-in-llms": {
       "title": "Hängt alles zusammen",
@@ -444,10 +436,6 @@
       "title": "シェーダーの旅：Part 1",
       "description": "シェーダーをゼロから学ぶ新シリーズをスタート。フラグメント、頂点、そして数式を前に呆然と立ち尽くす日々。"
     },
-    "shader-journeys-part-2": {
-      "title": "Shader Journeys: Part 2",
-      "description": "TODO"
-    },
     "spatial-comprehension-in-llms": {
       "title": "全部繋がっている",
       "description": "LLMにおける空間理解、そして他の部分を壊さずにゲームレベルを編集するためにエージェントが必要とするもの。"
@@ -610,10 +598,6 @@
       "title": "Shaderresor: Del 1",
       "description": "Startar en ny serie om att lära sig shaders från grunden. Fragment, vertices och en hel del förvirrat stirrande på matte."
     },
-    "shader-journeys-part-2": {
-      "title": "Shaderresor: Del 2",
-      "description": "TODO"
-    },
     "spatial-comprehension-in-llms": {
       "title": "Allt hänger ihop",
       "description": "Rumsförståelse hos LLM:er, och vad en agent behöver för att redigera en spelbana utan att paja resten av den."
@@ -775,10 +759,6 @@
     "shader-journeys-part-1": {
       "title": "Shader 之旅：第 1 篇",
       "description": "开启一个从零开始学 Shader 的全新系列。片元、顶点，以及对着一堆数学公式发懵。"
-    },
-    "shader-journeys-part-2": {
-      "title": "Shader 之旅：第 2 部分",
-      "description": "待办"
     },
     "spatial-comprehension-in-llms": {
       "title": "这一切都是相通的",
