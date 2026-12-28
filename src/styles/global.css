@@ -272,6 +272,13 @@
 body:has([data-corner-menu][aria-expanded='true']) .notify-ask {
   visibility: hidden;
 }
+/* Below md the shared post shell asks in its own flow, after the text (NotifyInFlow), and the
+   floating one would sit over the end of the post. 48rem is Tailwind's md. */
+@media (width < 48rem) {
+  body:has([data-notify-inflow]) .notify-ask {
+    display: none;
+  }
+}
 
 /* neon flicker effect */
 @keyframes neon {

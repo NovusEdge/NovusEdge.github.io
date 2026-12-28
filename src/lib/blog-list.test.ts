@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { filterPosts, groupByYear, fuzzyMatch } from './blog-list'
+import { filterPosts, groupByYear, fuzzyMatch, previousPost } from './blog-list'
 import type { Post } from './posts'
 
 const p = (slug: string, date: string, title = slug, tags: string[] = [], description = ''): Post => ({
@@ -48,5 +48,27 @@ describe('groupByYear', () => {
     const g = groupByYear([p('b', '2024-01-01'), p('a', '2023-06-01')])
     expect(g.map((x) => x.year)).toEqual(['2024', '2023'])
     expect(g[1].posts[0].slug).toBe('a')
+  })
+})
+
+describe('previousPost', () => {
+  const unordered = [p('middle', '2024-03-01'), p('newest', '2025-01-01'), p('oldest', '2023-06-01')]
+  it('picks the next older post by date, whatever order the list is in', () => {
+    expect(previousPost(unordered, 'newest')?.slug).toBe('middle')
+    expect(previousPost(unordered, 'middle')?.slug).toBe('oldest')
+  })
+  it('gives the oldest post and a lone post nothing', () => {
+    expect(previousPost(unordered, 'oldest')).toBeUndefined()
+    expect(previousPost([p('only', '2024-01-01')], 'only')).toBeUndefined()
+  })
+  it('chains two posts of the same day so neither is skipped', () => {
+    const sameDay = [p('b', '2024-01-01'), p('a', '2024-01-01'), p('before', '2023-01-01')]
+    expect(previousPost(sameDay, 'a')?.slug).toBe('b')
+    expect(previousPost(sameDay, 'b')?.slug).toBe('before')
+  })
+  it('never offers a draft', () => {
+    const withDraft = [p('newest', '2025-01-01'), { ...p('draft', '2024-06-01'), draft: true }, p('oldest', '2023-06-01')]
+    expect(previousPost(withDraft, 'newest')?.slug).toBe('oldest')
+    expect(previousPost(withDraft, 'draft')?.slug).toBe('oldest')
   })
 })

@@ -34,3 +34,11 @@ export function groupByYear(posts: Post[]): { year: string; posts: Post[] }[] {
   }
   return groups
 }
+
+// The post published just before this one. The oldest post has none.
+// `vite dev` lists drafts; a draft is never offered, but a draft still gets its own older post.
+export function previousPost(posts: Post[], slug: string): Post | undefined {
+  const newestFirst = posts.filter((p) => !p.draft || p.slug === slug).sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug))
+  const at = newestFirst.findIndex((p) => p.slug === slug)
+  return at < 0 ? undefined : newestFirst[at + 1]
+}

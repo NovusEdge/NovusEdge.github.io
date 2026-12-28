@@ -142,6 +142,7 @@
   "blog.noMatch": "no posts match [ {{query}} ]",
   "blog.docPlaceholder": "[ doc ]",
   "blog.backToBlog": "[ back to blog ]",
+  "blog.readNext": "read next",
   "blips.expandedLabel": "Expanded blip",
   "blips.close": "Close viewer",
   "blips.next": "Next photo",

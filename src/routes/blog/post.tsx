@@ -1,9 +1,15 @@
 import { use, useRef } from 'react'
 import { useParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import { BackToBlog } from '../../components/back-to-blog'
+import { NotifyInFlow } from '../../components/notify-ask'
+import { TLink } from '../../components/page-transition'
 import { useGSAP } from '@gsap/react'
 import { Meta } from '../../lib/meta'
-import { getPost } from '../../lib/posts'
+import { getPost, posts } from '../../lib/posts'
+import { previousPost } from '../../lib/blog-list'
+import blogListings from '../../i18n/blog-listings.json'
+import { useLocalePath } from '../../i18n/use-locale-path'
 import { getPostThumbnail } from '../../lib/thumbnails'
 import { prefersReducedMotion } from '../../lib/motion'
 import { revealPostContent } from '../../lib/reveals'
@@ -177,12 +183,12 @@ function PostBody() {
       {slug && POST_DECORATIONS[slug] && <BlogDecorations decorations={POST_DECORATIONS[slug]} />}
       {slug && POST_INTERSTITIALS[slug] && <BlogInterstitials interstitials={POST_INTERSTITIALS[slug]} />}
 
-      <article className="mx-auto max-w-4xl px-6 pb-24 pt-12">
-        <div className="mb-10">
+      <article className="mx-auto max-w-4xl px-6 pb-24 pt-12 max-md:pt-2 dark:max-md:pt-0">
+        <div className="mb-10 max-md:hidden">
           <BackToBlog />
         </div>
 
-        <Rule className="mb-12" />
+        <Rule className="mb-12 max-md:hidden" />
 
         <div
           ref={proseRef}
@@ -192,8 +198,35 @@ function PostBody() {
           <Markdown>{post.content}</Markdown>
         </div>
 
+        <ReadNext slug={post.slug} />
+        <NotifyInFlow />
+
         <PostSignoff variant={SIGNOFF} />
       </article>
     </>
+  )
+}
+
+// Phones only. The oldest post has no older one, so it links to the list of posts.
+function ReadNext({ slug }: { slug: string }) {
+  const { t } = useTranslation()
+  const lp = useLocalePath()
+  const locale = useLocale()
+  const next = previousPost(posts, slug)
+  if (!next) {
+    return (
+      <div className="mt-12 md:hidden">
+        <BackToBlog />
+      </div>
+    )
+  }
+  const listing = (blogListings as Record<string, Record<string, { title: string }>>)[locale.code]
+  return (
+    <TLink data-next-post to={lp(`/blog/${next.slug}`)} className="group mt-12 block md:hidden">
+      <span className="block font-mono text-[11px] uppercase tracking-[0.2em] text-charcoal/60 dark:text-bone/60">{t('blog.readNext')}</span>
+      <span className="mt-2 block font-display text-xl font-bold leading-snug text-charcoal transition-colors duration-200 group-hover:text-paper-deep dark:text-bone dark:group-hover:text-paper">
+        {listing?.[next.slug]?.title ?? next.title}
+      </span>
+    </TLink>
   )
 }
