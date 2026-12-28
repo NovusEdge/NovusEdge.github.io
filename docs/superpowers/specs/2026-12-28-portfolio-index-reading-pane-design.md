@@ -2,8 +2,6 @@
 
 Replaces the bottom half of `/portfolio` (the kind board and its hover strip in `src/routes/portfolio/kind-index.tsx`). The shelf above it does not change.
 
-Mockups: `docs/superpowers/mockups/portfolio-index/index.html` (nine options, E chosen) and `pane.html` (E with live shader plates).
-
 ## Why
 
 The board gives each of eight kinds a 125px column at 1240px, so names are cut ("Engr…", "Postlu…"). Each project carries one kind, which forced serum into "toys" or a column of one. A row shows a name and a year, and the description appears only on hover in a strip under the whole board. The 13 chaos-era rows form the tallest column.
