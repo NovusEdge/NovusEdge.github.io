@@ -206,7 +206,7 @@ export default function App() {
       </Routes>
       {Agentation && (
         <Suspense fallback={null}>
-          <Agentation webhookUrl={import.meta.env.VITE_AGENTATION_WEBHOOK} />
+          <Agentation endpoint="http://localhost:4747" webhookUrl={import.meta.env.VITE_AGENTATION_WEBHOOK} />
         </Suspense>
       )}
     </ClickSpark>
