@@ -10,10 +10,9 @@ import { hasPage } from './content'
 import { prefersReducedMotion } from '../../lib/motion'
 import { useLocalePath } from '../../i18n/use-locale-path'
 import { useLocale } from '../../i18n/context'
-import { COVERS } from './shelf-covers'
+import { COVERS, SHELF } from './shelf-covers'
 
-// The projects that stand on the shelf: the ones with a cover, in the covers' order.
-export const flagships = Object.keys(COVERS).map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean) as Project[]
+export const flagships = SHELF.map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean) as Project[]
 
 export const PHASE_LABEL: Record<Project['phase'], string> = {
   building: 'portfolio.phase.building',
@@ -80,7 +79,7 @@ function useFittedLine(text: string) {
       if (overflow > 1) line.style.fontSize = `${(parseFloat(getComputedStyle(line).fontSize) / overflow) * 0.99}px`
     }
     fit()
-    // The cover keeps its size while leaves slide, so this fires on a window resize only.
+    // On the shelf the cover keeps its size while leaves slide, so there this fires on a window resize only.
     const resized = new ResizeObserver(fit)
     resized.observe(line.parentElement!)
     document.fonts.ready.then(fit)
@@ -89,17 +88,64 @@ function useFittedLine(text: string) {
   return ref
 }
 
-function Leaf({ p, index, open, playing, onPick }: { p: Project; index: number; open: boolean; playing: boolean; onPick: (i: number) => void }) {
+// The printed face of a cover. It must sit inside a `cover` size container that has a [data-cover] ancestor.
+export function CoverPage({ p, playing, onOpenPage }: { p: Project; playing: boolean; onOpenPage?: (e: MouseEvent<HTMLAnchorElement>) => void }) {
   const { t } = useTranslation()
   const lp = useLocalePath()
   const locale = useLocale()
-  const navigate = useNavigate()
-  const intent = useRef(0)
   const head = useFittedLine(locale.code)
   const cover = COVERS[p.slug]
   const pagePath = hasPage(p.slug) ? lp(`/portfolio/${p.slug}`) : null
-  // glowup has no page here yet, so its own site stands in as the way in.
+  // atelier has no page here yet, so its own site stands in as the way in.
   const way = pagePath ? null : (p.links.find((l) => l.label === 'site') ?? p.links[0])
+
+  return (
+    /* The grid lives one level inside the cover, because a container cannot restyle itself from its own container query. */
+    <div className="pf-page" data-layout={cover.layout}>
+      <p className="pf-meta">
+        <b>{t(PHASE_LABEL[p.phase])}</b>
+        <span>{p.year}</span>
+        {p.lang && <span>{p.lang}</span>}
+        {p.jp && <i lang="ja" aria-hidden="true">{p.jp}</i>}
+      </p>
+      <h2 ref={head} className="pf-head">{cover.head(t)}</h2>
+      {/* Project descriptions are English in every locale, as the detail pages are. */}
+      <p className="pf-blurb" lang={locale.default ? undefined : 'en'}>{cover.blurb(p)}</p>
+      <div className="pf-scene"><cover.Scene playing={playing} /></div>
+      <div className="pf-foot">
+        {pagePath && (
+          <Link to={pagePath} className="pf-cta" onClick={onOpenPage}>
+            {t('portfolio.readMore')} <ArrowRight className={ARROW} />
+          </Link>
+        )}
+        {p.links.map((l) => (
+          <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={l === way ? 'pf-cta' : 'pf-chip'}>
+            {l.label} <OutArrow />
+          </a>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* A cover on its own, outside the shelf. Key it by slug: the fitted headline and the glowup scene
+   leave inline styles behind, which would carry over to the next project. */
+export function CoverCard({ p, playing, className }: { p: Project; playing: boolean; className?: string }) {
+  return (
+    <div data-cover={p.slug} className={className ? `pf-card ${className}` : 'pf-card'}>
+      <div className="pf-cover">
+        <CoverPage p={p} playing={playing} />
+      </div>
+    </div>
+  )
+}
+
+function Leaf({ p, index, open, playing, onPick }: { p: Project; index: number; open: boolean; playing: boolean; onPick: (i: number) => void }) {
+  const lp = useLocalePath()
+  const navigate = useNavigate()
+  const intent = useRef(0)
+  const cover = COVERS[p.slug]
+  const pagePath = hasPage(p.slug) ? lp(`/portfolio/${p.slug}`) : null
   const coverId = `pf-cover-${p.slug}`
 
   const openPage = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -113,7 +159,7 @@ function Leaf({ p, index, open, playing, onPick }: { p: Project; index: number; 
   return (
     <article
       className={`pf-leaf${open ? ' is-open' : ''}`}
-      data-slug={p.slug}
+      data-cover={p.slug}
       // Constant on purpose: the shelf script owns --w after the first paint, and React leaves an unchanged style alone.
       style={{ '--w': index === 0 ? 1 : 0 } as CSSProperties}
       onPointerEnter={(e) => {
@@ -129,31 +175,7 @@ function Leaf({ p, index, open, playing, onPick }: { p: Project; index: number; 
         <span className="pf-spine-year">{p.year}</span>
       </button>
       <div id={coverId} className="pf-cover" inert={!open}>
-        {/* The grid lives one level inside the cover, because a container cannot restyle itself from its own container query. */}
-        <div className="pf-page" data-layout={cover.layout}>
-          <p className="pf-meta">
-            <b>{t(PHASE_LABEL[p.phase])}</b>
-            <span>{p.year}</span>
-            {p.lang && <span>{p.lang}</span>}
-            {p.jp && <i lang="ja" aria-hidden="true">{p.jp}</i>}
-          </p>
-          <h2 ref={head} className="pf-head">{cover.head(t)}</h2>
-          {/* Project descriptions are English in every locale, as the detail pages are. */}
-          <p className="pf-blurb" lang={locale.default ? undefined : 'en'}>{cover.blurb(p)}</p>
-          <div className="pf-scene"><cover.Scene playing={playing} /></div>
-          <div className="pf-foot">
-            {pagePath && (
-              <Link to={pagePath} className="pf-cta" onClick={openPage}>
-                {t('portfolio.readMore')} <ArrowRight className={ARROW} />
-              </Link>
-            )}
-            {p.links.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={l === way ? 'pf-cta' : 'pf-chip'}>
-                {l.label} <OutArrow />
-              </a>
-            ))}
-          </div>
-        </div>
+        <CoverPage p={p} playing={playing} onOpenPage={openPage} />
       </div>
     </article>
   )

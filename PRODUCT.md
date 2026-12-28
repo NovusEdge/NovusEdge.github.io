@@ -36,7 +36,7 @@ A hand-built engineer's site with visible craft and a point of view, set against
 - WebGL effects via vendored react-bits components (PixelBlast on three+postprocessing; EvilEye and others on ogl) and @paper-design/shaders-react on the landing.
 - Tailwind v4 does not scan directories created after the dev server starts; new source files go in already-watched directories.
 - Static hosting only: no server, no backend, no database. Everything ships as client-side assets.
-- Terminology: projects carry a JP kanji tag (`jp`), a `phase` (building/shipped/etc.), a `kind`, and a `group` (now/shipped/oss/chaos).
+- Terminology: projects carry a JP kanji tag (`jp`), a `phase` (building/shipped/etc.), `tags`, and a `group` (now/shipped/oss/chaos).
 
 ## Brand Commitments
 

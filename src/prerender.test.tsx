@@ -85,6 +85,16 @@ describe('blog prerendering', { timeout: 20_000 }, () => {
     expect(page.html).not.toMatch(/<canvas\b/)
   })
 
+  it('prerenders the portfolio list with its pane and no canvas in either', async () => {
+    const page = await prerender({ url: '/portfolio' })
+    // The page as a whole has canvases already: the site's grain overlay and the shelf's flock.
+    const index = page.html.slice(page.html.indexOf('class="pf-columns"'), page.html.indexOf('</aside>'))
+
+    expect(index).toContain('data-row="stoat"')
+    expect(index).toContain('class="pf-pane"')
+    expect(index).not.toMatch(/<canvas\b/)
+  })
+
   it('features the OpenJev post on the blog index with a still frame', async () => {
     const page = await prerender({ url: '/blog' })
 

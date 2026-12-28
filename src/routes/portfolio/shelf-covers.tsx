@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { CornerDownRight } from 'lucide-react'
+import { CornerDownRight, Maximize } from 'lucide-react'
 import { prefersReducedMotion } from '../../lib/motion'
 import type { Project } from '../../content/projects'
 import { PROJECT_PAGES } from './content'
 import { Flock } from './flocc-flock'
+import { Panel, SHADER_PAIRS } from '../../components/shader-wipe'
 import { PixelSprite } from '../../components/pet/pixel-sprite'
 import type { Sprite } from '../../lib/pet/sprite'
 import clawdJson from './clawd.json'
@@ -19,7 +20,7 @@ type SceneProps = { playing: boolean }
 
 export type Cover = {
   /* wide: headline across the top, blurb and links beside the scene.
-     tall: the scene is a full-height column on the right (a phone, a dial).
+     tall: the scene is a full-height column on the right (a phone, a tower, a dial).
      band: the scene runs the full width between the headline and the links. */
   layout: 'wide' | 'tall' | 'band'
   /* The detail page's own headline, in the reader's language. Its second part goes in a span, which the stylesheet colours and may break onto its own line. */
@@ -188,6 +189,120 @@ function FoloScene({ playing }: SceneProps) {
   )
 }
 
+// Loading Circle is left out: a small ring on black reads as an empty frame at the cover's size.
+const PASSED_PORTS = SHADER_PAIRS.filter((pair) => pair.port.passed && pair.id !== 'r-rk-loading-circle')
+
+// The detail page's wipe, driven by the loop: the seam crosses each original and its port, which match.
+function PostluminalScene({ playing }: SceneProps) {
+  const { t } = useTranslation()
+  const root = useRef<HTMLElement>(null)
+  const original = useRef<HTMLVideoElement>(null)
+  const ported = useRef<HTMLVideoElement>(null)
+  const [port, setPort] = useState(0)
+  const pair = PASSED_PORTS[port]
+
+  useLoop(playing, (loop) => {
+    const sweep = { duration: 1.5, ease: 'power2.inOut' }
+    PASSED_PORTS.forEach((_, i) => {
+      loop
+        .call(setPort, [i])
+        .fromTo(root.current, { '--split': 50 }, { '--split': 14, ...sweep }, '+=0.6')
+        .to(root.current, { '--split': 86, ...sweep, duration: 2.2 })
+        .to(root.current, { '--split': 50, ...sweep, duration: 1.1 })
+    })
+    return () => setPort(0)
+  }, root)
+
+  useEffect(() => {
+    const lead = ported.current
+    const follow = original.current
+    if (!lead || !follow) return
+    // Two decoders of one file drift apart, and the seam only reads as a match while both show the same frame.
+    const sync = () => {
+      if (Math.abs(follow.currentTime - lead.currentTime) > 0.15) follow.currentTime = lead.currentTime
+    }
+    lead.addEventListener('timeupdate', sync)
+    for (const video of [lead, follow]) {
+      if (playing && !prefersReducedMotion()) void video.play().catch(() => {})
+      else video.pause()
+    }
+    return () => lead.removeEventListener('timeupdate', sync)
+  }, [playing, pair.id])
+
+  return (
+    <div className="pf-clip">
+      <figure ref={root}>
+        <div className="pf-clip-frame">
+          <Panel id={pair.id} panel="port" videoRef={ported} />
+          <div className="pf-pl-over"><Panel id={pair.id} panel="original" videoRef={original} /></div>
+          <i className="pf-pl-seam" />
+          <span>Shadertoy</span>
+          <span>Postluminal</span>
+        </div>
+        <figcaption>
+          <b>{pair.title}</b>
+          <span>{t('portfolio.scene.postluminal.note')}</span>
+          <small>{pair.credit.author}, {pair.credit.license}</small>
+        </figcaption>
+      </figure>
+    </div>
+  )
+}
+
+const SERUM_LAUNCH = '/assets/portfolio/serum/launch-v0.2.0'
+
+/* The cover plays a silent 540p loop. A click opens the 1080p cut with its score and the browser's controls
+   in a dialog; showModal() puts it in the top layer, clear of the leaf's clipping. */
+function SerumScene({ playing }: SceneProps) {
+  const { t } = useTranslation()
+  const video = useRef<HTMLVideoElement>(null)
+  const theatre = useRef<HTMLDialogElement>(null)
+  const [expanded, setExpanded] = useState(false)
+
+  useEffect(() => {
+    if (playing && !expanded && !prefersReducedMotion()) void video.current?.play().catch(() => {})
+    else video.current?.pause()
+  }, [playing, expanded])
+
+  const note = t('portfolio.scene.serum.note')
+  const title = `serum v0.2.0, ${note}`
+  const expand = () => {
+    setExpanded(true)
+    theatre.current?.showModal()
+  }
+  return (
+    <div className="pf-clip">
+      <figure>
+        <button type="button" className="pf-clip-frame" aria-label={`${title}: ${t('portfolio.scene.serum.expand')}`} onClick={expand}>
+          {/* The poster is the video's end card, so a closed or still cover costs one 10 kB image. */}
+          <video ref={video} muted loop playsInline preload="none" poster={`${SERUM_LAUNCH}.webp`}>
+            <source src={`${SERUM_LAUNCH}.webm`} type="video/webm" />
+            <source src={`${SERUM_LAUNCH}.mp4`} type="video/mp4" />
+          </video>
+          <Maximize aria-hidden="true" strokeWidth={2.25} />
+        </button>
+        <figcaption>
+          <b>serum v0.2.0</b>
+          <span>{note}</span>
+        </figcaption>
+      </figure>
+      <dialog
+        ref={theatre}
+        className="pf-theatre"
+        aria-label={title}
+        onClose={() => setExpanded(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) theatre.current?.close()
+        }}
+      >
+        {/* Mounted only while open, so the 7.6 MB file is fetched on a click and its sound stops on close. */}
+        {expanded && <video src={`${SERUM_LAUNCH}.full.mp4`} poster={`${SERUM_LAUNCH}.webp`} controls autoPlay playsInline />}
+        <button type="button" onClick={() => theatre.current?.close()}>{t('pet.close')}</button>
+      </dialog>
+    </div>
+  )
+}
+
 // The four turns of the detail page's strip, as fractions of its 09:00 to 23:00 axis.
 const TURNS = [[9, 12], [9, 13], [9, 53], [22, 41]].map(([h, m]) => ((h * 60 + m - 540) / 840) * 100)
 
@@ -258,11 +373,11 @@ function GlowupScene({ playing }: SceneProps) {
     return () => { setPack(0); setStep(2) }
   })
 
-  // A pack restyles everything it touches, so its colours go on the leaf and reach the spine and the copy as well.
+  // A pack restyles everything it touches, so its colours go on the whole cover and reach the copy (and, on the shelf, the spine) as well.
   useEffect(() => {
-    const leaf = root.current?.closest<HTMLElement>('.pf-leaf')
-    if (!leaf) return
-    for (const key of ['g', 'ink', 'mut', 'acc', 'line'] as const) leaf.style.setProperty(`--${key}`, look[key])
+    const cover = root.current?.closest<HTMLElement>('[data-cover]')
+    if (!cover) return
+    for (const key of ['g', 'ink', 'mut', 'acc', 'line'] as const) cover.style.setProperty(`--${key}`, look[key])
   }, [look])
 
   return (
@@ -373,10 +488,11 @@ const CLOUDS = [
 ]
 
 function AtelierScene({ playing }: SceneProps) {
+  const cut = useId()
   return (
     <div className="pf-at" data-playing={playing || undefined} aria-hidden="true">
       <svg width="0" height="0" className="absolute">
-        <filter id="pf-at-cut" x="-5%" y="-10%" width="110%" height="120%">
+        <filter id={cut}x="-5%" y="-10%" width="110%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" />
           <feDisplacementMap in="SourceGraphic" scale="6" />
         </filter>
@@ -384,7 +500,7 @@ function AtelierScene({ playing }: SceneProps) {
       <img src="/assets/portfolio/atelier-tower.webp" alt="" width="600" height="951" />
       {CLOUDS.map((c, i) => (
         <svg key={i} className="pf-at-cloud" viewBox={c.box}>
-          <g filter="url(#pf-at-cut)"><path className="pf-at-puff" d={c.puff} /><path className="pf-at-hatch" d={c.hatch} /></g>
+          <g filter={`url(#${cut})`}><path className="pf-at-puff" d={c.puff} /><path className="pf-at-hatch" d={c.hatch} /></g>
         </svg>
       ))}
     </div>
@@ -395,7 +511,9 @@ const lede = (p: Project) => PROJECT_PAGES[p.slug]?.lede ?? p.description
 
 const twoPart = (slug: string) => (t: TFunction) => <>{t(`portfolio.cover.${slug}.head`)}<span>{t(`portfolio.cover.${slug}.headEnd`)}</span></>
 
-// The shelf shows these in this order.
+// The projects that stand on the shelf, in this order. COVERS also holds covers that are only rendered elsewhere.
+export const SHELF = ['atelier', 'docket', 'engrammic', 'postluminal', 'serum', 'folo', 'flocc', 'veil'] as const
+
 export const COVERS: Record<string, Cover> = {
   atelier: {
     layout: 'tall',
@@ -416,6 +534,19 @@ export const COVERS: Record<string, Cover> = {
     blurb: lede,
     Scene: EngrammicScene,
     page: { dark: '#f4f0e6', light: '#f4f0e6' },
+  },
+  postluminal: {
+    layout: 'wide',
+    head: twoPart('postluminal'),
+    blurb: (p) => p.description,
+    Scene: PostluminalScene,
+    page: { dark: '#000', light: '#000' },
+  },
+  serum: {
+    layout: 'wide',
+    head: twoPart('serum'),
+    blurb: (p) => p.description,
+    Scene: SerumScene,
   },
   folo: {
     layout: 'tall',

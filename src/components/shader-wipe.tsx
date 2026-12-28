@@ -76,7 +76,7 @@ const PANEL = { original: '0% 50%', base: '50% 50%', port: '100% 50%' } as const
 const SIDE_LABEL = { port: 'Postluminal', base: 'Ministral 3 8B' } as const
 const src = (id: string, ext: string) => `/assets/portfolio/postluminal/${id}.${ext}`
 
-function Panel({ id, panel, videoRef }: { id: string; panel: keyof typeof PANEL; videoRef?: React.Ref<HTMLVideoElement> }) {
+export function Panel({ id, panel, videoRef }: { id: string; panel: keyof typeof PANEL; videoRef?: React.Ref<HTMLVideoElement> }) {
   return (
     <video
       ref={videoRef}

@@ -6,7 +6,7 @@ import { SplitText } from 'gsap/SplitText'
 import { prefersReducedMotion } from '../../lib/motion'
 import { Meta } from '../../lib/meta'
 import { Shelf } from './shelf'
-import { KindIndex } from './kind-index'
+import { ProjectIndex } from './project-index'
 import './shelf.css'
 
 gsap.registerPlugin(SplitText)
@@ -36,7 +36,7 @@ export default function PortfolioIndex() {
           <h1 className="pf-title mt-5 font-display font-black">{t('portfolio.title')}</h1>
         </header>
         <Shelf />
-        <KindIndex />
+        <ProjectIndex />
       </div>
     </main>
   )

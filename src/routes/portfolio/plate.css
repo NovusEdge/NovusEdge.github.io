@@ -1,0 +1,17 @@
+/* In the components layer so a utility passed as className still wins. The wrapper has no height
+   of its own: whoever renders it gives it one. */
+@layer components {
+  .pf-plate {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pf-plate > img,
+  .pf-plate > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

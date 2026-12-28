@@ -1,4 +1,4 @@
-/* The portfolio index: a shelf of eight leaves (shelf.tsx, shelf-covers.tsx), then every project by kind (kind-index.tsx). */
+/* The portfolio index's shelf of leaves (shelf.tsx, shelf-covers.tsx) and the page chrome. index.css has the list below it. */
 
 /* --w is a leaf's share of the shelf's free space. The page script keeps the
    shares summing to 1, so the shelf never changes size while leaves trade places. */
@@ -13,18 +13,21 @@
   /* The second shadow falls upward onto the title behind the shelf, which is what makes the shelf read as standing in front of it. */
   box-shadow: 0 0 0 1px rgba(245, 242, 235, .18), 0 -14px 18px -12px rgba(0, 0, 0, .9), 0 50px 90px -40px rgba(0, 0, 0, .7);
 }
-.pf-leaf {
-  --w: 0;
-  --free: calc(100cqw - var(--n) * var(--spine));
+/* A cover's sheet: a leaf of the shelf, or a card on its own. Its colours and type come from the [data-cover] blocks below. */
+.pf-leaf, .pf-card {
   position: relative;
-  display: flex;
-  flex: 0 0 calc(var(--spine) + var(--free) * var(--w));
-  min-width: 0;
   overflow: hidden;
   background: var(--g);
   color: var(--ink);
   font-family: var(--body, var(--font-body));
   transition: background-color .7s ease, color .7s ease;
+}
+.pf-leaf {
+  --w: 0;
+  --free: calc(100cqw - var(--n) * var(--spine));
+  display: flex;
+  flex: 0 0 calc(var(--spine) + var(--free) * var(--w));
+  min-width: 0;
 }
 .pf-leaf + .pf-leaf::before {
   content: '';
@@ -75,6 +78,12 @@
   transition: opacity .45s ease;
 }
 .pf-leaf:not(.is-open) .pf-cover { opacity: 0; }
+
+/* A card stands in for what the shelf gives a cover: its width and its height. The cover is a size container,
+   so without a stated height it would collapse. */
+.pf-card { --free: 100%; --cover-h: 100%; height: var(--card-h, 600px); }
+/* No spine sits to the card's left, so its sides match. */
+.pf-card > .pf-cover { padding: 26px 32px 28px; }
 
 /* Every cover is one grid with the same two fixed lines: the meta row on top and the links at the bottom.
    The scene's zone starts and ends on the same lines as the copy beside it, so nothing floats. */
@@ -181,14 +190,17 @@
   .pf-spine-year { display: none; }
   .pf-cover { width: 100%; height: var(--cover-h); padding: 8px 16px 18px; }
   /* The bar directly above already ends in the same kanji. */
-  .pf-meta i { display: none; }
+  .pf-leaf .pf-meta i { display: none; }
+  .pf-card > .pf-cover { padding: 18px 16px; }
 }
 
-/* ---- the papers; the index table's swatches carry the same two colours ---- */
+/* ---- the papers; the index list's swatches carry the same two colours ---- */
 .pf-swatch { flex: none; align-self: center; width: 16px; height: 9px; background: linear-gradient(90deg, var(--g) 50%, var(--acc) 50%); box-shadow: 0 0 0 1px rgba(245, 242, 235, .28); }
 .pf-swatch[data-slug='atelier'] { --g: #f2eee5; --acc: #2850c8; }
 .pf-swatch[data-slug='docket'] { --g: #1a1a1a; --acc: #d4a03c; }
 .pf-swatch[data-slug='engrammic'] { --g: #f4f0e6; --acc: #9a6f33; }
+.pf-swatch[data-slug='postluminal'] { --g: #000; --acc: #ededee; }
+.pf-swatch[data-slug='serum'] { --g: #0a0a0a; --acc: #dc1f3a; }
 .pf-swatch[data-slug='folo'] { --g: #f2eee5; --acc: #e0301e; }
 .pf-swatch[data-slug='sundial'] { --g: #14161f; --acc: #d9c58f; }
 .pf-swatch[data-slug='flocc'] { --g: #163a63; --acc: #eef3f8; }
@@ -196,46 +208,62 @@
 .pf-swatch[data-slug='veil'] { --g: #1a1a1a; --acc: #f5f2eb; }
 
 /* --head sizes each headline so its longest line fills its zone without wrapping. */
-.pf-leaf[data-slug='docket'] { --g: #1a1a1a; --ink: #f5f2eb; --mut: #aaa79f; --acc: #d4a03c; --disp: var(--font-display); --disp-w: 850; --disp-ls: -.05em; --body: var(--font-prose); --head: 7.55cqw; --head-narrow: 9.6cqw; }
+[data-cover='docket'] { --g: #1a1a1a; --ink: #f5f2eb; --mut: #aaa79f; --acc: #d4a03c; --disp: var(--font-display); --disp-w: 850; --disp-ls: -.05em; --body: var(--font-prose); --head: 7.55cqw; --head-narrow: 9.6cqw; }
 /* engrammic.ai's sepia: cream ground, Baskerville, gold. The gold is 5:1 on the cream, so it serves as text too. */
-.pf-leaf[data-slug='engrammic'] {
+[data-cover='engrammic'] {
   --g: #f4f0e6; --ink: #1c1a17; --mut: #615b51; --acc: #9a6f33; --cta: #1c1a17;
   --disp: 'Libre Baskerville', Georgia, serif; --disp-w: 700; --disp-ls: -.03em; --body: 'Libre Baskerville', Georgia, serif;
   --head: 5.6cqw; --head-narrow: 8.4cqw;
 }
-.pf-leaf[data-slug='engrammic'] .pf-blurb { font-size: 15.5px; line-height: 1.65; }
-.pf-leaf[data-slug='folo'] {
+[data-cover='engrammic'] .pf-blurb { font-size: 15.5px; line-height: 1.65; }
+[data-cover='folo'] {
   /* --acc-text is folo's red darkened until 12px labels reach 4.5:1 on the cream; the brand red stays for marks. */
   --g: #f2eee5; --ink: #2b2a27; --mut: #66625a; --acc: #e0301e; --acc-text: #b8281a; --cta: #2b2a27; --h2: #66625a;
   --disp: 'Funnel Display', 'Helvetica Neue', sans-serif; --disp-w: 560; --disp-ls: -.045em; --body: 'Funnel Sans', 'Helvetica Neue', sans-serif;
   --head: 5.4cqw; --head-fit: .106; --head-narrow: 8.2cqw; --scene-w: 310px;
 }
-.pf-leaf[data-slug='sundial'] {
+[data-cover='sundial'] {
   --g: #14161f; --ink: #ece4d2; --mut: #9a9384; --acc: #d9c58f; --h2-style: italic;
   --disp: 'IM Fell English', Georgia, serif; --disp-w: 400; --disp-ls: -.03em; --body: 'Spectral', Georgia, serif;
   --head: 5.8cqw; --head-fit: .112; --head-narrow: 9cqw; --scene-w: 312px;
   --sd-ground: var(--g); --sd-ink: var(--ink); --sd-muted: var(--mut); --sd-accent: var(--acc);
   --sd-rule: color-mix(in srgb, var(--ink) 22%, transparent); --sd-mono: 'IBM Plex Mono', var(--font-mono), monospace;
 }
-.pf-leaf[data-slug='flocc'] {
+/* The Postluminal page's black sheet: Geist at regular weight, white as the only accent. */
+[data-cover='postluminal'] {
+  --g: #000; --ink: #ededee; --mut: #a9aab1; --acc: #fff; --h2: #a9aab1;
+  --disp: 'Geist', var(--font-body); --disp-w: 400; --disp-ls: -.03em; --body: 'Geist', var(--font-body);
+  --head: 5.6cqw; --head-narrow: 8.4cqw; --copy: .5fr;
+}
+[data-cover='postluminal'] .pf-head > span { display: block; margin-left: 0; }
+/* The serum gallery's ground, ink and red. The red is 4:1 on the ground, so 12px labels use the lighter --acc-text (6:1)
+   and the red itself stays for the headline's "for Blood", the one place serum's own video sets type in red. */
+[data-cover='serum'] {
+  --g: #0a0a0a; --ink: #f2f2f2; --mut: #a3a3a3; --acc: #dc1f3a; --acc-text: #f05a6e; --cta: #f2f2f2; --clip-r: 0;
+  --disp: var(--font-mono); --disp-w: 700; --disp-ls: -.06em; --body: var(--font-mono);
+  --head: 6.6cqw; --head-narrow: 8.6cqw;
+}
+/* Mono runs wide, so the blurb needs a line or two past the shared clamps. The scene's figure shrinks to make the room. */
+[data-cover='serum'] .pf-blurb { font-size: 13.5px; line-height: 1.6; -webkit-line-clamp: 10; }
+[data-cover='flocc'] {
   --g: #163a63; --ink: #eef3f8; --mut: #a9bdd3; --acc: #eef3f8; --h2: #a9bdd3; --h2-style: italic; --h2-w: 400; --fl-ink: #eef3f8;
   --disp: 'IBM Plex Serif', Georgia, serif; --disp-w: 600; --disp-ls: -.03em; --body: 'IBM Plex Serif', Georgia, serif;
   --head: 6.2cqw; --head-narrow: 9cqw; --copy: .6fr;
 }
-.pf-leaf[data-slug='glowup'] { --g: #1a0b33; --ink: #f0e6ff; --mut: #9b86c9; --acc: #ff3ec8; --line: #ff3ec8; --disp: var(--font-mono); --disp-w: 700; --disp-ls: -.06em; --body: var(--font-mono); --head: 7.7cqw; --head-narrow: 8.6cqw; }
-.pf-leaf[data-slug='veil'] { --g: #1a1a1a; --ink: #f5f2eb; --mut: #a19e97; --acc: #d4a03c; --disp: var(--font-display); --disp-w: 800; --disp-ls: -.03em; --head: 11cqw; --head-narrow: 15cqw; }
+[data-cover='glowup'] { --g: #1a0b33; --ink: #f0e6ff; --mut: #9b86c9; --acc: #ff3ec8; --line: #ff3ec8; --disp: var(--font-mono); --disp-w: 700; --disp-ls: -.06em; --body: var(--font-mono); --head: 7.7cqw; --head-narrow: 8.6cqw; }
+[data-cover='veil'] { --g: #1a1a1a; --ink: #f5f2eb; --mut: #a19e97; --acc: #d4a03c; --disp: var(--font-display); --disp-w: 800; --disp-ls: -.03em; --head: 11cqw; --head-narrow: 15cqw; }
 /* atelier.tngl.sh's front page: its paper, Funnel type, the blue accent, and the claim's last words in Instrument Serif italic. */
-.pf-leaf[data-slug='atelier'] {
+[data-cover='atelier'] {
   --g: #f2eee5; --ink: #2b2a27; --mut: #6f6b63; --acc: #2850c8; --cta: #2b2a27;
   --disp: 'Funnel Display', 'Helvetica Neue', sans-serif; --disp-w: 600; --disp-ls: -.035em; --body: 'Funnel Sans', 'Helvetica Neue', sans-serif;
   --head: 5.2cqw; --head-fit: .1; --head-narrow: 8cqw; --scene-w: 300px;
 }
-.pf-leaf[data-slug='atelier'] .pf-head > span { font: italic 400 1.08em/1 'Instrument Serif', Georgia, serif; letter-spacing: 0; color: var(--acc); }
-.pf-leaf[data-slug='sundial'] .pf-blurb { font-size: 16.5px; }
-.pf-leaf[data-slug='glowup'] .pf-blurb { font-size: 13px; line-height: 1.6; }
+[data-cover='atelier'] .pf-head > span { font: italic 400 1.08em/1 'Instrument Serif', Georgia, serif; letter-spacing: 0; color: var(--acc); }
+[data-cover='sundial'] .pf-blurb { font-size: 16.5px; }
+[data-cover='glowup'] .pf-blurb { font-size: 13px; line-height: 1.6; }
 /* Veil's title carries its kanji, as its page does, so the meta row does not repeat it. */
-.pf-leaf[data-slug='veil'] .pf-head > span { display: inline; margin-left: .2em; font-size: .45em; font-weight: 400; color: color-mix(in srgb, var(--ink) 58%, transparent); }
-.pf-leaf[data-slug='veil'] .pf-meta i { display: none; }
+[data-cover='veil'] .pf-head > span { display: inline; margin-left: .2em; font-size: .45em; font-weight: 400; color: color-mix(in srgb, var(--ink) 58%, transparent); }
+[data-cover='veil'] .pf-meta i { display: none; }
 
 .pf-label { font: 500 12px/1.5 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
 
@@ -339,7 +367,7 @@
 .pf-fo .fo-phone { margin-top: 18px; transform-origin: top center; transform: rotate(-5deg) scale(var(--s, 1)); }
 @container cover (max-width: 599px) {
   /* Cropped at a ruled edge: the phone's body is the copy's ink colour, so anything hanging past the scene would swallow the blurb. */
-  .pf-leaf[data-slug='folo'] .pf-scene { overflow: hidden; border-bottom: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); }
+  [data-cover='folo'] .pf-scene { overflow: hidden; border-bottom: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); }
   .pf-fo .fo-phone { margin-top: 18px; }
 }
 
@@ -372,7 +400,47 @@
   .pf-sd-clock { margin-top: 6px; }
   .pf-sd-strip { margin-top: 8px; }
   .pf-sd-clock small, .pf-sd-times { display: none; }
-  .pf-leaf[data-slug='sundial'] .pf-blurb { font-size: 15px; }
+  [data-cover='sundial'] .pf-blurb { font-size: 15px; }
+}
+
+/* ---- postluminal and serum: a 16:9 video frame with one caption line ---- */
+/* The figure is as wide as the zone allows while its frame and the caption (30px) still fit the zone's height. */
+.pf-clip { position: absolute; inset: 0; container-type: size; }
+.pf-clip > figure { width: min(100cqw, (100cqh - 30px) * 16 / 9); margin: 0 0 0 auto; }
+.pf-clip-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: var(--clip-r, 10px); background: #000; }
+.pf-clip-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-clip figcaption { display: flex; align-items: baseline; gap: 1em; height: 30px; padding-top: 12px; overflow: hidden; font: 400 12px/18px 'IBM Plex Mono', var(--font-mono), monospace; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: var(--mut); }
+.pf-clip figcaption b { font-weight: 500; color: var(--ink); }
+.pf-clip figcaption span { overflow: hidden; text-overflow: ellipsis; }
+.pf-clip figcaption small { margin-left: auto; font-size: inherit; }
+@container cover (max-width: 599px) {
+  .pf-clip > figure { margin-inline: auto; }
+}
+/* serum's frame is a button that opens the video in .pf-theatre; the corner mark is the usual full-screen sign. */
+button.pf-clip-frame { display: block; width: 100%; padding: 0; cursor: zoom-in; }
+button.pf-clip-frame:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+button.pf-clip-frame svg { position: absolute; right: 10px; bottom: 10px; width: 32px; height: 32px; padding: 8px; background: rgb(0 0 0 / .6); backdrop-filter: blur(6px); color: #fff; transition: background-color .2s ease, color .2s ease; }
+button.pf-clip-frame:is(:hover, :focus-visible) svg { background: var(--ink); color: var(--g); }
+/* As large as the viewport allows at 16:9, leaving a row for the close button.
+   The margin is restated because Tailwind's preflight zeroes the auto margin that centres a dialog. */
+.pf-theatre { width: min(94vw, (94vh - 60px) * 16 / 9); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; overflow: visible; background: none; color: #f2f2f2; }
+.pf-theatre::backdrop { background: rgb(0 0 0 / .88); }
+.pf-theatre video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.pf-theatre button { display: block; min-height: 40px; margin: 8px 0 0 auto; padding: 0 13px; border: 1px solid rgb(242 242 242 / .4); font: 600 12px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.pf-theatre button:hover { background: #f2f2f2; color: #0a0a0a; }
+.pf-theatre button:focus-visible { outline: 2px solid #f2f2f2; outline-offset: 3px; }
+html:has(.pf-theatre[open]) { overflow: hidden; }
+/* Postluminal's frame is the detail page's wipe. Each clip is a strip of three 16:9 panels; the inline object-position
+   picks one and cover crops the rest, so both sides of the seam line up only because the frame is 16:9 too.
+   --split is the seam's position in percent; the loop moves it. */
+[data-cover='postluminal'] figure { --split: 50; }
+.pf-pl-over { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--split) * 1%) 0 0); }
+.pf-pl-seam { position: absolute; inset: 0 auto 0 calc(var(--split) * 1%); width: 1px; background: #fff; }
+.pf-clip-frame span { position: absolute; bottom: 10px; left: 10px; padding: 4px 10px; border-radius: 999px; background: rgb(0 0 0 / .6); backdrop-filter: blur(6px); font-size: 12px; line-height: 16px; color: #fff; }
+.pf-clip-frame span:last-child { left: auto; right: 10px; }
+/* Five links do not fit the copy column, so on this cover they run under the scene as well. */
+@container cover (min-width: 600px) {
+  [data-cover='postluminal'] .pf-page { grid-template-areas: "meta meta" "head head" "blurb scene" "foot foot"; }
 }
 
 /* ---- flocc: the flock is the sheet's Fig. 1, in its own ruled box ---- */
@@ -433,9 +501,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pf-leaf, .pf-leaf *, .pf-leaf *::before { transition: none !important; animation: none !important; }
+  .pf-leaf, .pf-leaf *, .pf-leaf *::before, .pf-card, .pf-card *, .pf-card *::before { transition: none !important; animation: none !important; }
 }
-.a11y-reduced-motion :is(.pf-leaf, .pf-leaf *) { transition: none !important; animation: none !important; }
+.a11y-reduced-motion :is(.pf-leaf, .pf-leaf *, .pf-card, .pf-card *) { transition: none !important; animation: none !important; }
 
 /* ---- page chrome ---- */
 /* The site's SectionNumber follows the theme; this page is dark in both, so its section labels are fixed to bone. */
@@ -443,63 +511,3 @@
 /* The title stands behind the shelf: the negative margin pulls the shelf up over the lower third of the letters. */
 .pf-title { position: relative; z-index: 0; font-size: clamp(68px, 13vw, 190px); line-height: .8; letter-spacing: -.04em; margin-bottom: -.14em; }
 .pf-crop { position: absolute; z-index: 2; width: 12px; height: 12px; border-color: color-mix(in srgb, var(--color-gold) 70%, transparent); pointer-events: none; }
-
-/* ---- index by kind ---- */
-.pf-mark { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--color-gold); }
-.pf-mark[data-phase='building'] { background: none; box-shadow: inset 0 0 0 2px var(--color-gold); animation: pf-live 1.8s ease-in-out infinite; }
-@keyframes pf-live { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .pf-mark { animation: none !important; } }
-.a11y-reduced-motion .pf-mark { animation: none !important; }
-.pf-mark[data-phase='on-ice'] { background: none; box-shadow: inset 0 0 0 1.5px rgba(245, 242, 235, .45); }
-.pf-mark[data-phase='chaos-era'] { border-radius: 0; background: rgba(245, 242, 235, .5); rotate: 45deg; }
-.pf-mark[data-phase='contributor'] { border-radius: 0; background: none; box-shadow: inset 0 0 0 1.5px rgba(245, 242, 235, .55); }
-
-/* --share is the kind's size against the largest kind, drawn as the bar under each chip. */
-.pf-kind-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: .55em;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid rgba(245, 242, 235, .18);
-  font: 800 16px/42px var(--font-display);
-  color: rgba(245, 242, 235, .7);
-  transition: color .2s ease, border-color .2s ease, background-color .2s ease;
-}
-.pf-kind-chip span { font: 500 11px/1 var(--font-mono); color: var(--color-gold); }
-.pf-kind-chip::after { content: ''; position: absolute; left: -1px; bottom: -1px; width: calc(var(--share) * (100% + 2px)); height: 2px; background: var(--color-gold); opacity: .5; }
-.pf-kind-chip[aria-pressed='true'] { border-color: rgba(212, 160, 60, .7); background: rgba(212, 160, 60, .1); color: var(--color-bone); }
-.pf-kind-chip[aria-pressed='true']::after { opacity: 1; }
-.pf-kind-chip:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
-.pf-entry:focus-visible { outline: 2px solid var(--color-gold); outline-offset: -2px; }
-
-.pf-peek { position: relative; padding: 40px 44px; border: 1px solid rgba(245, 242, 235, .12); background: rgba(36, 36, 36, .55); }
-/* Tech as chips: the mark in its brand colour beside the name, so nothing waits on a hover. */
-.pf-tech { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid color-mix(in srgb, var(--brand, var(--color-bone)) 35%, transparent); background: color-mix(in srgb, var(--brand, var(--color-bone)) 8%, transparent); font: 500 13px/1 var(--font-mono); letter-spacing: .03em; color: rgba(245, 242, 235, .88); }
-.pf-tech svg { color: var(--brand, var(--color-bone)); }
-
-/* A row opens on its first tap below the board's breakpoint. The script tweens grid-template-rows on .pf-expand,
-   so the padding sits on the innermost element, where the collapsed track clips it. */
-.pf-expand { display: grid; }
-.pf-expand > div { min-height: 0; overflow: hidden; }
-[data-open] > .pf-entry { background: rgba(245, 242, 235, .04); }
-[data-open] > .pf-entry .pf-entry-name { color: var(--color-gold); }
-.pf-entry-caret { transition: rotate .3s ease, color .3s ease; }
-[data-open] > .pf-entry .pf-entry-caret { rotate: 45deg; color: var(--color-gold); }
-
-@media (min-width: 1024px) {
-  .pf-expand { display: none; }
-  /* Columns are sized by their own longest name and header, and share whatever is left over.
-     Each column borrows the board's two rows, so a header that wraps to two lines
-     pushes every list down by the same amount and the rows stay level across kinds. */
-  .pf-kinds { display: grid; grid-template-columns: repeat(var(--kinds), auto); grid-template-rows: auto auto; column-gap: clamp(18px, 2vw, 28px); }
-  .pf-kinds > section { display: grid; grid-row: 1 / span 2; grid-template-rows: subgrid; align-content: start; }
-  .pf-kind-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; align-self: end; padding-bottom: 10px; border-bottom: 1px solid rgba(245, 242, 235, .32); font: 900 clamp(20px, 1.9vw, 25px)/1.05 var(--font-display); letter-spacing: -.02em; }
-  .pf-kind-head span { padding-bottom: .2em; font: 500 12px/1 var(--font-mono); letter-spacing: .1em; color: var(--color-gold); }
-  /* Japanese and Chinese may break a line between any two characters, which splits a word when a header wraps.
-     These headers break at a space, which is why the Japanese "agent infra" entry has one, and anywhere only if that still does not fit. */
-  :is(:lang(ja), :lang(zh)) .pf-kind-head { word-break: keep-all; overflow-wrap: anywhere; }
-  /* min-height holds four lines of description and three rows of tech tiles, so the page under the strip does not move as names are hovered. */
-  .pf-peek { display: grid; grid-template-columns: minmax(260px, auto) minmax(0, 1fr) minmax(0, 24rem); column-gap: clamp(28px, 3.4vw, 52px); align-items: stretch; min-height: 260px; margin-top: 28px; }
-}

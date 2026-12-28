@@ -1,3 +1,5 @@
+export type Tag = 'agents' | 'memory' | 'research' | 'claude code' | 'systems' | 'security' | 'graphics' | 'models' | 'library' | 'toys'
+
 export type Project = {
   slug: string
   title: string
@@ -7,7 +9,7 @@ export type Project = {
   stars?: number
   group: 'now' | 'shipped' | 'ice' | 'chaos' | 'oss'
   phase: 'building' | 'shipped' | 'on-ice' | 'chaos-era' | 'contributor'
-  kind: 'agent infra' | 'claude code tools' | 'systems' | 'offsec' | 'contrib' | 'toys' | 'models'
+  tags: Tag[]
   featured?: boolean
   description: string
   tech: string[]
@@ -17,7 +19,7 @@ export type Project = {
 }
 
 // Curated from the repos. Grouped by the arc: what I'm building now, and the
-// chaos I cut my teeth on. body is markdown for the detail page.
+// chaos I cut my teeth on. body is plain text: the reading pane prints it as is.
 export const projects: Project[] = [
   {
     slug: 'palpatine',
@@ -29,7 +31,7 @@ export const projects: Project[] = [
     stars: 105,
     group: 'chaos',
     phase: 'shipped',
-    kind: 'toys',
+    tags: ['claude code', 'toys'],
     featured: true,
     description:
       'A "strategic" advisor to "help you achieve your goals." Half a joke, and somehow my most-starred repo by a mile.',
@@ -47,7 +49,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'now',
     phase: 'building',
-    kind: 'agent infra',
+    tags: ['agents', 'research'],
     featured: true,
     description:
       'Open AI research that anyone can run and everyone owns. You ask a question, agents plan and run the experiments, and every number in the report is checked against what the jobs recorded.',
@@ -67,7 +69,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'now',
     phase: 'shipped',
-    kind: 'agent infra',
+    tags: ['agents', 'claude code'],
     featured: true,
     description: 'Decision tracking for complex agent reasoning. Keep settled choices, rejected paths, and open questions available to later steps.',
     tech: ['Python', 'Agent tooling'],
@@ -83,7 +85,7 @@ export const projects: Project[] = [
     lang: 'Go',
     group: 'now',
     phase: 'shipped',
-    kind: 'systems',
+    tags: ['systems'],
     featured: true,
     description:
       'Local QEMU VMs on Linux from a TUI and a CLI. No libvirt, no daemon, one binary.',
@@ -100,7 +102,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'agent infra',
+    tags: ['agents', 'memory'],
     featured: true,
     description:
       'Structured memory for AI agents, with evidence attached to claims and a graph that records how those claims change.',
@@ -136,7 +138,7 @@ export const projects: Project[] = [
     lang: 'TypeScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'agent infra',
+    tags: ['agents', 'memory'],
     featured: true,
     description: 'A coding agent built on Pi, with local memory, scored context eviction, and records of failed attempts.',
     tech: ['TypeScript', 'Go', 'Pixi', 'npm', 'Docker'],
@@ -144,7 +146,7 @@ export const projects: Project[] = [
       { label: 'github', href: 'https://github.com/engrammic-ai/veil' },
       { label: 'npm', href: 'https://www.npmjs.com/package/@engrammic/veil' },
     ],
-    body: 'Veil is a fork of the Pi agent harness. It stores context locally, scores items without an LLM call, and moves evicted items out of the prompt so they can be retrieved later. Install with `npm install -g @engrammic/veil`, then run `veil` in a project.',
+    body: 'Veil is a fork of the Pi agent harness. It stores context locally, scores items without an LLM call, and moves evicted items out of the prompt so they can be retrieved later. Install with npm install -g @engrammic/veil, then run veil in a project.',
   },
   {
     slug: 'primitives',
@@ -154,7 +156,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'agent infra',
+    tags: ['agents', 'library'],
     description:
       "The schema library behind Engrammic: the types and rules that turn an agent's observations into claims, facts, and beliefs.",
     tech: ['Python', 'pip'],
@@ -162,7 +164,7 @@ export const projects: Project[] = [
       { label: 'github', href: 'https://github.com/engrammic-ai/primitives' },
       { label: 'pypi', href: 'https://pypi.org/project/engrammic-primitives/' },
     ],
-    body: 'The schema library under Engrammic: types and rules for turning observations into claims, facts, and beliefs. `pip install engrammic-primitives`.',
+    body: 'The schema library under Engrammic: types and rules for turning observations into claims, facts, and beliefs. Install with pip install engrammic-primitives.',
   },
   {
     slug: 'ocloak',
@@ -173,7 +175,7 @@ export const projects: Project[] = [
     lang: 'Hardware',
     group: 'ice',
     phase: 'on-ice',
-    kind: 'systems',
+    tags: ['systems', 'security'],
     featured: true,
     description:
       'Research into affordable privacy hardware and software that make surveillance data less reliable. On ice; the hardware prototypes were never proven.',
@@ -190,7 +192,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'ice',
     phase: 'on-ice',
-    kind: 'agent infra',
+    tags: ['agents'],
     description:
       'An experimental network of earning agents that shared a fixed budget, where spawning a peer transferred part of an existing allocation. On ice.',
     tech: ['Python', 'Cedar', 'LiteLLM', 'Pydantic AI', 'SQLite', 'Stripe', 'MCP'],
@@ -205,7 +207,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'ice',
     phase: 'on-ice',
-    kind: 'agent infra',
+    tags: ['agents'],
     description:
       'Closed-loop agency: measure what an agent’s action actually changed in the world and feed that back before the agent moves on. Paused, but an idea I want to come back to.',
     tech: ['Python', 'Agent tooling'],
@@ -220,7 +222,7 @@ export const projects: Project[] = [
     lang: 'TypeScript',
     group: 'now',
     phase: 'building',
-    kind: 'agent infra',
+    tags: ['agents'],
     description:
       'An on-call COO for founders. You talk to it, and it briefs you, follows up, reschedules, replies and puts your calls through.',
     tech: ['TypeScript', 'Expo', 'Cloudflare Workers', 'Agent tooling'],
@@ -235,7 +237,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'now',
     phase: 'building',
-    kind: 'agent infra',
+    tags: ['agents', 'research'],
     description:
       'Research on giving LLM agents a sense of time: when they are, how long their own work takes, and how much time passed between events.',
     tech: ['Python', 'PyTorch', 'LoRA', 'Qwen3.5'],
@@ -254,7 +256,7 @@ export const projects: Project[] = [
     lang: 'TypeScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'claude code tools',
+    tags: ['claude code', 'toys'],
     featured: true,
     description:
       'A mod for Claude Code: a side pane for changed files, subagents and context use, JSON theme packs, and a pixel pet named Clawd who acts out what Claude is doing.',
@@ -273,7 +275,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'models',
+    tags: ['models', 'graphics'],
     featured: true,
     description:
       'An 8B model that ports Shadertoy shaders to Godot 4, graded by rendering each port next to the original and comparing pixels. Placed in three tracks of the White Circle Halo Competition.',
@@ -284,7 +286,26 @@ export const projects: Project[] = [
       { label: 'github', href: 'https://github.com/NovusEdge/halo/tree/0146f437d7a0e27e50ccf449bd2778c8ae1f62ac' },
       { label: 'results', href: 'https://whitecircle.com/halo/competition/submissions?q=shader' },
     ],
-    body: 'A harness and a post-trained Ministral 3 8B that port single-pass Shadertoy GLSL fragment shaders to Godot 4 `canvas_item` shaders. Every port is rendered beside the original on Mesa llvmpipe and passes only if the pixels match; compiler and render errors go back to the model for up to two retries.\n\nThe training data comes from a shader generator, a teacher model and the renderer\u2019s own verdicts: 5,610 rows, LoRA SFT with Halo, merged into the base.\n\n| Items | Base | Postluminal |\n|---|---|---|\n| 21 real shaders within the output budget | 9.5% | 81.0% |\n| All 27 real shaders | 11.1% | 66.7% |\n| 525 items from a writer it never trained on | 59.6% | 95.8% |\n| 1,800 fresh generator items | 27.3% | 99.9% |\n\nFirst attempts at temperature 0. The real shaders are the number to trust: the fresh items come from the same generator as the training rows, and a rule-based converter alone passes 62% of them.\n\n**Halo Competition 2026:** 2nd in Best use of Modal, 2nd in Best use of Nebius, 3rd in Mistral post-training. $7,000 cash and $6,250 in credits.\n\nLimits: single-pass fragment shaders only. No buffers, textures, sound or cubemaps.',
+    body: 'A harness and a post-trained Ministral 3 8B that port single-pass Shadertoy GLSL fragment shaders to Godot 4 canvas_item shaders. Every port is rendered beside the original on Mesa llvmpipe and passes only if the pixels match; compiler and render errors go back to the model for up to two retries.\n\nThe training data comes from a shader generator, a teacher model and the renderer\u2019s own verdicts: 5,610 rows, LoRA SFT with Halo, merged into the base.\n\nBase against Postluminal: 9.5% to 81.0% on 21 real shaders within the output budget, 11.1% to 66.7% on all 27 real shaders, 59.6% to 95.8% on 525 items from a writer it never trained on, and 27.3% to 99.9% on 1,800 fresh generator items.\n\nFirst attempts at temperature 0. The real shaders are the number to trust: the fresh items come from the same generator as the training rows, and a rule-based converter alone passes 62% of them.\n\nHalo Competition 2026: 2nd in Best use of Modal, 2nd in Best use of Nebius, 3rd in Mistral post-training. $7,000 cash and $6,250 in credits.\n\nLimits: single-pass fragment shaders only. No buffers, textures, sound or cubemaps.',
+  },
+  {
+    slug: 'serum',
+    title: 'serum',
+    jp: '彩',
+    year: '2026',
+    lang: 'WGSL',
+    group: 'shipped',
+    phase: 'shipped',
+    tags: ['graphics', 'library'],
+    featured: true,
+    description:
+      '83 original, looping WGSL shaders for the Blood language, each loaded in two lines. 15 follow the pointer, and the gallery runs every one live with sliders for its parameters.',
+    tech: ['WGSL', 'Blood', 'WebGPU', 'TypeScript', 'Vite'],
+    links: [
+      { label: 'site', href: 'https://blshaders.khimani.dev' },
+      { label: 'github', href: 'https://github.com/NovusEdge/serum' },
+    ],
+    body: 'A shader library for Blood\u2019s pkg/shader. Every shader is original and passes automatic gates before it ships: the CPU and GPU renders have to agree, the loop has to close without a seam, and the iteration count has to stay inside a budget.\n\nThe gallery plays a pre-rendered loop for every shader, so it works without WebGPU. With WebGPU it runs the shader live and builds its sliders from the shader\u2019s own parameter annotations; slider values live in the URL, so a link reproduces a look. MIT.',
   },
   {
     slug: 'curt',
@@ -294,7 +315,7 @@ export const projects: Project[] = [
     lang: 'JavaScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'claude code tools',
+    tags: ['claude code'],
     description:
       'Editing guidance for Claude Code plus a heuristic prose linter. Targeted edits that keep the meaning and the author’s voice.',
     tech: ['Claude Code', 'JavaScript', 'Python'],
@@ -309,7 +330,7 @@ export const projects: Project[] = [
     lang: 'TypeScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'claude code tools',
+    tags: ['claude code', 'agents'],
     description:
       'An A2A client for Claude Code. Claude hands tasks to non-Claude agents (ADK, AG2, LangGraph), keeps working, and picks up the results.',
     tech: ['TypeScript', 'Claude Code', 'A2A'],
@@ -327,7 +348,7 @@ export const projects: Project[] = [
     lang: 'JavaScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'claude code tools',
+    tags: ['claude code'],
     description:
       'A Claude Code plugin that gives Claude-built artifacts one design language, with IBM Carbon and Apple looks, a page lint and a pre-publish checklist.',
     tech: ['Claude Code', 'JavaScript'],
@@ -342,7 +363,7 @@ export const projects: Project[] = [
     lang: 'JavaScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'claude code tools',
+    tags: ['claude code'],
     description:
       'A sourced architecture and resilience reference for Claude Code, with a command that reviews a repo’s design docs and decision ledger.',
     tech: ['Claude Code', 'JavaScript'],
@@ -357,7 +378,7 @@ export const projects: Project[] = [
     lang: 'GDScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'toys',
+    tags: ['toys'],
     description:
       'A desktop pet cat that lives on your screen - wanders, naps, chases your cursor, and comments on what your machine is doing via LLM. Bring your own spritesheet.',
     tech: ['Godot', 'Python', 'Go', 'LLM'],
@@ -372,7 +393,7 @@ export const projects: Project[] = [
     lang: 'JavaScript',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'claude code tools',
+    tags: ['claude code'],
     description:
       'Keeps coding agents from adding duplicated code. Warns when a turn copies code that already exists, and sweeps for functions that reinvent the standard library.',
     tech: ['Claude Code', 'Codex', 'JavaScript', 'jscpd'],
@@ -387,7 +408,7 @@ export const projects: Project[] = [
     lang: 'Go',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'claude code tools',
+    tags: ['claude code', 'agents'],
     description:
       'Runs Claude Code sessions on Linear issues. Label an issue, assign it to yourself, and a host picks it up, works in its own worktree and opens a draft PR.',
     tech: ['Go', 'Python', 'Claude Code', 'Linear', 'Tailscale'],
@@ -402,7 +423,7 @@ export const projects: Project[] = [
     lang: 'Go',
     group: 'shipped',
     phase: 'shipped',
-    kind: 'toys',
+    tags: ['claude code', 'toys'],
     description:
       'Run several Claude Code accounts side by side on Linux. Typing claude opens a picker of your logins.',
     tech: ['Go', 'zsh', 'Claude Code'],
@@ -419,7 +440,7 @@ export const projects: Project[] = [
     lang: 'Rust',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'toys',
+    tags: ['security', 'toys'],
     featured: true,
     description:
       'Fullscreen takeover tool for pranking your friends. Locks their screen, displays your image/GIF, blocks input until they hit the secret exit combo.',
@@ -438,7 +459,7 @@ export const projects: Project[] = [
     lang: 'Go',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description:
       'ATS security auditor: 84 payloads across SQLi, XXE, DoS, ML poisoning, and LLM prompt injection. Weaponized resumes for testing how hiring systems break.',
     tech: ['Go', 'Node.js', 'PDF'],
@@ -453,7 +474,7 @@ export const projects: Project[] = [
     lang: 'Rust',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description:
       'Binary infector that creates prepender/postpender executables. The infected binary runs both payload and host, in whichever order you choose.',
     tech: ['Rust', 'ELF'],
@@ -468,7 +489,7 @@ export const projects: Project[] = [
     lang: 'Go',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description:
       'A network worm that lights up your network. Self-propagates via SSH and SMB, cross-platform.',
     tech: ['Go', 'SSH', 'SMB'],
@@ -483,7 +504,7 @@ export const projects: Project[] = [
     lang: 'Rust',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description:
       'A simple remote access trojan in Rust. HTTP-based C2, file ops, screenshots, cross-platform.',
     tech: ['Rust', 'HTTP', 'C2'],
@@ -498,7 +519,7 @@ export const projects: Project[] = [
     lang: 'Go',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description: 'A Go package implementing a simple logic-bomb: payload that waits quietly, then goes off on a trigger.',
     tech: ['Go'],
     links: [{ label: 'github', href: 'https://github.com/NovusEdge/puffgo' }],
@@ -512,7 +533,7 @@ export const projects: Project[] = [
     lang: 'Go',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description: 'A forkbomb as a Go package, via cgo. A tiny lesson in how fast you can bring a machine to its knees.',
     tech: ['Go', 'cgo'],
     links: [{ label: 'github', href: 'https://github.com/NovusEdge/gfb' }],
@@ -526,7 +547,7 @@ export const projects: Project[] = [
     lang: 'C',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description: 'A command-line tool to corrupt files, byte by byte: controlled destruction for testing (and mischief).',
     tech: ['C'],
     links: [{ label: 'github', href: 'https://github.com/NovusEdge/loxoten' }],
@@ -539,7 +560,7 @@ export const projects: Project[] = [
     year: '2023',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description: 'A community malware-development guide (with @AraChn3): the offensive-security notes I wish I had when starting out.',
     tech: ['guide', 'offsec'],
     links: [{ label: 'github', href: 'https://github.com/NovusEdge/malware-development-guide' }],
@@ -554,7 +575,7 @@ export const projects: Project[] = [
     stars: 6,
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description: 'An SSH brute-forcing utility in Go, a learning project.',
     tech: ['Go', 'SSH'],
     links: [{ label: 'github', href: 'https://github.com/NovusEdge/buraq' }],
@@ -569,7 +590,7 @@ export const projects: Project[] = [
     stars: 3,
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description: 'A grab bag of hacking tools in Go, built while learning the basics of offensive security.',
     tech: ['Go'],
     links: [{ label: 'github', href: 'https://github.com/NovusEdge/gohack' }],
@@ -583,7 +604,7 @@ export const projects: Project[] = [
     lang: 'Go',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security', 'systems'],
     description: 'A port scanner in Go.',
     tech: ['Go', 'networking'],
     links: [{ label: 'github', href: 'https://github.com/NovusEdge/go-ps' }],
@@ -597,7 +618,7 @@ export const projects: Project[] = [
     lang: 'Rust',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description: 'A keylogger for Linux/UNIX and Windows in Rust, a learning project.',
     tech: ['Rust'],
     links: [{ label: 'github', href: 'https://github.com/NovusEdge/keylogger' }],
@@ -610,7 +631,7 @@ export const projects: Project[] = [
     year: '2022',
     group: 'chaos',
     phase: 'chaos-era',
-    kind: 'offsec',
+    tags: ['security'],
     description: 'A pile of TryHackMe CTF writeups: the room-by-room grind that taught me to break things. Several live on the blog too.',
     tech: ['CTF', 'writeups'],
     links: [
@@ -630,7 +651,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'oss',
     phase: 'contributor',
-    kind: 'contrib',
+    tags: ['models'],
     description: 'Microsoft\'s deep learning optimization library. Contributed type hints, changelog tooling, and warning fixes. Multiple merged PRs.',
     tech: ['Python', 'PyTorch', 'distributed'],
     links: [
@@ -647,7 +668,7 @@ export const projects: Project[] = [
     lang: 'Python',
     group: 'oss',
     phase: 'contributor',
-    kind: 'contrib',
+    tags: ['models'],
     description: 'The AI Alliance\'s distributed training framework. Contributed eval schema, CI fixes, and active on the M1 roadmap.',
     tech: ['Python', 'distributed', 'federated'],
     links: [
@@ -664,7 +685,7 @@ export const projects: Project[] = [
     lang: 'C++',
     group: 'oss',
     phase: 'contributor',
-    kind: 'contrib',
+    tags: ['models'],
     description: 'Microsoft\'s gradient boosting framework. Early contributions to the project.',
     tech: ['C++', 'Python', 'ML'],
     links: [
@@ -680,7 +701,7 @@ export const projects: Project[] = [
     lang: 'C++',
     group: 'oss',
     phase: 'contributor',
-    kind: 'contrib',
+    tags: ['systems'],
     description: 'ROS-Industrial quality-assured robot software components. Contributed to the EU-funded robotics ecosystem.',
     tech: ['C++', 'ROS', 'robotics'],
     links: [

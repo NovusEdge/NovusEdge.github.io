@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio index: nine options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=amulya@400,500,700,900&display=swap">
+<style>
+:root { --bg: #1a1a1a; --tint: #242424; --bone: #f5f2eb; --gold: #d4a03c; --mut: rgba(245,242,235,.62); --dim: rgba(245,242,235,.4); --line: rgba(245,242,235,.14);
+  --disp: 'Amulya', 'Zen Kaku Gothic New', sans-serif; --body: 'Satoshi', sans-serif; --mono: 'JetBrains Mono', monospace; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body { background: var(--bg); color: var(--bone); font: 400 16px/1.5 var(--body); }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.lab { font: 500 11px/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--mut); }
+nav { position: sticky; top: 0; z-index: 9; display: flex; gap: 4px; align-items: center; padding: 10px 24px; background: rgba(26,26,26,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); overflow-x: auto; }
+nav b { margin-right: 14px; font: 900 18px/1 var(--disp); white-space: nowrap; }
+nav a { padding: 8px 12px; border: 1px solid var(--line); font: 600 12px/1 var(--mono); letter-spacing: .1em; text-decoration: none; white-space: nowrap; }
+nav a:hover { border-color: var(--gold); color: var(--gold); }
+.intro { max-width: 1288px; margin: 0 auto; padding: 56px 24px 8px; }
+.intro h1 { font: 900 clamp(40px, 6vw, 76px)/.95 var(--disp); letter-spacing: -.03em; }
+.intro p { max-width: 70ch; margin-top: 16px; color: var(--mut); }
+section.opt { max-width: 1288px; margin: 0 auto; padding: 72px 24px 24px; }
+.opt > header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 22px; align-items: end; padding-bottom: 18px; border-bottom: 2px solid var(--gold); }
+.opt > header > i { grid-row: span 2; font: 900 84px/.8 var(--disp); font-style: normal; color: var(--gold); }
+.opt > header h2 { font: 900 34px/1 var(--disp); letter-spacing: -.02em; }
+.opt > header p { color: var(--mut); max-width: 86ch; }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; margin: 14px 0 26px; font-size: 14px; color: var(--mut); }
+.notes b { font: 600 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-right: .7em; }
+.notes span:last-child b { color: var(--bone); }
+.stage { padding: 30px; border: 1px solid var(--line); background: #171717; }
+.mk { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.mk[data-p='building'] { background: none; box-shadow: inset 0 0 0 2px var(--gold); }
+.mk[data-p='on-ice'] { background: none; box-shadow: inset 0 0 0 1.5px rgba(245,242,235,.45); }
+.mk[data-p='chaos-era'] { border-radius: 0; background: rgba(245,242,235,.5); rotate: 45deg; }
+.mk[data-p='contributor'] { border-radius: 0; background: none; box-shadow: inset 0 0 0 1.5px rgba(245,242,235,.55); }
+.tag { display: inline-block; padding: 3px 7px; border: 1px solid var(--line); font: 500 11px/1 var(--mono); letter-spacing: .06em; color: var(--mut); white-space: nowrap; }
+.chip { padding: 8px 12px; border: 1px solid var(--line); font: 600 12px/1 var(--mono); letter-spacing: .08em; color: var(--mut); }
+.chip[aria-pressed='true'] { border-color: var(--gold); background: rgba(212,160,60,.12); color: var(--bone); }
+.name { font: 900 19px/1.15 var(--disp); }
+.yr { font: 400 11px/1 var(--mono); color: var(--dim); }
+h3.grp { display: flex; align-items: baseline; gap: 12px; margin: 30px 0 4px; font: 900 26px/1 var(--disp); }
+h3.grp:first-child { margin-top: 0; }
+h3.grp span { font: 500 12px/1 var(--mono); color: var(--gold); letter-spacing: .1em; }
+
+/* A */
+.a-row { display: grid; grid-template-columns: 14px 190px minmax(0, 1fr) auto 44px; gap: 16px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.a-row:hover { background: rgba(245,242,235,.04); }
+.a-row:hover .name { color: var(--gold); }
+.a-row p { font-size: 14.5px; color: var(--mut); }
+.a-row .tags { display: flex; gap: 5px; }
+details.fold > summary { cursor: pointer; list-style: none; }
+details.fold > summary::after { content: ' + show'; font: 500 12px var(--mono); color: var(--gold); letter-spacing: .1em; }
+details.fold[open] > summary::after { content: ' − hide'; }
+/* B */
+.b-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; }
+.b-board h3 { display: flex; justify-content: space-between; align-items: end; padding-bottom: 10px; border-bottom: 1px solid rgba(245,242,235,.32); font: 900 24px/1.05 var(--disp); }
+.b-board h3 span { font: 500 12px var(--mono); color: var(--gold); }
+.b-board li { display: grid; grid-template-columns: 14px 1fr auto; align-items: baseline; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); list-style: none; }
+.b-board .name { font-size: 16px; }
+/* C */
+.c-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.c-card { display: flex; flex-direction: column; gap: 10px; min-height: 190px; padding: 18px; border: 1px solid var(--line); background: var(--tint); }
+.c-card p { font-size: 13.5px; line-height: 1.45; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.c-card footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
+/* D */
+.d-year { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 28px; padding: 22px 0; border-top: 1px solid var(--line); }
+.d-year > b { font: 900 56px/.9 var(--disp); letter-spacing: -.03em; }
+.d-year > b small { display: block; margin-top: 8px; font: 500 11px var(--mono); letter-spacing: .16em; color: var(--gold); }
+.d-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 28px; }
+.d-list div { display: flex; align-items: baseline; gap: 9px; padding: 6px 0; }
+.d-list small { font-size: 12.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* E */
+.e-wrap { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 40px; align-items: start; }
+.e-list { max-height: 560px; overflow-y: auto; padding-right: 10px; }
+.e-list h4 { position: sticky; top: 0; padding: 10px 0 6px; background: #171717; font: 600 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.e-list button { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: baseline; width: 100%; padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.e-list button[aria-current='true'] { background: rgba(212,160,60,.12); }
+.e-list button[aria-current='true'] .name { color: var(--gold); }
+.e-list .name { font-size: 16px; }
+.e-pane { position: sticky; top: 90px; min-height: 420px; padding: 36px 40px; border: 1px solid var(--line); background: var(--tint); }
+.e-pane h3 { margin-top: 10px; font: 900 60px/1 var(--disp); letter-spacing: -.02em; }
+.e-pane h3 span { margin-left: 14px; font-size: 28px; font-weight: 400; color: var(--dim); }
+.e-pane p.d { max-width: 58ch; margin-top: 18px; font-size: 19px; line-height: 1.55; }
+.e-pane .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+.e-pane .go { display: inline-block; margin-top: 26px; padding: 12px 16px; border: 1px solid var(--gold); background: rgba(212,160,60,.1); font: 600 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+/* F */
+.f-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 26px; }
+.f-wall { font: 900 30px/1.32 var(--disp); letter-spacing: -.02em; }
+.f-wall span { margin-right: .5em; white-space: nowrap; cursor: default; transition: color .2s, opacity .2s; }
+.f-wall span.big { font-size: 52px; }
+.f-wall span.small { font-size: 20px; color: var(--mut); }
+.f-wall span sup { margin-left: .25em; font: 500 11px var(--mono); letter-spacing: 0; color: var(--gold); }
+.f-wall.filtering span:not(.hit) { opacity: .16; }
+.f-wall span:hover, .f-wall span.hit { color: var(--gold); }
+.f-read { min-height: 3.2em; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 17px; color: var(--mut); }
+.f-read b { color: var(--bone); font-family: var(--disp); margin-right: .6em; }
+/* G */
+.g-term { font: 400 13.5px/1.9 var(--mono); }
+.g-term .ps { color: var(--gold); margin-bottom: 8px; }
+.g-term .ps span { color: var(--bone); }
+.g-term table { width: 100%; border-collapse: collapse; }
+.g-term th { text-align: left; font-weight: 500; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); border-bottom: 1px solid var(--line); }
+.g-term td { padding-right: 18px; white-space: nowrap; color: var(--mut); border-bottom: 1px solid rgba(245,242,235,.06); }
+.g-term td.n { color: var(--bone); font-weight: 700; }
+.g-term td.d { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.g-term tr:hover td { background: rgba(245,242,235,.05); color: var(--bone); }
+.g-term td.st[data-p='shipped'], .g-term td.st[data-p='building'] { color: var(--gold); }
+/* H */
+.h-top { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 44px; }
+.h-top article { display: grid; grid-template-columns: 14px 1fr auto; gap: 4px 10px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.h-top .name { font-size: 26px; }
+.h-top p { grid-column: 2 / -1; font-size: 15px; color: var(--mut); }
+.h-top .tags { grid-column: 2 / -1; display: flex; gap: 5px; margin-top: 4px; }
+.h-mid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
+.h-mid div { display: grid; grid-template-columns: 14px auto 1fr; gap: 9px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.h-mid .name { font-size: 16px; }
+.h-mid small { font-size: 12.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h-arch { max-width: 100ch; font-size: 16px; line-height: 1.9; color: var(--mut); }
+.h-arch b { font: 700 16px var(--disp); color: var(--bone); }
+/* I */
+.i-bar { border-top: 1px solid var(--line); }
+.i-bar > summary { display: grid; grid-template-columns: 300px minmax(0, 1fr) 60px; gap: 20px; align-items: center; padding: 18px 0; cursor: pointer; list-style: none; }
+.i-bar > summary b { font: 900 30px/1 var(--disp); }
+.i-bar > summary i { height: 6px; background: linear-gradient(90deg, var(--gold) calc(var(--share) * 100%), rgba(245,242,235,.1) 0); }
+.i-bar > summary span { font: 500 14px var(--mono); color: var(--gold); text-align: right; }
+.i-bar[open] > summary b { color: var(--gold); }
+.i-bar .inner { padding-bottom: 14px; }
+@media (max-width: 900px) {
+  .notes, .b-board, .h-top, .e-wrap { grid-template-columns: 1fr; }
+  .c-grid, .d-list, .h-mid { grid-template-columns: repeat(2, 1fr); }
+  .a-row { grid-template-columns: 14px 1fr auto; } .a-row p, .a-row .tags { grid-column: 2 / -1; }
+  .d-year { grid-template-columns: 1fr; } .i-bar > summary { grid-template-columns: 1fr 60px; } .i-bar > summary i { display: none; }
+}
+</style>
+</head>
+<body>
+<nav><b>Index options</b><span id="navlinks" style="display:contents"></span></nav>
+<div class="intro">
+  <p class="lab">portfolio · section 02 · mockups</p>
+  <h1>Nine ways to list 41 projects</h1>
+  <p>Every mock below is drawn from the real project list. The tags are my guesses for the mock; you would set them. Hover and click where it says so. A to C are the three from chat, D to I are new.</p>
+</div>
+<main id="main"></main>
+<script>
+const KIND_TAG = { 'agent infra': 'agents', 'claude code tools': 'claude code', systems: 'systems', graphics: 'graphics', offsec: 'security', contrib: 'contrib', toys: 'toys', models: 'models' }
+const TAGS = { serum: ['graphics', 'library'], postluminal: ['models', 'graphics'], flocc: ['claude code', 'agents'], veil: ['agents', 'memory'], engrammic: ['agents', 'memory'],
+  glowup: ['claude code', 'toys'], sundial: ['agents', 'research'], atelier: ['agents', 'research'], ocloak: ['systems', 'security'], palpatine: ['claude code', 'toys'], docket: ['agents', 'claude code'], screenjack: ['security', 'toys'] }
+const GROUPS = [['Building now', 'building'], ['Shipped', 'shipped'], ['On ice', 'on-ice'], ['Contributions', 'contributor'], ['Earlier work', 'chaos-era']]
+const STATUS = { building: 'building', shipped: 'shipped', 'on-ice': 'on ice', contributor: 'contrib', 'chaos-era': 'chaos era' }
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+const mk = (p) => `<i class="mk" data-p="${p.p}"></i>`
+const tagsOf = (p) => TAGS[p.s] || [KIND_TAG[p.k]]
+const tagHtml = (p) => tagsOf(p).map((t) => `<span class="tag">${t}</span>`).join('')
+const short = (p) => esc(p.d.split(/(?<=\.)\s/)[0])
+const pad = (n) => String(n).padStart(2, '0')
+
+const OPTIONS = [
+  { id: 'A', name: 'Ledger', pitch: 'One full-width list grouped by time. Every row says what the project is, and a project can carry several tags.',
+    good: 'No truncation, no hover needed, no limit on count. Old work folds away.', cost: 'Long page: about 27 rows before the fold line. Rewrite plus a tags field.',
+    render: (P) => GROUPS.map(([label, phase]) => {
+      const items = P.filter((p) => p.p === phase)
+      const rows = items.map((p) => `<div class="a-row">${mk(p)}<span class="name">${esc(p.t)}</span><p>${short(p)}</p><span class="tags">${tagHtml(p)}</span><span class="yr">${p.y}</span></div>`).join('')
+      const head = `<h3 class="grp">${label}<span>${pad(items.length)}</span></h3>`
+      return phase === 'chaos-era' ? `<details class="fold"><summary>${head}</summary>${rows}</details>` : head + rows
+    }).join('') },
+  { id: 'B', name: 'Four columns', pitch: 'Today\'s board with eight kinds merged into four. Columns are wide enough that no name is cut.',
+    good: 'Smallest change. Keeps the look you already have.', cost: 'Still one label per project, still name and year only, and the earlier-work column is still the tallest.',
+    render: (P) => {
+      const cols = [['Agents', ['agent infra']], ['Tools', ['claude code tools', 'toys']], ['Systems, graphics, models', ['systems', 'graphics', 'models', 'contrib']], ['Earlier work', ['offsec']]]
+      return `<div class="b-board">${cols.map(([label, kinds]) => { const items = P.filter((p) => kinds.includes(p.k)); return `<div><h3>${label}<span>${pad(items.length)}</span></h3><ul>${items.map((p) => `<li>${mk(p)}<span class="name">${esc(p.t)}</span><span class="yr">${p.y}</span></li>`).join('')}</ul></div>` }).join('')}</div>` } },
+  { id: 'C', name: 'Card grid', pitch: 'A card per project. Shown with the 27 current projects; earlier work would sit behind a link.',
+    good: 'Description always visible. Familiar.', cost: 'Reads like every other portfolio. 41 cards is a wall, and most projects have no image to carry a card.',
+    render: (P) => `<div class="c-grid">${P.filter((p) => p.p !== 'chaos-era').map((p) => `<div class="c-card"><span class="lab">${STATUS[p.p]} · ${p.l || p.y}</span><span class="name">${esc(p.t)}</span><p>${esc(p.d)}</p><footer><span>${tagHtml(p)}</span><span class="yr">${p.y}</span></footer></div>`).join('')}</div>` },
+  { id: 'D', name: 'Timeline', pitch: 'Years down the left, newest first. The page shows the arc from security tooling in 2021 to agent work in 2026.',
+    good: 'Tells a story no list does: what you did when. Earlier work lands at the bottom by itself.', cost: '2026 holds 27 of 41, so the top band is heavy. Category is only a tag.',
+    render: (P) => [...new Set(P.map((p) => p.y))].sort().reverse().map((y) => { const items = P.filter((p) => p.y === y); return `<div class="d-year"><b>${y}<small>${pad(items.length)} projects</small></b><div class="d-list">${items.map((p) => `<div>${mk(p)}<span class="name" style="font-size:17px">${esc(p.t)}</span><small>${tagsOf(p).join(' · ')}</small></div>`).join('')}</div></div>` }).join('') },
+  { id: 'E', name: 'List and reading pane', pitch: 'A compact list on the left and a pane on the right that shows the selected project in full. Click or hover a name.',
+    good: 'Dense and roomy at once. The pane has space for description, tech and a link, beside the list where the eye already is.', cost: 'One project readable at a time. On phones the pane has to become an expanding row.',
+    render: (P) => `<div class="e-wrap"><div class="e-list">${GROUPS.map(([label, phase]) => `<h4>${label}</h4>` + P.filter((p) => p.p === phase).map((p) => `<button data-s="${p.s}">${mk(p)}<span class="name">${esc(p.t)}</span><span class="yr">${p.y}</span></button>`).join('')).join('')}</div><div class="e-pane" id="e-pane"></div></div>`,
+    wire: (P, el) => {
+      const pane = el.querySelector('#e-pane'), buttons = [...el.querySelectorAll('.e-list button')]
+      const show = (s) => { const p = P.find((x) => x.s === s); buttons.forEach((b) => b.setAttribute('aria-current', b.dataset.s === s))
+        pane.innerHTML = `<p class="lab" style="color:var(--gold)">${STATUS[p.p]} · ${p.y}${p.l ? ' · ' + p.l : ''}</p><h3>${esc(p.t)}<span>${p.j}</span></h3><p class="d">${esc(p.d)}</p><div class="tech">${p.tech.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div><span class="go">open →</span>` }
+      buttons.forEach((b) => { b.onmouseenter = b.onfocus = b.onclick = () => show(b.dataset.s) }); show('docket') } },
+  { id: 'F', name: 'Name wall', pitch: 'Every project name set as running type. Shelf projects are large, earlier work is small. Click a tag to light its projects; hover a name to read it.',
+    good: 'The most distinctive of the nine and the most compact: 41 projects in one screen. Multi-tag filtering is the main interaction.', cost: 'Nothing is readable until you hover or filter. Weak for a recruiter who skims without touching anything.',
+    render: (P) => { const all = [...new Set(P.flatMap(tagsOf))]
+      return `<div class="f-chips">${all.map((t) => `<button class="chip" aria-pressed="false" data-t="${t}">${t} ${P.filter((p) => tagsOf(p).includes(t)).length}</button>`).join('')}</div><div class="f-wall">${P.map((p) => `<span class="${p.shelf ? 'big' : p.p === 'chaos-era' || p.p === 'contributor' ? 'small' : ''}" data-s="${p.s}">${esc(p.t)}<sup>${p.y.slice(2)}</sup></span>`).join(' ')}</div><p class="f-read" id="f-read">Hover a name.</p>` },
+    wire: (P, el) => { const wall = el.querySelector('.f-wall'), read = el.querySelector('#f-read'); let on = null
+      el.querySelectorAll('.f-wall span').forEach((s) => { s.onmouseenter = () => { const p = P.find((x) => x.s === s.dataset.s); read.innerHTML = `<b>${esc(p.t)}</b>${esc(p.d)}` } })
+      el.querySelectorAll('.chip').forEach((c) => { c.onclick = () => { on = on === c.dataset.t ? null : c.dataset.t
+        el.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x.dataset.t === on)); wall.classList.toggle('filtering', !!on)
+        wall.querySelectorAll('span').forEach((s) => s.classList.toggle('hit', !!on && tagsOf(P.find((x) => x.s === s.dataset.s)).includes(on))) } }) } },
+  { id: 'G', name: 'Terminal listing', pitch: 'The index as the output of a directory listing: one mono table with status, year, language, name and description.',
+    good: 'Leans on the terminal texture that is already part of the site\'s identity. Very dense, every column sortable.', cost: 'Descriptions are cut to one line. Mono at this density is tiring to read and plain on a phone.',
+    render: (P) => `<div class="g-term"><p class="ps">~/projects $ <span>ls -l --sort=year</span></p><table><thead><tr><th>status</th><th>year</th><th>lang</th><th>name</th><th>what it is</th></tr></thead><tbody>${[...P].sort((a, b) => b.y - a.y).map((p) => `<tr><td class="st" data-p="${p.p}">${STATUS[p.p]}</td><td>${p.y}</td><td>${p.l || '-'}</td><td class="n">${esc(p.t)}</td><td class="d">${short(p)}</td></tr>`).join('')}</tbody></table><p class="ps" style="margin-top:10px">~/projects $ <span>grep </span><span style="color:var(--dim)">type to filter…</span></p></div>` },
+  { id: 'H', name: 'Three densities', pitch: 'Space follows importance. Current work gets a name and a full sentence, the tools get one compact line each, and earlier work is a single paragraph.',
+    good: 'A skimming reader sees the ten things that matter and still learns the rest exists. Shortest page of the full-information options.', cost: 'You have to decide which tier each project is in, and that ranking is visible.',
+    render: (P) => { const top = P.filter((p) => p.p === 'building' || (p.p === 'shipped' && (p.shelf || p.page) )), mid = P.filter((p) => !top.includes(p) && p.p !== 'chaos-era'), arch = P.filter((p) => p.p === 'chaos-era')
+      return `<h3 class="grp">Current<span>${pad(top.length)}</span></h3><div class="h-top">${top.map((p) => `<article>${mk(p)}<span class="name">${esc(p.t)}</span><span class="yr">${p.y}</span><p>${short(p)}</p><span class="tags">${tagHtml(p)}</span></article>`).join('')}</div>
+      <h3 class="grp">Also shipped, on ice, contributed<span>${pad(mid.length)}</span></h3><div class="h-mid">${mid.map((p) => `<div>${mk(p)}<span class="name">${esc(p.t)}</span><small>${short(p)}</small></div>`).join('')}</div>
+      <h3 class="grp">Earlier work<span>${pad(arch.length)}</span></h3><p class="h-arch">Mostly learning projects and CTFs from 2021 to 2025: ${arch.map((p) => `<b>${esc(p.t)}</b> (${p.y})`).join(', ')}.</p>` } },
+  { id: 'I', name: 'Stacked bars', pitch: 'The shelf\'s idea, turned on its side: one bar per group, one open at a time. The gold line shows each group\'s share. Click a bar.',
+    good: 'Echoes the shelf above it, so the page feels like one design. Very short when closed.', cost: 'Most projects are hidden until a click, which a skimming reader will not make.',
+    render: (P) => { const max = Math.max(...GROUPS.map(([, ph]) => P.filter((p) => p.p === ph).length))
+      return GROUPS.map(([label, phase], i) => { const items = P.filter((p) => p.p === phase)
+        return `<details class="i-bar" name="i-bars" ${i === 0 ? 'open' : ''}><summary><b>${label}</b><i style="--share:${items.length / max}"></i><span>${pad(items.length)}</span></summary><div class="inner">${items.map((p) => `<div class="a-row">${mk(p)}<span class="name">${esc(p.t)}</span><p>${short(p)}</p><span class="tags">${tagHtml(p)}</span><span class="yr">${p.y}</span></div>`).join('')}</div></details>` }).join('') } },
+]
+
+fetch('./projects.json').then((r) => r.json()).then((P) => {
+  const main = document.getElementById('main')
+  document.getElementById('navlinks').innerHTML = OPTIONS.map((o) => `<a href="#opt-${o.id}">${o.id} · ${o.name}</a>`).join('')
+  for (const o of OPTIONS) {
+    const el = document.createElement('section'); el.className = 'opt'; el.id = `opt-${o.id}`
+    el.innerHTML = `<header><i>${o.id}</i><h2>${o.name}</h2><p>${o.pitch}</p></header><div class="notes"><span><b>good at</b>${o.good}</span><span><b>costs</b>${o.cost}</span></div><div class="stage">${o.render(P)}</div>`
+    main.append(el); o.wire?.(P, el)
+  }
+}).catch(() => { document.getElementById('main').innerHTML = '<p style="padding:40px 24px">Open this page through the dev server, not as a file: it loads projects.json from beside it.</p>' })
+</script>
+</body>
+</html>

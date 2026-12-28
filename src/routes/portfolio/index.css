@@ -1,0 +1,70 @@
+/* Every project: the grouped list and the reading pane beside it (project-index.tsx, reading-pane.tsx).
+   --accent is the selected project's plate colour; a project with a designed card has none and takes gold. */
+.pf-tag-chip { min-height: 36px; padding: 0 12px; border: 1px solid rgba(245, 242, 235, .18); font: 500 12px/1 var(--font-mono); letter-spacing: .08em; color: rgba(245, 242, 235, .7); transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
+.pf-tag-chip[aria-pressed='true'] { border-color: rgba(212, 160, 60, .7); background: rgba(212, 160, 60, .1); color: var(--color-bone); }
+.pf-tag-chip:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+
+.pf-columns { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 44px; align-items: start; margin-top: 32px; }
+/* top clears the fixed header. A ring instead of a border, so a card of the pane's full height does not overflow it. */
+.pf-pane { position: sticky; top: 80px; align-self: start; max-height: calc(100dvh - 104px); overflow-y: auto; background: #202020; box-shadow: 0 0 0 1px rgba(245, 242, 235, .14); }
+.pf-pane .pf-card { --card-h: min(640px, calc(100dvh - 104px)); }
+
+.pf-group + .pf-group { margin-top: 18px; }
+.pf-group-head { padding-bottom: 6px; font: 600 11px/1.4 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--color-gold); }
+summary.pf-group-head { cursor: pointer; }
+summary.pf-group-head:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.pf-group-note { padding: 2px 0 10px; font-size: 12px; line-height: 1.6; color: rgba(245, 242, 235, .55); }
+.pf-columns li { scroll-margin-top: 80px; }
+
+.pf-row { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 8px 6px; border-bottom: 1px solid rgba(245, 242, 235, .14); text-align: left; cursor: pointer; transition: background-color .2s ease; }
+.pf-row:hover { background: rgba(245, 242, 235, .04); }
+.pf-row:focus-visible { outline: 2px solid var(--color-gold); outline-offset: -2px; }
+.pf-row-name { min-width: 0; overflow-wrap: anywhere; font: 900 16px/1.2 var(--font-display); }
+.pf-row .pf-swatch { align-self: center; }
+.pf-row-year { margin-left: auto; font: 400 11px var(--font-mono); font-variant-numeric: tabular-nums; color: rgba(245, 242, 235, .55); }
+.pf-row-caret { font: 400 15px/1 var(--font-mono); color: rgba(245, 242, 235, .55); transition: rotate .3s ease, color .3s ease; }
+.pf-row[aria-current='true'] { background: color-mix(in srgb, var(--accent, var(--color-gold)) 14%, transparent); }
+:is(.pf-row[aria-current='true'], [data-open] > .pf-row) .pf-row-name { color: var(--accent, var(--color-gold)); }
+[data-open] > .pf-row .pf-row-caret { rotate: 45deg; color: var(--accent, var(--color-gold)); }
+
+/* The script tweens grid-template-rows on .pf-expand, so the content sits one level in, where the collapsed track clips it. */
+.pf-expand { display: grid; }
+.pf-expand > div { min-height: 0; overflow: hidden; }
+/* 630px less the card's side padding keeps a cover under 600px, in its one-column layout, on a tablet too. */
+.pf-expand .pf-card { --card-h: 600px; max-width: 630px; margin: 12px auto 16px; }
+
+.pf-sheet { container: sheet / inline-size; background: #202020; }
+.pf-sheet-plate { height: clamp(180px, 30vh, 300px); background: #111; }
+.pf-sheet-plate::after { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(to bottom, transparent 35%, rgba(32, 32, 32, .72) 78%, #202020); pointer-events: none; }
+.pf-expand .pf-sheet { margin: 12px 0 16px; }
+.pf-expand .pf-sheet-plate { height: 160px; }
+.pf-sheet-head { position: absolute; z-index: 2; left: 36px; right: 36px; bottom: 14px; pointer-events: none; }
+.pf-sheet-head p { font: 500 12px var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+.pf-sheet-head h3 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; margin-top: 8px; font: 900 64px/1 var(--font-display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.pf-sheet-head h3 span { font-size: 30px; font-weight: 400; color: rgba(245, 242, 235, .42); }
+.pf-sheet-text { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 36px; padding: 22px 36px 32px; }
+.pf-sheet-lede { font-size: 19px; line-height: 1.5; }
+.pf-sheet-body { margin-top: 14px; font-size: 14.5px; line-height: 1.65; color: rgba(245, 242, 235, .68); }
+.pf-sheet-tag { padding: 4px 8px; border: 1px solid rgba(245, 242, 235, .14); font: 500 11px/1 var(--font-mono); color: rgba(245, 242, 235, .68); }
+.pf-sheet-open { display: inline-flex; align-items: center; gap: .7em; min-height: 40px; margin-top: 20px; padding: 0 16px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); font: 600 12px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.pf-sheet-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Tech as chips: the mark in its brand colour beside the name, so nothing waits on a hover. */
+.pf-tech { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid color-mix(in srgb, var(--brand, var(--color-bone)) 35%, transparent); background: color-mix(in srgb, var(--brand, var(--color-bone)) 8%, transparent); font: 500 13px/1 var(--font-mono); letter-spacing: .03em; color: rgba(245, 242, 235, .88); }
+.pf-tech svg { color: var(--brand, var(--color-bone)); }
+
+@container sheet (max-width: 599px) {
+  .pf-sheet-head { left: 16px; right: 16px; bottom: 10px; }
+  .pf-sheet-head h3 { font-size: 36px; }
+  .pf-sheet-head h3 span { font-size: 20px; }
+  .pf-sheet-text { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px 16px 20px; }
+  .pf-sheet-lede { font-size: 17px; }
+}
+
+/* PANE_QUERY in project-index.tsx: the pane is prerendered, and this hides it until the script removes it. */
+@media (max-width: 1187px) {
+  .pf-columns { grid-template-columns: minmax(0, 1fr); }
+  .pf-pane { display: none; }
+}
+@media (min-width: 1188px) {
+  .pf-row-caret { display: none; }
+}
