@@ -33,8 +33,8 @@ importers:
         specifier: ^10.3.1
         version: 10.3.1(react@19.2.8)
       animejs:
-        specifier: ^4.5.0
-        version: 4.5.0(@types/three@0.185.4)(three@0.185.1)
+        specifier: ^5.1.0
+        version: 5.1.0(@types/three@0.185.4)(three@0.185.1)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -968,8 +968,8 @@ packages:
       react-dom:
         optional: true
 
-  animejs@4.5.0:
-    resolution: {integrity: sha512-NQimYX+lz8WaXonGS9zVVoviCIAjONeJayxacUditaivYLqyXgGjFKjuyl0aUUhFKm5MriX9ty1TGovNzoJQWA==}
+  animejs@5.1.0:
+    resolution: {integrity: sha512-T/4rpAwK5rkdZ5qtmMThPm5nW1pkFvPRWN2iU3Inqp4LfJSwGdLCx+keG13hAxbiar9I6EdcIBe7lP5DdzrOsg==}
     peerDependencies:
       '@types/three': '>=0.150.0'
       three: '>=0.150.0'
@@ -2875,7 +2875,7 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  animejs@4.5.0(@types/three@0.185.4)(three@0.185.1):
+  animejs@5.1.0(@types/three@0.185.4)(three@0.185.1):
     optionalDependencies:
       '@types/three': 0.185.4
       three: 0.185.1
